@@ -1,79 +1,49 @@
 package com.willr27.blocklings.util;
 
 import net.minecraft.world.entity.EntitySpawnReason;
-import com.willr27.blocklings.Blocklings;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import com.google.common.base.Suppliers;
-import java.util.function.Supplier;
 
-import org.jspecify.annotations.Nullable;
 import java.util.Map;
-import java.util.Objects;
-import java.util.TreeMap;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.TreeSet;
+import java.util.Collections;
 
 /**
  * Contains utility methods pertinent to entities.
  */
 public class EntityUtil
 {
-    /**
-     * The most recent world to load (used to then lazy load the list of valid attack targets).
-     */
-    @Nullable
-    public static Level latestWorld;
+    private static final Map<Level, Set<Identifier>> ATTACK_TARGETS = new WeakHashMap<>();
 
-    /**
-     * A map of entities that should be deemed attackable by a blockling in game.
-     */
-    public static final Supplier<Map<Identifier, Entity>> VALID_ATTACK_TARGETS = Suppliers.memoize(EntityUtil::createValidAttackTargetsMap);
-
-    /**
-     * @return the map of valid attack targets.
-     */
-    public static Map<Identifier, Entity> createValidAttackTargetsMap()
+    public static synchronized Set<Identifier> validAttackTargets(Level level)
     {
-        Blocklings.LOGGER.info("Creating valid attack targets map.");
+        return ATTACK_TARGETS.computeIfAbsent(level, EntityUtil::findAttackTargets);
+    }
 
-        if (latestWorld == null)
+    private static Set<Identifier> findAttackTargets(Level level)
+    {
+        Set<Identifier> targets = new TreeSet<>();
+        for (Identifier id : BuiltInRegistries.ENTITY_TYPE.keySet())
         {
-            Blocklings.LOGGER.error("Tried to initialise valid attack targets list before a world was loaded!");
-
-            return new TreeMap<>();
-        }
-
-        Map<Identifier, Entity> validAttackTargets = new TreeMap<>();
-
-        for (Identifier entry : BuiltInRegistries.ENTITY_TYPE.keySet())
-        {
-            Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(entry).create(latestWorld, EntitySpawnReason.LOAD);
-
-            if (entity != null)
+            Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(id).create(level, EntitySpawnReason.LOAD);
+            if (entity != null && isValidAttackTarget(entity))
             {
-                if (isValidAttackTarget(entity))
-                {
-                    validAttackTargets.put(entry, entity);
-                }
-            }
-            else
-            {
-                Blocklings.LOGGER.warn("Failed to create entity: " + entry);
+                targets.add(id);
             }
         }
-
-        return validAttackTargets;
+        return Collections.unmodifiableSet(targets);
     }
 
     /**
@@ -83,7 +53,8 @@ public class EntityUtil
      */
     public static Entity create(Identifier type, Level world)
     {
-        return Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getValue(type).create(world, EntitySpawnReason.LOAD));
+        var entityType = BuiltInRegistries.ENTITY_TYPE.getValue(type);
+        return entityType == null ? null : entityType.create(world, EntitySpawnReason.LOAD);
     }
 
     /**

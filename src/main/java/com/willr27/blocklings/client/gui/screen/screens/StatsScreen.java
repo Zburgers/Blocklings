@@ -62,7 +62,7 @@ public class StatsScreen extends TabbedScreen
         mainGridPanel.addChild(textFieldControl, 0, 0);
         textFieldControl.setWidthPercentage(1.0);
         textFieldControl.setHeightPercentage(1.0);
-        textFieldControl.setText(blockling.getCustomName().getString());
+        textFieldControl.setText(blockling.getName().getString());
         textFieldControl.setHorizontalContentAlignment(0.5);
         textFieldControl.setMaxTextLength(25);
         textFieldControl.setShouldRenderBackground(false);
@@ -187,7 +187,7 @@ public class StatsScreen extends TabbedScreen
             {
                 List<FormattedCharSequence> tooltip = new ArrayList<>();
 
-                tooltip.add(Component.literal(ChatFormatting.GOLD + blockling.getCustomName().getString()).getVisualOrderText());
+                tooltip.add(Component.literal(ChatFormatting.GOLD + blockling.getName().getString()).getVisualOrderText());
                 tooltip.add(Component.literal(ChatFormatting.GRAY + Blocklings.translate("type.natural.name").getString() + ChatFormatting.WHITE + blockling.getNaturalBlocklingType().name.getString()).getVisualOrderText());
 
                 List<String> splitText;

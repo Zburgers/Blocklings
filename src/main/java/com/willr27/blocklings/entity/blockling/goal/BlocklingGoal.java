@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.goal;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.controls.config.WhitelistConfigControl;
 import com.willr27.blocklings.client.gui.control.controls.panels.TabbedPanel;
@@ -155,6 +157,7 @@ public abstract class BlocklingGoal extends Goal
     /**
      * Creates and adds the config tabs for the goal.
      */
+    @Environment(EnvType.CLIENT)
     public void addConfigTabControls(TabbedPanel tabbedPanel)
     {
         for (GoalWhitelist whitelist : whitelists)

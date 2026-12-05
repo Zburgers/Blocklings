@@ -32,3 +32,13 @@ processResources {
 jar {
     from('LICENSE')
 }
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'blocklings-test'
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}

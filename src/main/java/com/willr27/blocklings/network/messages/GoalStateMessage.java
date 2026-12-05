@@ -6,7 +6,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.Objects;
 import java.util.UUID;
 
 public class GoalStateMessage extends BlocklingMessage<GoalStateMessage>
@@ -62,9 +61,10 @@ public class GoalStateMessage extends BlocklingMessage<GoalStateMessage>
     @Override
     protected void handle(Player player, BlocklingEntity blockling)
     {
-        Objects.requireNonNull(goalId);
-        Objects.requireNonNull(state);
-
-        blockling.getTasks().getTask(goalId).getGoal().setState(state, false);
+        var task = blockling.getTasks().getTask(goalId);
+        if (task != null && task.isConfigured() && (player.level().isClientSide() || state != BlocklingGoal.State.ACTIVE))
+        {
+            task.getGoal().setState(state, false);
+        }
     }
 }

@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.container;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.capabilities.BlockSelection;
@@ -33,7 +35,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
@@ -44,7 +45,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
-import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
 import org.jspecify.annotations.Nullable;
 import java.util.*;
@@ -88,6 +88,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     /**
      * The container control used for the items tab in the configuration screen.
      */
+    @Environment(EnvType.CLIENT)
     private BaseControl itemsContainer;
 
     /**
@@ -119,7 +120,6 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
                 1, 4, 4));
 
         itemConfigurationTypeProperty.setEnabled(blockling.getSkills().getSkill(GeneralSkills.ADVANCED_COURIER).isBought());
-        itemConfigurationTypeProperty.onTypeChanged.subscribe((this::recreateItemsConfigurationControl));
 
         itemTransferAmount.setEnabled(blockling.getSkills().getSkill(GeneralSkills.FIRST_CLASS).isBought());
     }
@@ -461,7 +461,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     {
         containerInfos.add(containerInfo);
 
-        if (configureInWorld)
+        if (configureInWorld && blockling.level().isClientSide())
         {
             Player player = (Player) blockling.getOwner();
             if (player != null) BlockSelection.start(player);
@@ -578,10 +578,15 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     public abstract boolean isTakeItems();
 
     @Override
+    @Environment(EnvType.CLIENT)
     public void addConfigTabControls(TabbedPanel tabbedPanel)
     {
         super.addConfigTabControls(tabbedPanel);
 
+        if (itemsContainer == null)
+        {
+            itemConfigurationTypeProperty.onTypeChanged.subscribe(this::recreateItemsConfigurationControl);
+        }
         itemsContainer = tabbedPanel.addTab(Blocklings.translate("config.items"));
         itemsContainer.setCanScrollVertically(true);
 
@@ -703,6 +708,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     /**
      * Recreates the items configuration control.
      */
+    @Environment(EnvType.CLIENT)
     private void recreateItemsConfigurationControl(ItemConfigurationTypeProperty.Type type)
     {
         if (itemsContainer == null)

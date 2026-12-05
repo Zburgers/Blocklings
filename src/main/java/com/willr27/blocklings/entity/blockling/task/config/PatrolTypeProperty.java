@@ -1,19 +1,18 @@
 package com.willr27.blocklings.entity.blockling.task.config;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.controls.SingleSelectorStrip;
-import com.willr27.blocklings.client.gui.control.controls.config.ItemsConfigurationControl;
 import com.willr27.blocklings.client.gui.control.event.events.SelectionChangedEvent;
 import com.willr27.blocklings.entity.blockling.goal.BlocklingGoal;
-import com.willr27.blocklings.entity.blockling.goal.config.iteminfo.OrderedItemInfoSet;
 import com.willr27.blocklings.util.Version;
 import com.willr27.blocklings.util.event.EventHandler;
 import com.willr27.blocklings.util.event.IEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 
 import java.util.Arrays;
 
@@ -76,6 +75,7 @@ public class PatrolTypeProperty extends Property
     }
 
     @Override
+    @Environment(EnvType.CLIENT)
     public BaseControl createControl()
     {
         SingleSelectorStrip<Type> selector = new SingleSelectorStrip<>();

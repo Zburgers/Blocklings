@@ -2,7 +2,7 @@
   "required": true,
   "package": "com.willr27.blocklings.mixin",
   "compatibilityLevel": "JAVA_25",
-  "mixins": ["ServerEntityMixin"],
+  "mixins": ["ServerEntityMixin", "LivingEntityLootMixin", "EnchantmentHelperMixin"],
   "injectors": {
     "defaultRequire": 1
   }

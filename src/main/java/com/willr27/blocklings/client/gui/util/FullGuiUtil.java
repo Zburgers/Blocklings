@@ -4,7 +4,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.Style;
@@ -58,7 +61,12 @@ public class FullGuiUtil extends GuiUtil
     @Override
     public boolean isKeyDown(KeyMapping key)
     {
-        return isKeyDown(key.getDefaultKey().getValue());
+        var bound = InputConstants.getKey(key.saveString());
+        if (bound.getType() == InputConstants.Type.MOUSE)
+        {
+            return GLFW.glfwGetMouseButton(mc.getWindow().handle(), bound.getValue()) == GLFW.GLFW_PRESS;
+        }
+        return bound.getType() == InputConstants.Type.KEYSYM && isKeyDown(bound.getValue());
     }
 
     @Override
@@ -76,7 +84,7 @@ public class FullGuiUtil extends GuiUtil
     @Override
     public boolean isCloseKey(int key)
     {
-        return key == GLFW.GLFW_KEY_ESCAPE || key == mc.options.keyInventory.getDefaultKey().getValue();
+        return key == GLFW.GLFW_KEY_ESCAPE || mc.options.keyInventory.matches(new KeyEvent(key, 0, 0));
     }
 
     @Override
@@ -113,7 +121,8 @@ public class FullGuiUtil extends GuiUtil
     @Override
     public List<String> split(String text, int width)
     {
-        return mc.font.getSplitter().splitLines(text, width, Style.EMPTY).stream().map(FormattedText::getString).toList();
+        return mc.font.getSplitter().splitLines(text, width, Style.EMPTY).stream()
+                .map(FormattedText::getString).collect(java.util.stream.Collectors.toCollection(ArrayList::new));
     }
 
     @Override
@@ -150,13 +159,33 @@ public class FullGuiUtil extends GuiUtil
     public void renderEntityOnScreen(GuiGraphicsExtractor graphics, LivingEntity entity, int x, int y,
             float mouseX, float mouseY, float scale, boolean scaleToBoundingBox)
     {
-        int size = Math.max(1, Math.round(scale));
-        if (scaleToBoundingBox)
+        if (entity == null || scale <= 0.0F)
         {
-            size = Math.max(1, Math.round(size / Math.max(entity.getBbWidth(), entity.getBbHeight())));
+            return;
         }
-        InventoryScreen.extractEntityInInventoryFollowsMouse(graphics,
-                x - size, y - size * 2, x + size, y, size, 0.0F, mouseX, mouseY, entity);
+        float normalizedSize = 16.0F * scale;
+        var renderer = mc.getEntityRenderDispatcher().getRenderer(entity);
+        var renderState = renderer.createRenderState(entity, 1.0F);
+        renderState.nameTag = null;
+        renderState.shadowPieces.clear();
+        renderState.outlineColor = 0;
+
+        float xAngle = (float) Math.atan((x - mouseX) / 40.0F);
+        float yAngle = (float) Math.atan((y - mouseY) / 40.0F);
+        if (renderState instanceof LivingEntityRenderState living)
+        {
+            living.bodyRot = 180.0F + xAngle * 20.0F;
+            living.yRot = xAngle * 20.0F;
+            living.xRot = -yAngle * 20.0F;
+        }
+        float bounds = Math.max(entity.getBbWidth(), entity.getBbHeight());
+        float pixelsPerBlock = scaleToBoundingBox ? normalizedSize / bounds : normalizedSize;
+        int radius = Math.max(4, (int) Math.ceil(pixelsPerBlock * (bounds + 0.5F)));
+        int centerY = y - (int) (entity.getBbHeight() * pixelsPerBlock / 2);
+        Quaternionf pitch = new Quaternionf().rotateX(yAngle * (float) Math.PI / 9.0F);
+        graphics.entity(renderState, pixelsPerBlock, new Vector3f(0.0F, entity.getBbHeight() / 2, 0.0F),
+                new Quaternionf().rotateZ((float) Math.PI).mul(pitch), pitch,
+                x - radius, centerY - radius, x + radius, centerY + radius);
     }
 
     @Override

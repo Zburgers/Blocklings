@@ -131,11 +131,9 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
     public ItemStack removeItem(int index, int count)
     {
         ItemStack stack = getItem(index);
-        ItemStack copy = stack.copy();
-        stack.shrink(count);
-        setItem(index, stack);
-        copy.setCount(count);
-        return copy;
+        ItemStack removed = stack.split(count);
+        setItem(index, stack.isEmpty() ? ItemStack.EMPTY : stack);
+        return removed;
     }
 
     @Override
@@ -385,7 +383,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
         ItemStack slotStack = getItem(slot);
         ItemStack stackToAddCopy = stackToAdd.copy();
 
-        if (ItemStack.isSameItem(stackToAddCopy, slotStack))
+        if (ItemStack.isSameItemSameComponents(stackToAddCopy, slotStack))
         {
             int amountToAdd = stackToAddCopy.getCount();
             amountToAdd = Math.min(amountToAdd, slotStack.getMaxStackSize() - slotStack.getCount());
@@ -434,7 +432,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
 
         for (int i = 0; i < invSize && !stackToAddCopy.isEmpty(); i++)
         {
-            if (ItemStack.isSameItem(stackToAddCopy, getItem(i)))
+            if (ItemStack.isSameItemSameComponents(stackToAddCopy, getItem(i)))
             {
                 stackToAddCopy = addItem(stackToAddCopy, i, simulate);
             }

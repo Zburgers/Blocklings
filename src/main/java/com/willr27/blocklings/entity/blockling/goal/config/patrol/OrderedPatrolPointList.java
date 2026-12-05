@@ -203,7 +203,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         patrolPoints.add(patrolPoint);
         patrolPoint.setPatrolPointList(this);
 
-        if (configureInWorld)
+        if (configureInWorld && provider.getBlockling().level().isClientSide())
         {
             Player player = (Player) provider.getBlockling().getOwner();
             if (player != null) BlockSelection.start(player);

@@ -1,24 +1,15 @@
 package com.willr27.blocklings.client.gui;
 
-import com.willr27.blocklings.Blocklings;
-import com.willr27.blocklings.client.gui.control.controls.TabbedUIControl;
-import com.willr27.blocklings.client.gui.screen.BlocklingsScreen;
-import com.willr27.blocklings.client.gui.screen.screens.*;
 import com.willr27.blocklings.client.gui.containers.EquipmentContainer;
 import com.willr27.blocklings.client.gui.containers.BlocklingMenus;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
-import com.willr27.blocklings.entity.blockling.skill.BlocklingSkills;
 import com.willr27.blocklings.network.BlocklingMessage;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.AbstractContainerMenu;
 
-import org.jspecify.annotations.Nullable;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 /**
  * Used to handle opening screens and containers.
@@ -53,24 +44,11 @@ public class BlocklingGuiHandler
         this.blockling = blockling;
     }
 
-    /**
-     * Opens the given screen on the client.
-     */
-    public static void openScreen(Screen screen)
+    private static BiConsumer<BlocklingEntity, Integer> clientScreens;
+
+    public static void setClientScreens(BiConsumer<BlocklingEntity, Integer> screens)
     {
-        Minecraft.getInstance().gui.setScreen(screen);
-
-        if (screen instanceof BlocklingsScreen)
-        {
-            BlocklingsScreen blocklingsScreen = (BlocklingsScreen) screen;
-
-            // If the blockling is dead or dying, properly close the gui in case it was closed without the proper onClose() call.
-            // This might happen when configuring a container and the blockling dies.
-            if (blocklingsScreen.blockling.isDeadOrDying())
-            {
-                blocklingsScreen.onClose();
-            }
-        }
+        clientScreens = screens;
     }
 
     /**
@@ -128,45 +106,12 @@ public class BlocklingGuiHandler
         {
             new OpenMessage(blockling, guiId, -1, player.getUUID()).sendToServer();
         }
-        else if (guiId != EQUIPMENT_ID)
+        else if (guiId != EQUIPMENT_ID && clientScreens != null)
         {
-            Screen screen = createScreen(guiId, null, player);
-            if (screen != null)
-            {
-                openScreen(screen);
-            }
+            clientScreens.accept(blockling, guiId);
         }
     }
 
-    /**
-     * Creates a new instance of the screen with the given id.
-     *
-     * @param guiId the id of the screen to create.
-     * @param container the container to pass to the screen if it needs one.
-     * @param player the player to pass to the screen.
-     * @return the screen or null if gui id is not recognised.
-     */
-    @Nullable
-    private Screen createScreen(int guiId, @Nullable AbstractContainerMenu container, Player player)
-    {
-        switch (guiId)
-        {
-            case STATS_ID: return new StatsScreen(blockling);
-            case TASKS_ID: return new TasksScreen(blockling);
-            case EQUIPMENT_ID: return new EquipmentScreen(blockling, (EquipmentContainer) container);
-            case GENERAL_ID: return new SkillsScreen(blockling, BlocklingSkills.Groups.GENERAL, TabbedUIControl.Tab.GENERAL);
-            case COMBAT_ID: return new SkillsScreen(blockling, BlocklingSkills.Groups.COMBAT, TabbedUIControl.Tab.COMBAT);
-            case MINING_ID: return new SkillsScreen(blockling, BlocklingSkills.Groups.MINING, TabbedUIControl.Tab.MINING);
-            case WOODCUTTING_ID: return new SkillsScreen(blockling, BlocklingSkills.Groups.WOODCUTTING, TabbedUIControl.Tab.WOODCUTTING);
-            case FARMING_ID: return new SkillsScreen(blockling, BlocklingSkills.Groups.FARMING, TabbedUIControl.Tab.FARMING);
-        }
-
-        return null;
-    }
-
-    /**
-     * @return the most recently opened gui id.
-     */
     public int getRecentGuiId()
     {
         return recentGuiId;

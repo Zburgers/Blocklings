@@ -60,6 +60,11 @@ public class SkillTryBuyMessage extends BlocklingMessage<SkillTryBuyMessage>
     @Override
     protected void handle(Player player, BlocklingEntity blockling)
     {
-        blockling.getSkills().getGroup(groupId).getSkill(skillId).tryBuy(false);
+        var group = blockling.getSkills().findGroup(groupId);
+        var skill = group == null ? null : group.getSkill(skillId);
+        if (skill != null && skill.tryBuy(false) && !player.level().isClientSide())
+        {
+            sendToAllClients(java.util.List.of(player));
+        }
     }
 }

@@ -37,7 +37,7 @@ public final class BlocklingMenus
             @Override
             public Component getDisplayName()
             {
-                return Blocklings.translate("gui.equipment");
+                return Blocklings.translate("tab.equipment");
             }
 
             @Override

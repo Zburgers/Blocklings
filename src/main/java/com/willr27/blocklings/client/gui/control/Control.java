@@ -1,6 +1,5 @@
 package com.willr27.blocklings.client.gui.control;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.event.events.TryDragEvent;
 import com.willr27.blocklings.client.gui.control.event.events.TryHoverEvent;
@@ -13,14 +12,11 @@ import com.willr27.blocklings.client.gui.util.GuiUtil;
 import com.willr27.blocklings.client.gui.util.ScissorBounds;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.util.DoubleUtil;
-import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * A base class for all controls.
@@ -327,13 +323,16 @@ public class Control extends BaseControl
         setTextureTint(colour.getR(), colour.getG(), colour.getB(), colour.getA());
 
         poseStack.pose().pushMatrix();
-        
+
 
         applyScissor(scissorStack);
         onRenderUpdate(poseStack, scissorStack, mouseX, mouseY, partialTicks);
         onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
-        for (BaseControl child : getChildrenCopy())
+        List<BaseControl> renderChildren = getChildrenCopy();
+        renderChildren.sort(java.util.Comparator.comparingDouble(child ->
+                child.isDraggingOrAncestor() ? child.getDraggedControl().getDragZ() : child.getRenderZ()));
+        for (BaseControl child : renderChildren)
         {
             child.forwardRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
         }
@@ -354,7 +353,7 @@ public class Control extends BaseControl
     {
 //        if (!(this instanceof ScreenControl)) renderRectangle(poseStack, getPixelX(), getPixelY(), (int) getPixelWidth(), (int) getPixelHeight(), 0xff000000);
 //        poseStack.pose().pushMatrix();
-//        
+//
         renderRectangle(poseStack, getPixelX() + getPixelPadding().left, getPixelY() + getPixelPadding().top, (int) getPixelWidthWithoutPadding(), (int) getPixelHeightWithoutPadding(), getBackgroundColourInt());
 //        poseStack.pose().popMatrix();
     }

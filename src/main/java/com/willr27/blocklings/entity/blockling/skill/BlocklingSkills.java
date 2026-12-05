@@ -213,7 +213,12 @@ public class BlocklingSkills implements IReadWriteNBT
      */
     public SkillGroup getGroup(UUID groupId)
     {
-        return skillGroups.stream().filter(group -> group.info.id.equals(groupId)).findFirst().get();
+        return java.util.Objects.requireNonNull(findGroup(groupId));
+    }
+
+    public @org.jspecify.annotations.Nullable SkillGroup findGroup(UUID groupId)
+    {
+        return skillGroups.stream().filter(group -> group.info.id.equals(groupId)).findFirst().orElse(null);
     }
 
     /**

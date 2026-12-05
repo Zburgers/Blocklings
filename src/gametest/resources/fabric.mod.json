@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "blocklings-test",
+  "version": "1.0.0",
+  "name": "Blocklings Client GameTests",
+  "environment": "client",
+  "entrypoints": {
+    "fabric-client-gametest": ["com.willr27.blocklings.test.BlocklingClientTests"]
+  },
+  "depends": {
+    "blocklings": "*",
+    "fabric-client-gametest-api-v1": "*"
+  }
+}

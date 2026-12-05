@@ -52,7 +52,7 @@ public final class NetworkHandler
         register("blockling_scale", BlocklingScaleMessage.class, BlocklingScaleMessage::new, false);
         register("blockling_type", BlocklingTypeMessage.class, BlocklingTypeMessage::new, false);
         register("equipment_inventory", EquipmentInventoryMessage.class, EquipmentInventoryMessage::new, false);
-        register("goal_state", GoalStateMessage.class, GoalStateMessage::new, false);
+        register("goal_state", GoalStateMessage.class, GoalStateMessage::new, true);
         register("skill_state", SkillStateMessage.class, SkillStateMessage::new, false);
         register("skill_try_buy", SkillTryBuyMessage.class, SkillTryBuyMessage::new, true);
         register("task_create", TaskCreateMessage.class, TaskCreateMessage::new, true);
@@ -123,7 +123,7 @@ public final class NetworkHandler
 
     static boolean shouldRelay(Message message)
     {
-        return !(message instanceof BlocklingGuiHandler.OpenMessage || message instanceof SkillTryBuyMessage);
+        return !(message instanceof BlocklingGuiHandler.OpenMessage || message instanceof TaskCreateMessage || message instanceof SkillTryBuyMessage);
     }
 
     public static void sendToServer(Message message)

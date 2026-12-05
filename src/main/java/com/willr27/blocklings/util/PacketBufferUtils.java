@@ -1,20 +1,16 @@
 package com.willr27.blocklings.util;
 
+import net.minecraft.network.FriendlyByteBuf;
 
-import io.netty.buffer.ByteBuf;
-
-import java.nio.charset.StandardCharsets;
-
-public class PacketBufferUtils
+public final class PacketBufferUtils
 {
-    public static String readString(ByteBuf buf)
+    public static String readString(FriendlyByteBuf buffer)
     {
-        return buf.readCharSequence(buf.readInt(), StandardCharsets.UTF_8).toString();
+        return buffer.readUtf();
     }
 
-    public static void writeString(ByteBuf buf, String string)
+    public static void writeString(FriendlyByteBuf buffer, String string)
     {
-        buf.writeInt(string.getBytes(StandardCharsets.UTF_8).length);
-        buf.writeCharSequence(string, StandardCharsets.UTF_8);
+        buffer.writeUtf(string);
     }
 }

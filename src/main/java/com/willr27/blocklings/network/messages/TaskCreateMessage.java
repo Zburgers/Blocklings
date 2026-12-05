@@ -73,6 +73,10 @@ public class TaskCreateMessage extends BlocklingMessage<TaskCreateMessage>
     protected void handle(Player player, BlocklingEntity blockling)
     {
         // Make sure sync back to all the clients, including the one the original message might have come from
-        blockling.getTasks().createTask(BlocklingTasks.getTaskType(taskTypeId), taskId, !blockling.level().isClientSide());
+        var type = BlocklingTasks.getTaskType(taskTypeId);
+        if (taskId != null && type != null && (type == BlocklingTasks.NULL || player.level().isClientSide() || blockling.getTasks().isUnlocked(type)))
+        {
+            blockling.getTasks().createTask(type, taskId, !blockling.level().isClientSide());
+        }
     }
 }

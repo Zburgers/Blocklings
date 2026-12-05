@@ -1,7 +1,6 @@
 package com.willr27.blocklings.client.gui.control.controls.skills;
 
 import com.willr27.blocklings.Blocklings;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
@@ -268,7 +267,7 @@ public class SkillsPanel extends CanvasPanel
 
 
             poseStack.pose().pushMatrix();
-            
+
 
             applyScissor(scissorStack);
             onRenderUpdate(poseStack, scissorStack, mouseX, mouseY, partialTicks);
@@ -552,7 +551,7 @@ public class SkillsPanel extends CanvasPanel
                 @Override
                 protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
-                    
+
 
                     Skill.State state = skill.getState();
                     Color colour = state.colour;
@@ -586,7 +585,7 @@ public class SkillsPanel extends CanvasPanel
                 @Override
                 protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
-                    
+
 
                     Skill.State state = skill.getState();
 
@@ -1011,7 +1010,7 @@ public class SkillsPanel extends CanvasPanel
 
                     renderRectangle(poseStack, outerStartX, outerStartY, (int) outerWidth, (int) outerHeight, 0xff000000);
                     poseStack.pose().pushMatrix();
-                    
+
                     renderRectangle(poseStack, innerStartX, innerStartY, (int) innerWidth, (int) innerHeight, colour);
                     poseStack.pose().popMatrix();
                 }
@@ -1051,7 +1050,7 @@ public class SkillsPanel extends CanvasPanel
             }
 
             poseStack.pose().pushMatrix();
-            
+
             renderRectangle(poseStack, highlightX, highlightY, (int) outerLineWidth, (int) outerLineHeight,0x30000000 + colour);
             renderRectangle(poseStack, highlightX, highlightY + innerLineHeight / 2.0, (int) outerLineWidth, (int) (outerLineHeight - innerLineHeight),0x20000000 + colour);
             renderRectangle(poseStack, highlightX + innerLineWidth / 2.0, highlightY, (int) (outerLineWidth - innerLineWidth), (int) outerLineHeight,0x20000000 + colour);

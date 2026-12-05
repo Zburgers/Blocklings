@@ -1,12 +1,13 @@
 package com.willr27.blocklings.entity.blockling;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.config.BlocklingsConfig;
 import com.willr27.blocklings.util.ItemUtil;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -20,7 +21,6 @@ import net.minecraft.world.level.block.Blocks;
 
 import java.util.*;
 import java.util.function.BiPredicate;
-import java.util.stream.Collectors;
 
 /**
  * The blockling type contains properties used to determine textures, spawning and stats.
@@ -327,6 +327,7 @@ public class BlocklingType
      * @param variant the variant.
      * @return the resource location for the combined texture (returns the regular type texture if the option is disabled in the config).
      */
+    @Environment(EnvType.CLIENT)
     public Identifier getCombinedTexture(BlocklingType blocklingType, int variant)
     {
         if (BlocklingsConfig.CLIENT.disableDirtyBlocklings)

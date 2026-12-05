@@ -61,6 +61,10 @@ public class TaskCustomNameMessage extends BlocklingMessage<TaskCustomNameMessag
     @Override
     protected void handle(Player player, BlocklingEntity blockling)
     {
-        blockling.getTasks().getTask(taskId).setCustomName(customName, false);
+        var task = blockling.getTasks().getTask(taskId);
+        if (task != null)
+        {
+            task.setCustomName(customName, false);
+        }
     }
 }

@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.task.config;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.controls.SingleSelectorStrip;
@@ -13,7 +15,6 @@ import com.willr27.blocklings.util.event.IEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 
 import java.util.Arrays;
 
@@ -76,6 +77,7 @@ public class ItemConfigurationTypeProperty extends Property
     }
 
     @Override
+    @Environment(EnvType.CLIENT)
     public BaseControl createControl()
     {
         SingleSelectorStrip<Type> selector = new SingleSelectorStrip<>();
@@ -146,6 +148,7 @@ public class ItemConfigurationTypeProperty extends Property
          * @param isTakeItems whether the items are being taken or deposited.
          * @return the new {@link ItemsConfigurationControl}.
          */
+        @Environment(EnvType.CLIENT)
         public ItemsConfigurationControl createItemsConfigurationControl(OrderedItemInfoSet itemInfoSet, boolean isTakeItems)
         {
             switch (this)

@@ -23,7 +23,6 @@ import com.willr27.blocklings.network.messages.BlocklingScaleMessage;
 import com.willr27.blocklings.network.messages.BlocklingTypeMessage;
 import com.willr27.blocklings.util.*;
 import net.minecraft.ChatFormatting;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.storage.ValueInput;
@@ -43,8 +42,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -229,26 +226,20 @@ public class BlocklingEntity extends TamableAnimal implements IReadWriteNBT
     {
         tasks.initDefaultTasks();
 
-            for (UUID playerId : world.players().stream().map(Player::getUUID).toList())
+        for (Player viewer : world.players())
+        {
+            if (viewer instanceof ServerPlayer player && BlocklingsCommands.debugSpawns.getOrDefault(player.getUUID(), false))
             {
-                if (BlocklingsCommands.debugSpawns.getOrDefault(playerId, false))
-                {
-                    BlockPos blockPos = blockPosition();
-
-                    MutableComponent locationLink = ComponentUtils.wrapInSquareBrackets(
-                            Component.translatable("chat.coordinates", blockPos.getX(), blockPos.getY(), blockPos.getZ()))
-                                .withStyle((style) -> style.withColor(ChatFormatting.GREEN)
-                                .withClickEvent(new ClickEvent.SuggestCommand("/tp @s " + blockPos.getX() + " " + blockPos.getY() + " " + blockPos.getZ()))
+                BlockPos position = blockPosition();
+                String command = "/tp @s " + position.getX() + " " + position.getY() + " " + position.getZ();
+                MutableComponent link = ComponentUtils.wrapInSquareBrackets(
+                        Component.translatable("chat.coordinates", position.getX(), position.getY(), position.getZ()))
+                        .withStyle(style -> style.withColor(ChatFormatting.GREEN)
+                                .withClickEvent(new ClickEvent.SuggestCommand(command))
                                 .withHoverEvent(new HoverEvent.ShowText(Component.translatable("chat.coordinates.tooltip"))));
-
-                    MutableComponent text = Blocklings.translate("command.debug.spawns.spawn", blocklingType.name.getString()).append(locationLink);
-
-                    if (world.getPlayerByUUID(playerId) instanceof ServerPlayer player)
-                    {
-                        player.sendSystemMessage(text);
-                    }
-                }
+                player.sendSystemMessage(Blocklings.translate("command.debug.spawns.spawn", blocklingType.name.getString()).append(link));
             }
+        }
 
         return super.finalizeSpawn(world, difficultyInstance, spawnReason, spawnGroupData);
     }
@@ -729,7 +720,11 @@ public class BlocklingEntity extends TamableAnimal implements IReadWriteNBT
             }
         }
 
-        damage += (float) getAttributeValue(Attributes.ATTACK_DAMAGE);
+        var strength = getAttribute(Attributes.ATTACK_DAMAGE).getModifier(Identifier.withDefaultNamespace("effect.strength"));
+        if (strength != null)
+        {
+            damage += (float) strength.amount();
+        }
 
         if (damage > 0)
         {

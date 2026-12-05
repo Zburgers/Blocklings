@@ -28,7 +28,6 @@ import com.willr27.blocklings.entity.blockling.task.Task;
 import com.willr27.blocklings.entity.blockling.task.TaskType;
 import com.willr27.blocklings.entity.blockling.task.config.Property;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -374,7 +373,7 @@ public class TasksScreen extends TabbedScreen
 
         if (currentTask != null)
         {
-            currentTask.onTypeChanged.subscribe(this::onTaskTypeChanged);
+            currentTask.onTypeChanged.unsubscribe(this::onTaskTypeChanged);
         }
 
         currentTask = null;

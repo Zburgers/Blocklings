@@ -32,24 +32,38 @@ The behavior baseline is WillR27's Forge 1.18.2 branch at `67e1399` (Blocklings 
 
 Tinkers' Construct and Mantle integration is excluded from the 26.2 Fabric port. The original integration supported TConstruct tool classification and tool-specific hit, damage, durability and harvesting hooks. The original also supports ordinary Minecraft tools independently of that integration.
 
-The Fabric build produces `blocklings-7.0.0.5+26.2.jar`. Dedicated-server and client runtime checks are pending at this milestone.
+## Fabric implementation
 
-- Natural spawning uses Fabric biome modifications with the vanilla creature cap. The Forge build had a separate Blockling spawning category with its own cap and distance.
-- The spawn egg currently uses a 26.2 vanilla egg texture. Packed Blockling item models still use the original type-specific sprites.
-- The common and client settings use `config/blocklings-common.json` and `config/blocklings-client.json`. Forge TOML files are not imported automatically.
-- Task container selection uses a rotating 3D preview. Its face order labels and hover marker use projected GUI overlays.
-- The original development-only `TestScreen` and commented-out second model are retired. The original owner-facing screens are retained.
-- Lapis mob looting and the Hunter loot capture and bonus require the new loot hook. They are pending at this milestone.
+- Fabric registry entries preserve the Blockling, light block, spawn egg, packed item, and whistle IDs. Biome modifications use the vanilla creature cap. Forge 1.18 used a dedicated Blockling category with its own cap and despawn distance. Natural spawn frequency can differ.
+- Entity fields persist through the 26.2 value input/output API. Existing Blocklings keys and skill/task IDs are retained. Inventory entries use the current item stack codec. A fixer handles the old embedded item stack format. A Forge world import still needs live verification.
+- Typed Fabric payloads synchronize the entity, goals, equipment, skills, and owner interactions. The equipment screen uses a Fabric extended menu. Task selection in the world uses a temporary player attachment and client interaction callbacks.
+- The original block model, held items, type textures, and mixed texture masks use the 26.2 render state and submission APIs. The spawn egg uses the vanilla 26.2 frog egg sprite in place of the two-tone 1.18 egg. Packed items use the original type-specific sprites.
+- The original controls and eight owner-facing tabs use the 26.2 GUI extraction and input APIs. The rotating container preview uses projected face order labels and a hover marker. The development-only `TestScreen` and commented-out second model were retired. Client side entrypoints and screens are isolated from server registration. Shared skill and task classes still declare their UI builders in the main Gradle source set.
+- The common and client settings are read from `config/blocklings-common.json` and `config/blocklings-client.json`. To migrate existing settings, copy the values from the old Forge TOML file into the generated JSON files.
+- Loot hooks restore the lapis looting bonus and the Hunt skill's inventory pickup. The 1.18 logic applies the two Hunter bonuses to leftover drops from an animal. It uses the same animal predicate for Monster Hunter.
 
-## Target runtime
+## Runtime
 
-Minecraft 26.2, Java 25, Fabric Loader 0.19.3, and Fabric API 0.156.0+26.2.
+Install the Blocklings jar and Fabric API `0.156.0+26.2` with Minecraft `26.2`, Fabric Loader `0.19.3` and Java `25`. The mod has no other required runtime jars.
 
-## Target verification commands
+## Verification
 
-Run with `JAVA_HOME=/home/naki/.local/opt/android-studio/jbr`.
+Use `JAVA_HOME=/home/naki/.local/opt/android-studio/jbr` in the 26.2 port workspace.
 
-- `flock /tmp/mcmods-game.lock ./gradlew clean build --console plain`
-- `unzip -l build/libs/blocklings-7.0.0.5+26.2.jar`
-- `timeout 300 flock /tmp/mcmods-game.lock ./gradlew runServer --console plain`
-- `ALSOFT_DRIVERS=null timeout 600 flock /tmp/mcmods-game.lock xvfb-run -a ./gradlew runClientGameTest --console plain`
+| Check | Command |
+| --- | --- |
+| Compile and package | `flock /tmp/mcmods-game.lock ./gradlew clean build --offline --console plain` |
+| Jar contents | `unzip -l build/libs/blocklings-7.0.0.5+26.2.jar` |
+| Dedicated server | `flock /tmp/mcmods-game.lock timeout 300 ./gradlew runServer --offline --console plain`. Console commands summon a Blockling in a loaded chunk, read `blockling.type`, then stop the server. |
+| Client GameTest | `ALSOFT_DRIVERS=null flock /tmp/mcmods-game.lock timeout 600 xvfb-run -a ./gradlew runClientGameTest --offline --console plain` |
+
+The client GameTest is `BlocklingClientTests`. Its stages check the following.
+
+- `spawnAndTame` uses the spawn egg and feeds the Blockling its food to tame it. Screenshot `blockling-tamed` shows the world model.
+- `exerciseMenus` opens Stats, Tasks, Equipment, and all five skill tabs. It shift-clicks an iron pickaxe into the equipment menu. The tab names identify their screenshots.
+- `exerciseTasks` sets up an ore, a valid oak tree, and a mature wheat plant. The corresponding tasks are selected via the client payload. Assertions check block removal and drops in the Blockling inventory. Mining XP advances the Blockling to level five and enables purchasing the Whitelist skill. Screenshots show the mining configuration and results for the three tasks.
+- `exerciseCombat` triggers retaliation and checks that the zombie takes damage and combat progression advances.
+- `exerciseWhistle` assembles the original recipe, binds the whistle to the Blockling, calls it to the player, and checks durability in survival mode.
+- Save and reopen checks owner, name, equipment, level, purchased skill and task. `exercisePacking` then stores the companion as an item and checks that release restores its name, tame state, and equipment.
+
+Patrol and courier routing, the full whitelist editor and skill effects, natural spawn distribution, legacy Forge world import, and third-party mod or dedicated multiplayer compatibility have no end-to-end playtest coverage.

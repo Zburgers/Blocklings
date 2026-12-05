@@ -46,7 +46,7 @@ public class ItemControl extends Control
         if (getForegroundColourInt() != 0xffffffff)
         {
             poseStack.pose().pushMatrix();
-            
+
             renderRectangleAsBackground(poseStack, getForegroundColourInt());
             poseStack.pose().popMatrix();
         }

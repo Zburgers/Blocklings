@@ -60,6 +60,10 @@ public class TaskPriorityMessage extends BlocklingMessage<TaskPriorityMessage>
     @Override
     protected void handle(Player player, BlocklingEntity blockling)
     {
-        blockling.getTasks().getTask(taskId).setPriority(priority, false);
+        var task = blockling.getTasks().getTask(taskId);
+        if (task != null)
+        {
+            task.setPriority(priority, false);
+        }
     }
 }

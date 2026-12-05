@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.misc;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import com.willr27.blocklings.Blocklings;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
@@ -18,7 +20,6 @@ import com.willr27.blocklings.entity.blockling.goal.BlocklingTargetGoal;
 import com.willr27.blocklings.entity.blockling.goal.config.patrol.OrderedPatrolPointList;
 import com.willr27.blocklings.entity.blockling.goal.config.patrol.PatrolPoint;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
-import com.willr27.blocklings.entity.blockling.task.config.ItemConfigurationTypeProperty;
 import com.willr27.blocklings.entity.blockling.task.config.PatrolTypeProperty;
 import com.willr27.blocklings.util.BlockUtil;
 import com.willr27.blocklings.util.PathUtil;
@@ -28,7 +29,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.pathfinder.Path;
@@ -460,6 +460,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     }
 
     @Override
+    @Environment(EnvType.CLIENT)
     public void addConfigTabControls(TabbedPanel tabbedPanel)
     {
         super.addConfigTabControls(tabbedPanel);

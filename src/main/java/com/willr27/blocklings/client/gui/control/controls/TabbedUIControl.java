@@ -16,7 +16,6 @@ import com.willr27.blocklings.client.gui.BlocklingGuiHandler;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Component;
 
 
 import static com.willr27.blocklings.client.gui.texture.Textures.Tabs.*;
@@ -196,7 +195,7 @@ public class TabbedUIControl extends GridPanel
 
             if (isSelected())
             {
-                
+
 
                 renderTextureAsBackground(poseStack, selectedBackgroundTexture);
                 renderTextureAsBackground(poseStack, tab.iconTexture, tab.left ? 6 : 4, 3);

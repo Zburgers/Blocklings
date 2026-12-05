@@ -3,11 +3,8 @@ package com.willr27.blocklings.client.gui.containers;
 import com.willr27.blocklings.client.gui.containers.slots.ToolSlot;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.inventory.EquipmentInventory;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -85,8 +82,9 @@ public class EquipmentContainer extends AbstractContainerMenu
         }
 
         ItemStack clickedSlotStack = clickedSlot.getItem();
+        ItemStack originalStack = clickedSlotStack.copy();
 
-        if (clickedSlotIndex >= 26 && clickedSlotIndex <= 62)
+        if (clickedSlotIndex >= 26)
         {
             if (!this.moveItemStackTo(clickedSlotStack, 0, 26, false))
             {
@@ -95,14 +93,21 @@ public class EquipmentContainer extends AbstractContainerMenu
         }
         else
         {
-            if (!this.moveItemStackTo(clickedSlotStack, 26, 62, true))
+            if (!this.moveItemStackTo(clickedSlotStack, 26, slots.size(), true))
             {
                 return ItemStack.EMPTY;
             }
         }
 
+        if (clickedSlotStack.isEmpty())
+        {
+            clickedSlot.setByPlayer(ItemStack.EMPTY);
+        }
+        else
+        {
+            clickedSlot.setChanged();
+        }
         blockling.getEquipment().updateToolAttributes();
-
-        return ItemStack.EMPTY;
+        return originalStack;
     }
 }

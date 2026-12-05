@@ -1,12 +1,11 @@
 package com.willr27.blocklings.client.gui.control.controls.config;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Quaternionf;
 import com.mojang.math.Axis;
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.capabilities.BlockSelection;
-import com.willr27.blocklings.client.gui.BlocklingGuiHandler;
+import com.willr27.blocklings.client.gui.BlocklingScreens;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.*;
@@ -29,7 +28,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -562,32 +560,12 @@ public class ContainerControl extends GridPanel
      * Handles the container select event.
      *
      * @param player the player.
-     * @param isFinal whether this is the final call from the original event.
      * @param blockPos the block position.
      * @return whether the event should be cancelled.
      */
-    public static boolean handleContainerSelect(Player player, boolean isFinal, @Nullable BlockPos blockPos)
+    public static boolean handleContainerSelect(Player player, @Nullable BlockPos blockPos)
     {
-        if (!player.level().isClientSide())
-        {
-            {
-                boolean wereConfiguring = BlockSelection.finish(player);
-
-                // This can be called for both hands, so we need to make sure we only stop configuring if we are actually done.
-                if (isFinal)
-                {
-
-                }
-
-                if (wereConfiguring)
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-        else if (currentlyConfiguredContainerControl != null)
+        if (player.level().isClientSide() && currentlyConfiguredContainerControl != null && BlockSelection.finish(player))
         {
             if (blockPos != null)
             {
@@ -607,7 +585,7 @@ public class ContainerControl extends GridPanel
                 currentlyConfiguredContainerControl.setParent(null);
             }
 
-            BlocklingGuiHandler.openScreen(screenToGoBackTo);
+            BlocklingScreens.openScreen(screenToGoBackTo);
             currentlyConfiguredContainerControl = null;
             screenToGoBackTo = null;
 

@@ -3,8 +3,6 @@ package com.willr27.blocklings.util;
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.config.BlocklingsConfig;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
@@ -15,7 +13,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
-import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.minecraft.world.Container;
 import com.google.common.base.Suppliers;
 import java.util.function.Supplier;
@@ -29,12 +26,6 @@ import java.util.*;
 public class BlockUtil
 {
     /**
-     * The most recent world to load (used to then lazy load the list of valid containers).
-     */
-    @Nullable
-    public static Level latestWorld;
-
-    /**
      * The list of blocks that are considered containers.
      */
     public static Supplier<List<Block>> CONTAINERS = Suppliers.memoize(BlockUtil::createContainersList);
@@ -45,13 +36,6 @@ public class BlockUtil
     public static List<Block> createContainersList()
     {
         Blocklings.LOGGER.info("Creating valid containers set.");
-
-        if (latestWorld == null)
-        {
-            Blocklings.LOGGER.error("Tried to initialise valid containers set before a world was loaded!");
-
-            return new ArrayList<>();
-        }
 
         List<Block> containers = new ArrayList<>();
         BlockPos posToReplace = new BlockPos(0, 0, 0);

@@ -61,6 +61,11 @@ public class TaskTypeMessage extends BlocklingMessage<TaskTypeMessage>
     @Override
     protected void handle(Player player, BlocklingEntity blockling)
     {
-        blockling.getTasks().getTask(taskId).setType(BlocklingTasks.getTaskType(taskTypeId), false);
+        var task = blockling.getTasks().getTask(taskId);
+        var type = BlocklingTasks.getTaskType(taskTypeId);
+        if (task != null && type != null && (player.level().isClientSide() || blockling.getTasks().isUnlocked(type)))
+        {
+            task.setType(type, false);
+        }
     }
 }

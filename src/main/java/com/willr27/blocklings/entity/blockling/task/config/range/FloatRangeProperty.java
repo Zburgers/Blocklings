@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.task.config.range;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.controls.config.FloatRangeControl;
@@ -10,11 +12,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Configures an float range property.
@@ -72,6 +72,7 @@ public class FloatRangeProperty extends RangeProperty<Float>
     }
 
     @Override
+    @Environment(EnvType.CLIENT)
     public BaseControl createControl()
     {
         FloatRangeControl range = new FloatRangeControl(min, max, value)

@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.task.config;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.goal.BlocklingGoal;
@@ -9,12 +11,11 @@ import com.willr27.blocklings.util.IReadWriteNBT;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
+import io.netty.buffer.Unpooled;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 
 import org.jspecify.annotations.Nullable;
-import java.util.Objects;
 import java.util.UUID;
 
 /**
@@ -133,6 +134,7 @@ public abstract class Property implements IReadWriteNBT
     /**
      * @return a new instance of the control used to configure the property.
      */
+    @Environment(EnvType.CLIENT)
     public abstract BaseControl createControl();
 
     /**
@@ -144,7 +146,7 @@ public abstract class Property implements IReadWriteNBT
          * The remaining buffer used to pass to the property to decode.
          */
         @Nullable
-        private FriendlyByteBuf buf;
+        private byte[] propertyData;
 
         /**
          * The property (could be null on the receiving end if the client and server are no synced).
@@ -185,10 +187,18 @@ public abstract class Property implements IReadWriteNBT
         {
             super.encode(buf);
 
-            buf.writeUUID(property.goal.getTask().id);
-            buf.writeInt(property.goal.getTask().getGoal().properties.indexOf(property));
-
-            property.encode(buf);
+            if (propertyData != null)
+            {
+                buf.writeUUID(taskId);
+                buf.writeInt(propertyIndex);
+                buf.writeBytes(propertyData);
+            }
+            else
+            {
+                buf.writeUUID(property.goal.getTask().id);
+                buf.writeInt(property.goal.getTask().getGoal().properties.indexOf(property));
+                property.encode(buf);
+            }
         }
 
         @Override
@@ -199,7 +209,8 @@ public abstract class Property implements IReadWriteNBT
             taskId = buf.readUUID();
             propertyIndex = buf.readInt();
 
-            this.buf = buf;
+            propertyData = new byte[buf.readableBytes()];
+            buf.readBytes(propertyData);
         }
 
         @Override
@@ -209,8 +220,20 @@ public abstract class Property implements IReadWriteNBT
 
             if (task != null && task.isConfigured())
             {
-                property = task.getGoal().properties.get(propertyIndex);
-                property.decode(Objects.requireNonNull(buf));
+                var properties = task.getGoal().properties;
+                if (propertyIndex < 0 || propertyIndex >= properties.size())
+                {
+                    return;
+                }
+                var input = new FriendlyByteBuf(Unpooled.wrappedBuffer(propertyData));
+                try
+                {
+                    properties.get(propertyIndex).decode(input);
+                }
+                finally
+                {
+                    input.release();
+                }
             }
         }
     }

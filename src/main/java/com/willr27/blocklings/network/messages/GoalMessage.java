@@ -56,7 +56,12 @@ public abstract class GoalMessage<T extends BlocklingMessage<T>, G> extends Bloc
     @Override
     protected void handle(Player player, BlocklingEntity blockling)
     {
-        BlocklingGoal goal = blockling.getTasks().getTask(taskId).getGoal();
+        var task = blockling.getTasks().getTask(taskId);
+        if (task == null || !task.isConfigured())
+        {
+            return;
+        }
+        BlocklingGoal goal = task.getGoal();
 
         try
         {
