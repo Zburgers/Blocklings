@@ -1,14 +1,10 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * A padding.
  */
-@OnlyIn(Dist.CLIENT)
 public class Padding
 {
     /**
@@ -56,7 +52,7 @@ public class Padding
         this.bottom = all;
     }
 
-    public Padding(@Nonnull Padding padding)
+    public Padding(Padding padding)
     {
         this(padding.left, padding.right, padding.top, padding.bottom);
     }

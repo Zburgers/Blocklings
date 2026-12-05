@@ -1,7 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls.panels;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.TextBlockControl;
@@ -13,29 +13,23 @@ import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorBounds;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.MutableComponent;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Displays horizontal tabs that each have their own containers.
  */
-@OnlyIn(Dist.CLIENT)
 public class TabbedPanel extends Control
 {
     /**
      * The tabs' container.
      */
-    @Nonnull
     private final TabContainer tabContainer;
 
     /**
      * The container container.
      */
-    @Nonnull
     private final Control containerContainer;
 
     /**
@@ -81,7 +75,7 @@ public class TabbedPanel extends Control
     }
 
     @Override
-    public void addChild(@Nonnull BaseControl child)
+    public void addChild(BaseControl child)
     {
         if (child != tabContainer && child != containerContainer)
         {
@@ -92,19 +86,19 @@ public class TabbedPanel extends Control
     }
 
     @Override
-    public void insertChildBefore(@Nonnull BaseControl controlToInsert, @Nonnull BaseControl controlToInsertBefore)
+    public void insertChildBefore(BaseControl controlToInsert, BaseControl controlToInsertBefore)
     {
         throw new UnsupportedOperationException("Cannot insert child to TabbedPanel. Use TabbedPanel#addTab() instead.");
     }
 
     @Override
-    public void insertChildAfter(@Nonnull BaseControl controlToInsert, @Nonnull BaseControl controlToInsertAfter)
+    public void insertChildAfter(BaseControl controlToInsert, BaseControl controlToInsertAfter)
     {
         throw new UnsupportedOperationException("Cannot insert child to TabbedPanel. Use TabbedPanel#addTab() instead.");
     }
 
     @Override
-    public void removeChild(@Nonnull BaseControl child)
+    public void removeChild(BaseControl child)
     {
         throw new UnsupportedOperationException("Cannot remove child from TabbedPanel. Use TabbedPanel#removeTab() instead.");
     }
@@ -115,8 +109,7 @@ public class TabbedPanel extends Control
      * @param name the tab's name.
      * @return the tab's content container.
      */
-    @Nonnull
-    public BaseControl addTab(@Nonnull Component name)
+    public BaseControl addTab(Component name)
     {
         TabControl tab = new TabControl(name);
         tabContainer.addChild(tab);
@@ -140,7 +133,7 @@ public class TabbedPanel extends Control
      *
      * @param name the tab's name.
      */
-    public void removeTab(@Nonnull TextComponent name)
+    public void removeTab(MutableComponent name)
     {
         int i = 0;
 
@@ -205,7 +198,7 @@ public class TabbedPanel extends Control
      * @param tab the tab to get the index of.
      * @return the index of the given tab.
      */
-    public int getTabIndex(@Nonnull TabControl tab)
+    public int getTabIndex(TabControl tab)
     {
         return tabContainer.getChildren().indexOf(tab);
     }
@@ -213,7 +206,6 @@ public class TabbedPanel extends Control
     /**
      * @return the container control at the given index.
      */
-    @Nonnull
     public BaseControl getContainer(int index)
     {
         return containerContainer.getChildren().get(index);
@@ -265,25 +257,22 @@ public class TabbedPanel extends Control
         /**
          * The tab's name.
          */
-        @Nonnull
         public Component name;
 
         /**
          * The tab background texture.
          */
-        @Nonnull
         private Texture backgroundTexture = Textures.Common.Tab.TAB_UNSELECTED_BACKGROUND;
 
         /**
          * The tab's text block.
          */
-        @Nonnull
         private final TextBlockControl tabNameTextBlock;
 
         /**
          * @param name the tab's name.
          */
-        public TabControl(@Nonnull Component name)
+        public TabControl(Component name)
         {
             super();
             this.name = name;
@@ -302,9 +291,8 @@ public class TabbedPanel extends Control
         }
 
         @Override
-        protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
-            RenderSystem.disableDepthTest();
 
             if (isFirst() && isLast())
             {
@@ -324,19 +312,18 @@ public class TabbedPanel extends Control
                 renderTextureAsBackground(poseStack, backgroundTexture.dx(backgroundTexture.width - Textures.Common.Tab.EDGE_WIDTH).width(Textures.Common.Tab.EDGE_WIDTH), (int) (getWidth() - Textures.Common.Tab.EDGE_WIDTH), 0);
             }
 
-            RenderSystem.enableDepthTest();
 
             super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
         }
 
         @Override
-        public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+        public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
         {
             renderTooltip(poseStack, mouseX, mouseY, name);
         }
 
         @Override
-        protected void applyScissor(@Nonnull ScissorStack scissorStack)
+        protected void applyScissor(ScissorStack scissorStack)
         {
             double dx = 0.0;
             double dy = 0.0;
@@ -376,7 +363,7 @@ public class TabbedPanel extends Control
         }
 
         @Override
-        protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+        protected void onMouseReleased(MouseReleasedEvent e)
         {
             setSelectedTab(this);
             e.setIsHandled(true);

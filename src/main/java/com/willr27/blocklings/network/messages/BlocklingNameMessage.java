@@ -4,11 +4,11 @@ import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.network.BlocklingMessage;
 import com.willr27.blocklings.util.PacketBufferUtils;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A message used to sync the blockling's name from the client to the server.
@@ -18,7 +18,6 @@ public class BlocklingNameMessage extends BlocklingMessage<BlocklingNameMessage>
     /**
      * The blockling's name.
      */
-    @Nonnull
     private String name = "";
 
     /**
@@ -33,14 +32,14 @@ public class BlocklingNameMessage extends BlocklingMessage<BlocklingNameMessage>
      * @param blockling the blockling.
      * @param name the blockling's name.
      */
-    public BlocklingNameMessage(@Nonnull BlocklingEntity blockling, @Nullable TextComponent name)
+    public BlocklingNameMessage(BlocklingEntity blockling, @Nullable MutableComponent name)
     {
         super(blockling, false);
         this.name = name == null ? "" : name.getString();
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -48,7 +47,7 @@ public class BlocklingNameMessage extends BlocklingMessage<BlocklingNameMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -56,8 +55,8 @@ public class BlocklingNameMessage extends BlocklingMessage<BlocklingNameMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
-        blockling.setCustomName(name.equals("") ? null : new TextComponent(name), false);
+        blockling.setCustomName(name.equals("") ? null : Component.literal(name), false);
     }
 }

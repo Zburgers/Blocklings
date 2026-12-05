@@ -1,6 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls.stats;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.willr27.blocklings.Blocklings;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.TextBlockControl;
 import com.willr27.blocklings.client.gui.control.controls.TexturedControl;
@@ -13,40 +14,34 @@ import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.attribute.Attribute;
 import com.willr27.blocklings.entity.blockling.attribute.BlocklingAttributes;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Displays a blockling's xp bar.
  */
-@OnlyIn(Dist.CLIENT)
 public class XpBarControl extends Control
 {
     /**
      * The blockling.
      */
-    @Nonnull
     private final BlocklingEntity blockling;
 
     /**
      * The level.
      */
-    @Nonnull
     private final BlocklingAttributes.Level level;
 
     /**
      * @param blockling the blockling.
      * @param level     the level.
      */
-    public XpBarControl(@Nonnull BlocklingEntity blockling, @Nonnull BlocklingAttributes.Level level)
+    public XpBarControl(BlocklingEntity blockling, BlocklingAttributes.Level level)
     {
         super();
         this.blockling = blockling;
@@ -110,14 +105,14 @@ public class XpBarControl extends Control
     }
 
     @Override
-    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
     {
         Attribute<Integer> level = blockling.getStats().getLevelAttribute(this.level);
 
         List<FormattedCharSequence> tooltip = new ArrayList<>();
-        tooltip.add(new TextComponent(ChatFormatting.GOLD + blockling.getStats().getLevelAttribute(this.level).displayStringNameSupplier.get()).getVisualOrderText());
-        tooltip.add(new TextComponent(ChatFormatting.GRAY + new BlocklingsTranslatableComponent("gui.current_level", ChatFormatting.WHITE, level.getValue()).getString()).getVisualOrderText());
-        tooltip.add(new TextComponent(ChatFormatting.GRAY + new BlocklingsTranslatableComponent("gui.xp_required", ChatFormatting.WHITE, blockling.getStats().getLevelXpAttribute(this.level).getValue(), BlocklingAttributes.getXpForLevel(level.getValue())).getString()).getVisualOrderText());
+        tooltip.add(Component.literal(ChatFormatting.GOLD + blockling.getStats().getLevelAttribute(this.level).displayStringNameSupplier.get()).getVisualOrderText());
+        tooltip.add(Component.literal(ChatFormatting.GRAY + Blocklings.translate("gui.current_level", ChatFormatting.WHITE, level.getValue()).getString()).getVisualOrderText());
+        tooltip.add(Component.literal(ChatFormatting.GRAY + Blocklings.translate("gui.xp_required", ChatFormatting.WHITE, blockling.getStats().getLevelXpAttribute(this.level).getValue(), BlocklingAttributes.getXpForLevel(level.getValue())).getString()).getVisualOrderText());
 
         renderTooltip(poseStack, mouseX, mouseY, getPixelScaleX(), getPixelScaleY(), tooltip);
     }
@@ -143,7 +138,6 @@ public class XpBarControl extends Control
         /**
          * The icons texture.
          */
-        @Nonnull
         private final Texture iconsTexture = level.getLevelIconsTexture();
 
         /**
@@ -159,7 +153,7 @@ public class XpBarControl extends Control
         }
 
         @Override
-        public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
             int iconToRender = (int) (((float) (blockling.getStats().getLevelAttribute(level).getValue() + (current ? 0 : 1)) / BlocklingAttributes.Level.MAX) * (Textures.Stats.LevelIconsTexture.NUMBER_OF_ICONS - 1));
 

@@ -1,8 +1,8 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.container;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.Blocklings;
-import com.willr27.blocklings.capabilities.BlockSelectCapability;
+import com.willr27.blocklings.capabilities.BlockSelection;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.TexturedControl;
@@ -24,7 +24,6 @@ import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import com.willr27.blocklings.entity.blockling.task.config.ItemConfigurationTypeProperty;
 import com.willr27.blocklings.entity.blockling.task.config.range.IntRangeProperty;
 import com.willr27.blocklings.network.messages.GoalMessage;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.Version;
 import com.willr27.blocklings.util.event.ValueChangedEvent;
 import net.minecraft.ChatFormatting;
@@ -34,18 +33,20 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.CapabilityItemHandler;
-import net.minecraftforge.items.IItemHandler;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 import java.util.function.Function;
 
@@ -67,25 +68,21 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     /**
      * The list of items to use as a whitelist.
      */
-    @Nonnull
     public final OrderedItemInfoSet itemInfoSet;
 
     /**
      * The list of containers that the blockling can interact with in priority order.
      */
-    @Nonnull
     protected final List<ContainerInfo> containerInfos = new ArrayList<>();
 
     /**
      * The property used to select the type of item configuration to use.
      */
-    @Nonnull
     public final ItemConfigurationTypeProperty itemConfigurationTypeProperty;
 
     /**
      * The property used to select the amount of items to transfer per second.
      */
-    @Nonnull
     public final IntRangeProperty itemTransferAmount;
 
     /**
@@ -103,7 +100,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param blockling the blockling.
      * @param tasks     the blockling tasks.
      */
-    public BlocklingContainerGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingContainerGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
@@ -113,12 +110,12 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
 
         properties.add(itemConfigurationTypeProperty = new ItemConfigurationTypeProperty(
                 "35d1e5a5-dfff-4a06-bb71-de1df8823632", this,
-                new BlocklingsTranslatableComponent("task.property.item_configuration_type.name"),
-                new BlocklingsTranslatableComponent("task.property.item_configuration_type.desc")));
+                Blocklings.translate("task.property.item_configuration_type.name"),
+                Blocklings.translate("task.property.item_configuration_type.desc")));
         properties.add(itemTransferAmount = new IntRangeProperty(
                 "c858da92-5009-407c-94ae-56b70d91f01a", this,
-                new BlocklingsTranslatableComponent("task.property.item_transfer_amount.name"),
-                new BlocklingsTranslatableComponent("task.property.item_transfer_amount.desc"),
+                Blocklings.translate("task.property.item_transfer_amount.name"),
+                Blocklings.translate("task.property.item_transfer_amount.desc"),
                 1, 4, 4));
 
         itemConfigurationTypeProperty.setEnabled(blockling.getSkills().getSkill(GeneralSkills.ADVANCED_COURIER).isBought());
@@ -128,7 +125,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     }
 
     @Override
-    public void writeToNBT(@Nonnull CompoundTag taskTag)
+    public void writeToNBT(CompoundTag taskTag)
     {
         super.writeToNBT(taskTag);
 
@@ -144,16 +141,16 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag taskTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag taskTag, Version tagVersion)
     {
         super.readFromNBT(taskTag, tagVersion);
 
-        ListTag containerInfosTag = taskTag.getList("container_infos", 10);
+        ListTag containerInfosTag = taskTag.getListOrEmpty("container_infos");
 
         for (int i = 0; i < containerInfosTag.size(); i++)
         {
             ContainerInfo containerInfo = new ContainerInfo();
-            containerInfo.readFromNBT(containerInfosTag.getCompound(i), tagVersion);
+            containerInfo.readFromNBT(containerInfosTag.getCompoundOrEmpty(i), tagVersion);
 
             if (containerInfo.getBlock().defaultBlockState().isAir())
             {
@@ -161,7 +158,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
             }
         }
 
-        CompoundTag itemSetTag = taskTag.getCompound("item_set");
+        CompoundTag itemSetTag = taskTag.getCompound("item_set").orElse(null);
 
         if (taskTag.contains("item_set"))
         {
@@ -174,7 +171,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -189,7 +186,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -236,7 +233,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param simulate whether to simulate the transfer.
      * @return returns true if an item was transferred.
      */
-    protected abstract boolean tryTransferItems(@Nonnull ContainerInfo containerInfo, boolean simulate);
+    protected abstract boolean tryTransferItems(ContainerInfo containerInfo, boolean simulate);
 
     @Override
     public void recalcTarget()
@@ -288,7 +285,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     }
 
     @Override
-    protected boolean isValidPathTargetPos(@Nonnull BlockPos blockPos)
+    protected boolean isValidPathTargetPos(BlockPos blockPos)
     {
         return true;
     }
@@ -354,7 +351,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param item the item to count.
      * @return the number of items in the blockling's inventory.
      */
-    public int countItemsInInventory(@Nonnull Item item)
+    public int countItemsInInventory(Item item)
     {
         return blockling.getEquipment().count(new ItemStack(item));
     }
@@ -362,7 +359,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     /**
      * @return true if the blockling has the given item in their inventory.
      */
-    public boolean hasItemInInventory(@Nonnull Item item)
+    public boolean hasItemInInventory(Item item)
     {
         return blockling.getEquipment().has(new ItemStack(item));
     }
@@ -372,19 +369,9 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param item the item to check for.
      * @return true if the container has the given item.
      */
-    public boolean hasItemInContainer(@Nonnull IItemHandler containerItemHandler, @Nonnull Item item)
+    public boolean hasItemInContainer(Storage<ItemVariant> storage, Item item)
     {
-        for (int slot = 0; slot < containerItemHandler.getSlots(); slot++)
-        {
-            ItemStack stack = containerItemHandler.getStackInSlot(slot);
-
-            if (stack.getItem() == item)
-            {
-                return true;
-            }
-        }
-
-        return false;
+        return countItemsInContainer(storage, item) > 0;
     }
 
     /**
@@ -394,21 +381,17 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param item the item to count.
      * @return the number of items in the container.
      */
-    public int countItemsInContainer(@Nonnull IItemHandler containerItemHandler, @Nonnull Item item)
+    public int countItemsInContainer(Storage<ItemVariant> storage, Item item)
     {
-        int count = 0;
-
-        for (int slot = 0; slot < containerItemHandler.getSlots(); slot++)
+        long count = 0;
+        for (var view : storage.nonEmptyViews())
         {
-            ItemStack stack = containerItemHandler.getStackInSlot(slot);
-
-            if (stack.getItem() == item)
+            if (view.getResource().getItem() == item)
             {
-                count += stack.getCount();
+                count = Math.min(Integer.MAX_VALUE, count + view.getAmount());
             }
         }
-
-        return count;
+        return (int) count;
     }
 
     /**
@@ -430,7 +413,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @return returns the container info's tile entity.
      */
     @Nullable
-    public BlockEntity containerAsTileEntity(@Nonnull ContainerInfo containerInfo)
+    public BlockEntity containerAsTileEntity(ContainerInfo containerInfo)
     {
         return world.getBlockEntity(containerInfo.getBlockPos());
     }
@@ -443,11 +426,9 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @return the item handler, or null if it doesn't exist.
      */
     @Nullable
-    public IItemHandler getItemHandler(@Nonnull BlockEntity tileEntity, @Nonnull Direction direction)
+    public Storage<ItemVariant> getItemStorage(BlockEntity tileEntity, Direction direction)
     {
-        // We have to use orElse(null) here because the lazy optional doesn't seem to provide a way to use the object
-        // outside ifPresent().
-        return tileEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, direction).orElse(null);
+        return ItemStorage.SIDED.find(world, tileEntity.getBlockPos(), direction);
     }
 
     /**
@@ -464,7 +445,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param containerInfo the container info.
      * @param configureInWorld whether to configure the container in the world.
      */
-    public void addContainerInfo(@Nonnull ContainerInfo containerInfo, boolean configureInWorld)
+    public void addContainerInfo(ContainerInfo containerInfo, boolean configureInWorld)
     {
         addContainerInfo(containerInfo, configureInWorld, true);
     }
@@ -476,17 +457,14 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param configureInWorld whether to configure the container in the world.
      * @param sync whether to sync the container info to the client.
      */
-    public void addContainerInfo(@Nonnull ContainerInfo containerInfo, boolean configureInWorld, boolean sync)
+    public void addContainerInfo(ContainerInfo containerInfo, boolean configureInWorld, boolean sync)
     {
         containerInfos.add(containerInfo);
 
         if (configureInWorld)
         {
             Player player = (Player) blockling.getOwner();
-            player.getCapability(BlockSelectCapability.CAPABILITY).ifPresent(cap ->
-            {
-                cap.isSelecting = true;
-            });
+            if (player != null) BlockSelection.start(player);
         }
 
         if (sync)
@@ -528,7 +506,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param index the index.
      * @param containerInfo the container info.
      */
-    public void setContainerInfo(int index, @Nonnull ContainerInfo containerInfo)
+    public void setContainerInfo(int index, ContainerInfo containerInfo)
     {
         setContainerInfo(index, containerInfo, true);
     }
@@ -540,7 +518,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      * @param containerInfo the container info.
      * @param sync whether to sync the container info to the client.
      */
-    public void setContainerInfo(int index, @Nonnull ContainerInfo containerInfo, boolean sync)
+    public void setContainerInfo(int index, ContainerInfo containerInfo, boolean sync)
     {
         containerInfos.set(index, containerInfo);
 
@@ -580,7 +558,6 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
     }
 
-    @Nonnull
     @Override
     public OrderedItemInfoSet getItemSet()
     {
@@ -600,18 +577,17 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
      */
     public abstract boolean isTakeItems();
 
-    @Nonnull
     @Override
-    public void addConfigTabControls(@Nonnull TabbedPanel tabbedPanel)
+    public void addConfigTabControls(TabbedPanel tabbedPanel)
     {
         super.addConfigTabControls(tabbedPanel);
 
-        itemsContainer = tabbedPanel.addTab(new BlocklingsTranslatableComponent("config.items"));
+        itemsContainer = tabbedPanel.addTab(Blocklings.translate("config.items"));
         itemsContainer.setCanScrollVertically(true);
 
         recreateItemsConfigurationControl(itemConfigurationTypeProperty.getType());
 
-        BaseControl containersContainer = tabbedPanel.addTab(new BlocklingsTranslatableComponent("config.containers"));
+        BaseControl containersContainer = tabbedPanel.addTab(Blocklings.translate("config.containers"));
         containersContainer.setCanScrollVertically(true);
 
         StackPanel stackPanel = new StackPanel();
@@ -621,7 +597,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         stackPanel.setMargins(5.0, 9.0, 5.0, 5.0);
         stackPanel.setSpacing(4.0);
         stackPanel.setClipContentsToBounds(false);
-        stackPanel.eventBus.subscribe((BaseControl c, ReorderEvent e) ->
+        stackPanel.eventBus.subscribe(ReorderEvent.class, (BaseControl c, ReorderEvent e) ->
         {
             int movedIndex = stackPanel.getChildren().indexOf(e.draggedControl);
             int closestIndex = stackPanel.getChildren().indexOf(e.closestControl);
@@ -643,11 +619,11 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
             containerControl.setWidthPercentage(1.0);
             containerControl.setDraggableY(true);
             containerControl.setScrollFromDragControl(containersContainer);
-            containerControl.eventBus.subscribe((BaseControl c, ValueChangedEvent<ContainerInfo> e2) ->
+            containerControl.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<ContainerInfo> e2) ->
             {
                 setContainerInfo(containerInfos.indexOf(e2.newValue), e2.newValue);
             });
-            containerControl.eventBus.subscribe((BaseControl c, ParentChangedEvent e2) ->
+            containerControl.eventBus.subscribe(ParentChangedEvent.class, (BaseControl c, ParentChangedEvent e2) ->
             {
                 // When the container control is removed, remove the container info too.
                 if (e2.newParent == null)
@@ -668,7 +644,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         TexturedControl addContainerButton = new TexturedControl(Textures.Common.PLUS_ICON)
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (isContainerListFull())
                 {
@@ -681,18 +657,18 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 List<FormattedCharSequence> tooltip = new ArrayList<>();
-                tooltip.add(new BlocklingsTranslatableComponent("config.container.add").withStyle(isContainerListFull() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
-                tooltip.add(new BlocklingsTranslatableComponent("config.container.amount", containerInfos.size(), MAX_CONTAINERS).withStyle(ChatFormatting.GRAY).getVisualOrderText());
-                tooltip.add(TextComponent.EMPTY.getVisualOrderText());
-                tooltip.addAll(GuiUtil.get().split(new BlocklingsTranslatableComponent("config.container.add.help", new TextComponent(Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().getString()).withStyle(ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY), 200));
+                tooltip.add(Blocklings.translate("config.container.add").withStyle(isContainerListFull() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
+                tooltip.add(Blocklings.translate("config.container.amount", containerInfos.size(), MAX_CONTAINERS).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                tooltip.add(Component.empty().getVisualOrderText());
+                tooltip.addAll(GuiUtil.get().split(Blocklings.translate("config.container.add.help", Component.literal(Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().getString()).withStyle(ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY), 200));
                 renderTooltip(poseStack, mouseX, mouseY, tooltip);
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed() && !isContainerListFull())
                 {
@@ -709,7 +685,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
                     else
                     {
                         ContainerControl.currentlyConfiguredContainerControl = containerControl;
-                        ContainerControl.screenToGoBackTo = Minecraft.getInstance().screen;
+                        ContainerControl.screenToGoBackTo = Minecraft.getInstance().gui.screen();
                         getScreen().setShouldReallyClose(false);
                         ContainerControl.screenToGoBackTo.onClose();
                         getScreen().setShouldReallyClose(true);
@@ -727,7 +703,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
     /**
      * Recreates the items configuration control.
      */
-    private void recreateItemsConfigurationControl(@Nonnull ItemConfigurationTypeProperty.Type type)
+    private void recreateItemsConfigurationControl(ItemConfigurationTypeProperty.Type type)
     {
         if (itemsContainer == null)
         {
@@ -778,7 +754,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
          * @param add whether to add or remove the container info.
          * @param configureInWorld whether to configure the container in world.
          */
-        public ContainerGoalContainerAddRemoveMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId, int index, boolean add, boolean configureInWorld)
+        public ContainerGoalContainerAddRemoveMessage(BlocklingEntity blockling, UUID taskId, int index, boolean add, boolean configureInWorld)
         {
             super(blockling, taskId);
             this.index = index;
@@ -787,7 +763,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -797,7 +773,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -807,7 +783,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingContainerGoal goal)
+        protected void handle(Player player, BlocklingEntity blockling, BlocklingContainerGoal goal)
         {
             if (add)
             {
@@ -849,7 +825,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
          * @param containerInfo the container info.
          * @param index the index of the container.
          */
-        public ContainerGoalContainerMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId, @Nonnull ContainerInfo containerInfo, int index)
+        public ContainerGoalContainerMessage(BlocklingEntity blockling, UUID taskId, ContainerInfo containerInfo, int index)
         {
             super(blockling, taskId);
             this.containerInfo = containerInfo;
@@ -857,7 +833,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -866,7 +842,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -876,7 +852,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingContainerGoal goal)
+        protected void handle(Player player, BlocklingEntity blockling, BlocklingContainerGoal goal)
         {
             goal.setContainerInfo(index, containerInfo, false);
         }
@@ -910,7 +886,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
          * @param fromIndex the index of the container to move.
          * @param toIndex the index of the container to move to.
          */
-        public ContainerGoalContainerMoveMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId, int fromIndex, int toIndex)
+        public ContainerGoalContainerMoveMessage(BlocklingEntity blockling, UUID taskId, int fromIndex, int toIndex)
         {
             super(blockling, taskId);
             this.fromIndex = fromIndex;
@@ -918,7 +894,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -927,7 +903,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -936,7 +912,7 @@ public abstract class BlocklingContainerGoal extends BlocklingTargetGoal<Contain
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingContainerGoal goal)
+        protected void handle(Player player, BlocklingEntity blockling, BlocklingContainerGoal goal)
         {
             goal.moveContainerInfo(fromIndex, toIndex, false);
         }

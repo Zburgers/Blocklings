@@ -7,7 +7,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 /**
@@ -32,14 +31,14 @@ public abstract class GoalMessage<T extends BlocklingMessage<T>, G> extends Bloc
      * @param blockling the blockling associated with the goal.
      * @param taskId the task id associated with the goal.
      */
-    public GoalMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId)
+    public GoalMessage(BlocklingEntity blockling, UUID taskId)
     {
         super(blockling);
         this.taskId = taskId;
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -47,7 +46,7 @@ public abstract class GoalMessage<T extends BlocklingMessage<T>, G> extends Bloc
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -55,7 +54,7 @@ public abstract class GoalMessage<T extends BlocklingMessage<T>, G> extends Bloc
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         BlocklingGoal goal = blockling.getTasks().getTask(taskId).getGoal();
 
@@ -76,5 +75,5 @@ public abstract class GoalMessage<T extends BlocklingMessage<T>, G> extends Bloc
      * @param blockling the blockling.
      * @param goal the goal.
      */
-    protected abstract void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull G goal);
+    protected abstract void handle(Player player, BlocklingEntity blockling, G goal);
 }

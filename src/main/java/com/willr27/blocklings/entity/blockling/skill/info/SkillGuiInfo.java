@@ -1,9 +1,8 @@
 package com.willr27.blocklings.entity.blockling.skill.info;
 
 import com.willr27.blocklings.client.gui.texture.Texture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
-import javax.annotation.Nonnull;
 import java.awt.*;
 
 /**
@@ -24,19 +23,16 @@ public class SkillGuiInfo
     /**
      * The connection type used to connect a skill with its parent.
      */
-    @Nonnull
     public final ConnectionType connectionType;
 
     /**
      * The skill's icon texture.
      */
-    @Nonnull
     public final SkillIconTexture iconTexture;
 
     /**
      * The skill's colour.
      */
-    @Nonnull
     public final Color colour;
 
     /**
@@ -46,7 +42,7 @@ public class SkillGuiInfo
      * @param colour the skill's icon texture.
      * @param texture the skill's colour.
      */
-    public SkillGuiInfo(int x, int y, @Nonnull ConnectionType connectionType, int colour, @Nonnull SkillIconTexture texture)
+    public SkillGuiInfo(int x, int y, ConnectionType connectionType, int colour, SkillIconTexture texture)
     {
         this.x = x;
         this.y = y;
@@ -70,9 +66,9 @@ public class SkillGuiInfo
          * @param x the texture x index.
          * @param y the texture y index.
          */
-        public SkillIconTexture(@Nonnull ResourceLocation texture, int x, int y)
+        public SkillIconTexture(com.willr27.blocklings.client.gui.texture.Textures.Skills.Tiles texture, int x, int y)
         {
-            super(texture, x * ICON_SIZE, y * ICON_SIZE, ICON_SIZE, ICON_SIZE);
+            super(texture.resourceLocation, x * ICON_SIZE, y * ICON_SIZE, ICON_SIZE, ICON_SIZE);
         }
     }
 

@@ -1,7 +1,6 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Matrix4f;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
@@ -9,25 +8,19 @@ import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.util.DoubleUtil;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
 
-import javax.annotation.Nonnull;
 
 /**
  * Displays a block of text.
  */
-@OnlyIn(Dist.CLIENT)
 public class TextBlockControl extends Control
 {
     /**
      * The text component to render.
      */
-    @Nonnull
-    private Component text = new TextComponent("");
+    private Component text = Component.literal("");
 
     /**
      * Whether to trim the text to fit the width of the control.
@@ -107,7 +100,7 @@ public class TextBlockControl extends Control
     }
 
     @Override
-    public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -122,47 +115,36 @@ public class TextBlockControl extends Control
         float x = (float) (Math.round(textScreenX * getGuiScale()) / getGuiScale());
         float y = (float) (Math.round(textScreenY * getGuiScale()) / getGuiScale());
 
-        float z = isDraggingOrAncestor() ? (float) getDraggedControl().getDragZ() : (float) getRenderZ();
-
-        try
-        {
-            // For some reason we can't just access the values in the matrix.
-            // So we have to get the z translation via reflection. Nice.
-            z = ObfuscationReflectionHelper.getPrivateValue(Matrix4f.class, poseStack.last().pose(), "f_27614_");
-        }
-        catch (Exception ex)
-        {
-//            Blocklings.LOGGER.warn(ex.toString());
-        }
-
-        PoseStack poseStack2 = new PoseStack();
-        poseStack2.translate(x, y, z);
-        poseStack2.scale((float) getScaleX(), (float) getScaleY(), 1.0f);
+        poseStack.pose().pushMatrix();
+        poseStack.pose().scale((float) getGuiScale());
+        poseStack.pose().translate(x, y);
+        poseStack.pose().scale((float) getScaleX(), (float) getScaleY());
 
         if (shouldRenderShadow())
         {
-            renderShadowedText(poseStack2, getTextToRender(), getTextColour());
+            renderShadowedText(poseStack, getTextToRender(), getTextColour());
         }
         else
         {
-            renderText(poseStack2, getTextToRender(), getTextColour());
+            renderText(poseStack, getTextToRender(), getTextColour());
         }
+        poseStack.pose().popMatrix();
     }
 
     @Override
-    public void addChild(@Nonnull BaseControl child)
+    public void addChild(BaseControl child)
     {
         throw new UnsupportedOperationException("TextBlockControl does not support adding children.");
     }
 
     @Override
-    public void insertChildBefore(@Nonnull BaseControl controlToInsert, @Nonnull BaseControl controlToInsertBefore)
+    public void insertChildBefore(BaseControl controlToInsert, BaseControl controlToInsertBefore)
     {
         throw new UnsupportedOperationException("TextBlockControl does not support adding children.");
     }
 
     @Override
-    public void insertChildAfter(@Nonnull BaseControl controlToInsert, @Nonnull BaseControl controlToInsertAfter)
+    public void insertChildAfter(BaseControl controlToInsert, BaseControl controlToInsertAfter)
     {
         throw new UnsupportedOperationException("TextBlockControl does not support adding children.");
     }
@@ -185,7 +167,6 @@ public class TextBlockControl extends Control
     /**
      * @return the text to render as a string.
      */
-    @Nonnull
     public String getTextString()
     {
         return text.getString();
@@ -194,7 +175,6 @@ public class TextBlockControl extends Control
     /**
      * @return the text to render.
      */
-    @Nonnull
     public Component getText()
     {
         return text;
@@ -205,9 +185,9 @@ public class TextBlockControl extends Control
      *
      * @param text the text to render.
      */
-    public void setText(@Nonnull String text)
+    public void setText(String text)
     {
-        this.text = new TextComponent(text);
+        this.text = Component.literal(text);
     }
 
     /**
@@ -215,7 +195,7 @@ public class TextBlockControl extends Control
      *
      * @param text the text to render.
      */
-    public void setText(@Nonnull Component text)
+    public void setText(Component text)
     {
         this.text = text;
     }
@@ -255,7 +235,6 @@ public class TextBlockControl extends Control
     /**
      * @return the text colour.
      */
-    @Nonnull
     public int getTextColour()
     {
         return textColour;

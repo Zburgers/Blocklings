@@ -1,14 +1,10 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * Represents a scale.
  */
-@OnlyIn(Dist.CLIENT)
 public class Scale
 {
     /**
@@ -36,7 +32,7 @@ public class Scale
      *
      * @param scale the scale.
      */
-    public Scale(@Nonnull Scale scale)
+    public Scale(Scale scale)
     {
         this(scale.x, scale.y);
     }

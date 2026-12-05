@@ -4,8 +4,7 @@ import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.skill.info.SkillGroupInfo;
 import com.willr27.blocklings.entity.blockling.skill.info.SkillInfo;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -18,26 +17,23 @@ public class SkillGroup
     /**
      * The blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * The skill group's info.
      */
-    @Nonnull
     public final SkillGroupInfo info;
 
     /**
      * The list og skills in the group.
      */
-    @Nonnull
     private List<Skill> skills = new ArrayList<>();
 
     /**
      * @param blockling the blockling.
      * @param info the group's info.
      */
-    public SkillGroup(@Nonnull BlocklingEntity blockling, @Nonnull SkillGroupInfo info)
+    public SkillGroup(BlocklingEntity blockling, SkillGroupInfo info)
     {
         this.blockling = blockling;
         this.info = info;
@@ -54,7 +50,6 @@ public class SkillGroup
     /**
      * @return the list of skills in the group.
      */
-    @Nonnull
     public List<Skill> getSkills()
     {
         return skills;
@@ -64,7 +59,7 @@ public class SkillGroup
      * @return the skill for the given skill info if it exists in the group, else null.
      */
     @Nullable
-    public Skill getSkill(@Nonnull SkillInfo skillInfo)
+    public Skill getSkill(SkillInfo skillInfo)
     {
         return getSkill(skillInfo.id);
     }
@@ -73,7 +68,7 @@ public class SkillGroup
      * @return the skill for the given skill id if it exists in the group, else null.
      */
     @Nullable
-    public Skill getSkill(@Nonnull UUID skillId)
+    public Skill getSkill(UUID skillId)
     {
         for (Skill skill : skills)
         {
@@ -91,7 +86,7 @@ public class SkillGroup
      *
      * @param skill the skill to add.
      */
-    public void addSkill(@Nonnull Skill skill)
+    public void addSkill(Skill skill)
     {
         skills.add(skill);
     }

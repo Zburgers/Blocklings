@@ -1,7 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.event.events.FocusChangedEvent;
@@ -12,11 +12,8 @@ import com.willr27.blocklings.client.gui.screen.BlocklingsContainerScreen;
 import com.willr27.blocklings.client.gui.screen.BlocklingsScreen;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,7 +21,6 @@ import java.util.stream.Collectors;
 /**
  * Used as the root control for a {@link BlocklingsScreen} and {@link BlocklingsContainerScreen}.
  */
-@OnlyIn(Dist.CLIENT)
 public class ScreenControl extends Control
 {
     private final List<BaseControl> measureList = new ArrayList<>();
@@ -130,8 +126,7 @@ public class ScreenControl extends Control
      * @param controls the list to filter.
      * @return the filtered list.
      */
-    @Nonnull
-    private List<BaseControl> filterControls(@Nonnull List<BaseControl> controls)
+    private List<BaseControl> filterControls(List<BaseControl> controls)
     {
         return controls.stream().filter(c -> !c.isCollapsedOrAncestor()).collect(Collectors.toList());
     }
@@ -156,7 +151,7 @@ public class ScreenControl extends Control
         return measureList.contains(control);
     }
 
-    public void addToMeasureQueue(@Nonnull BaseControl control)
+    public void addToMeasureQueue(BaseControl control)
     {
         if (!measureList.contains(control))
         {
@@ -174,7 +169,7 @@ public class ScreenControl extends Control
         return arrangeList.contains(control);
     }
 
-    public void addToArrangeQueue(@Nonnull BaseControl control)
+    public void addToArrangeQueue(BaseControl control)
     {
         if (!arrangeList.contains(control))
         {
@@ -188,15 +183,15 @@ public class ScreenControl extends Control
     }
 
     /**
-     * Mimics {@link Screen#render(PoseStack, int, int, float)}.
+     * Mimics {@link Screen#render(GuiGraphicsExtractor, int, int, float)}.
      */
-    public void render(@Nonnull PoseStack poseStack, int screenMouseX, int screenMouseY, float partialTicks)
+    public void render(GuiGraphicsExtractor poseStack, int screenMouseX, int screenMouseY, float partialTicks)
     {
         float guiScale = GuiUtil.get().getGuiScale();
         double mouseX = GuiUtil.get().getPixelMouseX();
         double mouseY = GuiUtil.get().getPixelMouseY();
 
-        ScissorStack scissorStack = new ScissorStack();
+        ScissorStack scissorStack = new ScissorStack(poseStack);
         TryHoverEvent e = new TryHoverEvent(mouseX, mouseY);
 
         forwardHover(e);
@@ -215,46 +210,46 @@ public class ScreenControl extends Control
 
         measureAndArrange();
 
-        poseStack.pushPose();
-        poseStack.scale(1.0f / guiScale, 1.0f / guiScale, 1.0f);
+        poseStack.pose().pushMatrix();
+        poseStack.pose().scale(1.0f / guiScale, 1.0f / guiScale);
 
         forwardRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
-        poseStack.popPose();
+        scissorStack.disable();
+        poseStack.pose().popMatrix();
 
         if (getHoveredControl() != null && getDraggedControl() == null)
         {
-            poseStack.pushPose();
-            poseStack.scale((float) getHoveredControl().getScaleX(), (float) getHoveredControl().getScaleY(), 1.0f);
+            poseStack.pose().pushMatrix();
+            poseStack.pose().scale((float) getHoveredControl().getScaleX(), (float) getHoveredControl().getScaleY());
 
-            RenderSystem.enableDepthTest();
             getHoveredControl().onRenderTooltip(poseStack, mouseX, mouseY, partialTicks);
 
-            poseStack.popPose();
+            poseStack.pose().popMatrix();
         }
     }
 
     @Override
-    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
 
     }
 
     @Override
-    public void forwardMouseClicked(@Nonnull MouseClickedEvent e)
+    public void forwardMouseClicked(MouseClickedEvent e)
     {
         forwardGlobalMouseClicked(e);
         super.forwardMouseClicked(e);
     }
 
     @Override
-    protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+    protected void onMouseClicked(MouseClickedEvent e)
     {
 
     }
 
     @Override
-    public void forwardMouseReleased(@Nonnull MouseReleasedEvent e)
+    public void forwardMouseReleased(MouseReleasedEvent e)
     {
         forwardGlobalMouseReleased(e);
         super.forwardMouseReleased(e);
@@ -264,26 +259,26 @@ public class ScreenControl extends Control
     }
 
     @Override
-    protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+    protected void onMouseReleased(MouseReleasedEvent e)
     {
 
     }
 
     @Override
-    public void forwardMouseScrolled(@Nonnull MouseScrolledEvent e)
+    public void forwardMouseScrolled(MouseScrolledEvent e)
     {
         forwardGlobalMouseScrolled(e);
         super.forwardMouseScrolled(e);
     }
 
     @Override
-    public void onMouseScrolled(@Nonnull MouseScrolledEvent e)
+    public void onMouseScrolled(MouseScrolledEvent e)
     {
 
     }
 
     @Override
-    public void forwardGlobalKeyPressed(@Nonnull KeyPressedEvent e)
+    public void forwardGlobalKeyPressed(KeyPressedEvent e)
     {
         super.forwardGlobalKeyPressed(e);
 
@@ -298,7 +293,7 @@ public class ScreenControl extends Control
     }
 
     @Override
-    public void forwardGlobalKeyReleased(@Nonnull KeyReleasedEvent e)
+    public void forwardGlobalKeyReleased(KeyReleasedEvent e)
     {
         super.forwardGlobalKeyReleased(e);
 
@@ -313,7 +308,7 @@ public class ScreenControl extends Control
     }
 
     @Override
-    public void forwardGlobalCharTyped(@Nonnull CharTypedEvent e)
+    public void forwardGlobalCharTyped(CharTypedEvent e)
     {
         super.forwardGlobalCharTyped(e);
 

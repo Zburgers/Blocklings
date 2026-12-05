@@ -8,8 +8,7 @@ import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -28,13 +27,13 @@ public class ModifiableFloatAttribute extends ModifiableNumberAttribute<Float>
      * @param isEnabled whether the attribute is currently enabled.
      * @param modifiers the initial list of modifiers associated with the attribute.
      */
-    public ModifiableFloatAttribute(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, float initialBaseValue, @Nullable Function<Float, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled, @Nonnull IModifier<Float>... modifiers)
+    public ModifiableFloatAttribute(String id, String key, BlocklingEntity blockling, float initialBaseValue, @Nullable Function<Float, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled, IModifier<Float>... modifiers)
     {
         super(id, key, blockling, initialBaseValue, displayStringValueFunction, displayStringNameSupplier, isEnabled, modifiers);
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag attributeTag)
+    public CompoundTag writeToNBT(CompoundTag attributeTag)
     {
         attributeTag.putFloat("base_value", baseValue);
 
@@ -42,15 +41,15 @@ public class ModifiableFloatAttribute extends ModifiableNumberAttribute<Float>
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag attributeTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag attributeTag, Version tagVersion)
     {
         super.readFromNBT(attributeTag, tagVersion);
 
-        baseValue = attributeTag.getFloat("base_value");
+        baseValue = attributeTag.getFloatOr("base_value", 0.0F);
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -58,7 +57,7 @@ public class ModifiableFloatAttribute extends ModifiableNumberAttribute<Float>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -145,19 +144,19 @@ public class ModifiableFloatAttribute extends ModifiableNumberAttribute<Float>
          * @param index the index of the attribute.
          * @param value the base value of the attribute.
          */
-        public BaseValueMessage(@Nonnull BlocklingEntity blockling, int index, float value)
+        public BaseValueMessage(BlocklingEntity blockling, int index, float value)
         {
             super(blockling, index, value);
         }
 
         @Override
-        protected void encodeValue(@Nonnull FriendlyByteBuf buf)
+        protected void encodeValue(FriendlyByteBuf buf)
         {
             buf.writeFloat(value);
         }
 
         @Override
-        protected void decodeValue(@Nonnull FriendlyByteBuf buf)
+        protected void decodeValue(FriendlyByteBuf buf)
         {
             value = buf.readFloat();
         }

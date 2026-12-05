@@ -16,10 +16,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -29,43 +26,36 @@ public abstract class BlocklingGoal extends Goal
     /**
      * The id associated with the goal's task.
      */
-    @Nonnull
     public final UUID id;
 
     /**
      * The blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * The world.
      */
-    @Nonnull
     public final Level world;
 
     /**
      * The blockling tasks.
      */
-    @Nonnull
     public final BlocklingTasks tasks;
 
     /**
      * The whitelists associated with the goal.
      */
-    @Nonnull
     public final List<GoalWhitelist> whitelists = new ArrayList<>();
 
     /**
      * The list of properties configurable by the user.
      */
-    @Nonnull
     public final List<Property> properties = new ArrayList<>();
 
     /**
      * The current state of the goal.
      */
-    @Nonnull
     private State state = State.IDLE;
 
     /**
@@ -73,11 +63,11 @@ public abstract class BlocklingGoal extends Goal
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         this.id = id;
         this.blockling = blockling;
-        this.world = blockling.level;
+        this.world = blockling.level();
         this.tasks = tasks;
     }
 
@@ -86,7 +76,7 @@ public abstract class BlocklingGoal extends Goal
      *
      * @param taskTag the task's tag to write to.
      */
-    public void writeToNBT(@Nonnull CompoundTag taskTag)
+    public void writeToNBT(CompoundTag taskTag)
     {
 
     }
@@ -97,7 +87,7 @@ public abstract class BlocklingGoal extends Goal
      * @param taskTag the task's tag to read from.
      * @param tagVersion the tagVersion of the tag.
      */
-    public void readFromNBT(@Nonnull CompoundTag taskTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag taskTag, Version tagVersion)
     {
 
     }
@@ -107,7 +97,7 @@ public abstract class BlocklingGoal extends Goal
      *
      * @param buf the buffer to write to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
 
     }
@@ -117,7 +107,7 @@ public abstract class BlocklingGoal extends Goal
      *
      * @param buf the buffer to read from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
 
     }
@@ -165,9 +155,7 @@ public abstract class BlocklingGoal extends Goal
     /**
      * Creates and adds the config tabs for the goal.
      */
-    @Nonnull
-    @OnlyIn(Dist.CLIENT)
-    public void addConfigTabControls(@Nonnull TabbedPanel tabbedPanel)
+    public void addConfigTabControls(TabbedPanel tabbedPanel)
     {
         for (GoalWhitelist whitelist : whitelists)
         {
@@ -186,7 +174,6 @@ public abstract class BlocklingGoal extends Goal
     /**
      * @return the current state of the goal.
      */
-    @Nonnull
     public State getState()
     {
         return state;
@@ -197,7 +184,7 @@ public abstract class BlocklingGoal extends Goal
      *
      * @param state the new state.
      */
-    public void setState(@Nonnull State state)
+    public void setState(State state)
     {
        setState(state, true);
     }
@@ -208,7 +195,7 @@ public abstract class BlocklingGoal extends Goal
      * @param state the new state.
      * @param sync whether to sync to the client/server.
      */
-    public void setState(@Nonnull State state, boolean sync)
+    public void setState(State state, boolean sync)
     {
         this.state = state;
 
@@ -221,7 +208,6 @@ public abstract class BlocklingGoal extends Goal
     /**
      * @return the associated task.
      */
-    @Nonnull
     public Task getTask()
     {
         return tasks.getTask(id);
@@ -230,7 +216,7 @@ public abstract class BlocklingGoal extends Goal
     /**
      * @return true if the blockling is within range of the center of the given block pos.
      */
-    public boolean isInRange(@Nonnull BlockPos blockPos, float rangeSq)
+    public boolean isInRange(BlockPos blockPos, float rangeSq)
     {
         return BlockUtil.distanceSq(blockling.blockPosition(), blockPos) <= rangeSq;
     }

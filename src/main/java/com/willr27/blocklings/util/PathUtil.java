@@ -4,8 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.pathfinder.Path;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Utility class for pathfinding.
@@ -20,7 +19,7 @@ public class PathUtil
      * @return the path or null if no path was found.
      */
     @Nullable
-    public static Path createPathTo(@Nonnull Mob entity, @Nonnull BlockPos blockPos)
+    public static Path createPathTo(Mob entity, BlockPos blockPos)
     {
         return createPathTo(entity, blockPos, 0, false);
     }
@@ -35,7 +34,7 @@ public class PathUtil
      * @return the path or null if no path was found.
      */
     @Nullable
-    public static Path createPathTo(@Nonnull Mob entity, @Nonnull BlockPos blockPos, float stopDistanceSq, boolean preferTopBlock)
+    public static Path createPathTo(Mob entity, BlockPos blockPos, float stopDistanceSq, boolean preferTopBlock)
     {
         Path closestPath = null;
         double closestDistanceSq = Double.MAX_VALUE;
@@ -90,7 +89,7 @@ public class PathUtil
      * @param blockPos the block pos to check.
      * @return the distance between the end node of the path and the given block pos.
      */
-    public static double pathTargetDistanceToSq(@Nonnull Path path, @Nonnull BlockPos blockPos)
+    public static double pathTargetDistanceToSq(Path path, BlockPos blockPos)
     {
         BlockPos targetPos = path.getEndNode() != null ? path.getEndNode().asBlockPos() : path.getTarget();
 

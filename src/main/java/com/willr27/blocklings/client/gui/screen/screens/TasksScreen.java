@@ -1,6 +1,7 @@
 package com.willr27.blocklings.client.gui.screen.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.willr27.blocklings.Blocklings;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.*;
@@ -26,15 +27,12 @@ import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import com.willr27.blocklings.entity.blockling.task.Task;
 import com.willr27.blocklings.entity.blockling.task.TaskType;
 import com.willr27.blocklings.entity.blockling.task.config.Property;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -42,31 +40,26 @@ import java.util.stream.Collectors;
 /**
  * A screen to show and configure the tasks of a blockling.
  */
-@OnlyIn(Dist.CLIENT)
 public class TasksScreen extends TabbedScreen
 {
     /**
      * The grid panel containing the tasks.
      */
-    @Nonnull
     private final GridPanel tasksGrid;
 
     /**
      * The container for the config panel.
      */
-    @Nonnull
     private final Control configContainer;
 
     /**
      * The task's name.
      */
-    @Nonnull
     private final TextFieldControl configNameField;
 
     /**
      * The tabbed panel containing the task config's tabs.
      */
-    @Nonnull
     private final TabbedPanel configTabbedPanel;
 
     /**
@@ -78,7 +71,7 @@ public class TasksScreen extends TabbedScreen
     /**
      * @param blockling the blockling associated with the screen.
      */
-    public TasksScreen(@Nonnull BlocklingEntity blockling)
+    public TasksScreen(BlocklingEntity blockling)
     {
         super(blockling, TabbedUIControl.Tab.TASKS);
 
@@ -100,7 +93,7 @@ public class TasksScreen extends TabbedScreen
         tasksPanel.setPadding(4.0);
         tasksPanel.setSpacing(4.0);
         tasksPanel.setCanScrollVertically(true);
-        tasksPanel.eventBus.subscribe((BaseControl control, ReorderEvent e) ->
+        tasksPanel.eventBus.subscribe(ReorderEvent.class, (BaseControl control, ReorderEvent e) ->
         {
             TaskControl taskControl = (TaskControl) e.draggedControl;
             TaskControl closestTaskControl = (TaskControl) e.closestControl;
@@ -130,7 +123,7 @@ public class TasksScreen extends TabbedScreen
         TexturedControl addTaskButton = new TexturedControl(Textures.Common.PLUS_ICON)
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (blockling.getTasks().isTaskListFull())
                 {
@@ -143,16 +136,16 @@ public class TasksScreen extends TabbedScreen
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 List<FormattedCharSequence> tooltip = new ArrayList<>();
-                tooltip.add(new BlocklingsTranslatableComponent("task.ui.add").withStyle(blockling.getTasks().isTaskListFull() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
-                tooltip.add(new BlocklingsTranslatableComponent("task.ui.task_amount", blockling.getTasks().getPrioritisedTasks().size(), BlocklingTasks.MAX_TASKS).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                tooltip.add(Blocklings.translate("task.ui.add").withStyle(blockling.getTasks().isTaskListFull() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
+                tooltip.add(Blocklings.translate("task.ui.task_amount", blockling.getTasks().getPrioritisedTasks().size(), BlocklingTasks.MAX_TASKS).withStyle(ChatFormatting.GRAY).getVisualOrderText());
                 renderTooltip(poseStack, mouseX, mouseY, tooltip);
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed() && !blockling.getTasks().isTaskListFull())
                 {
@@ -204,7 +197,7 @@ public class TasksScreen extends TabbedScreen
         configNameField.setHeight(20.0);
         configNameField.setShouldRenderBackground(false);
         configNameField.setBackgroundColour(0x00000000);
-        configNameField.eventBus.subscribe((BaseControl control, FocusChangedEvent e) ->
+        configNameField.eventBus.subscribe(FocusChangedEvent.class, (BaseControl control, FocusChangedEvent e) ->
         {
             if (!configNameField.isFocused() && currentTask != null)
             {
@@ -234,12 +227,12 @@ public class TasksScreen extends TabbedScreen
 
         configTabbedPanel = new TabbedPanel();
         configGrid.addChild(configTabbedPanel, 0, 0);
-        configTabbedPanel.eventBus.subscribe((BaseControl c, TabChangedEvent e) ->
+        configTabbedPanel.eventBus.subscribe(TabChangedEvent.class, (BaseControl c, TabChangedEvent e) ->
         {
             configScrollbar.setAttachedControl(e.containerControl);
         });
 
-        screenControl.eventBus.subscribe((BaseControl control, KeyPressedEvent e) ->
+        screenControl.eventBus.subscribe(KeyPressedEvent.class, (BaseControl control, KeyPressedEvent e) ->
         {
             if (configContainer.getVisibility() == Visibility.VISIBLE && GuiUtil.get().isCloseKey(e.keyCode))
             {
@@ -251,11 +244,11 @@ public class TasksScreen extends TabbedScreen
         closeConfig();
     }
 
-    private void initConfigTabs(@Nonnull Task task)
+    private void initConfigTabs(Task task)
     {
         configTabbedPanel.clearTabs();
 
-        BaseControl miscContainer = configTabbedPanel.addTab(new BlocklingsTranslatableComponent("task.ui.tab.misc"));
+        BaseControl miscContainer = configTabbedPanel.addTab(Blocklings.translate("task.ui.tab.misc"));
         miscContainer.setPadding(4.0, 10.0, 4.0, 4.0);
         miscContainer.setCanScrollVertically(true);
 
@@ -268,13 +261,13 @@ public class TasksScreen extends TabbedScreen
         TextBlockControl taskTypeTextBlock = new TextBlockControl();
         taskTypeTextBlock.setParent(miscStackPanel);
         taskTypeTextBlock.setWidthPercentage(1.0);
-        taskTypeTextBlock.setText(new BlocklingsTranslatableComponent("task.ui.task_type").getString());
+        taskTypeTextBlock.setText(Blocklings.translate("task.ui.task_type").getString());
 
         ComboBoxControl taskTypeComboBox = new ComboBoxControl();
         taskTypeComboBox.setParent(miscStackPanel);
         taskTypeComboBox.setWidthPercentage(1.0);
         taskTypeComboBox.setMarginTop(3.0);
-        taskTypeComboBox.eventBus.subscribe((BaseControl c, SelectionChangedEvent<ComboBoxControl.Item> e) ->
+        taskTypeComboBox.eventBus.subscribe(SelectionChangedEvent.class, (BaseControl c, SelectionChangedEvent<ComboBoxControl.Item> e) ->
         {
             TaskType type = (TaskType) e.newItem.value;
             task.setType(type);
@@ -284,7 +277,7 @@ public class TasksScreen extends TabbedScreen
         {
             List<FormattedCharSequence> tooltip = new ArrayList<>();
             tooltip.add(taskType.name.copy().withStyle(ChatFormatting.GOLD).getVisualOrderText());
-            tooltip.addAll(GuiUtil.get().split(taskType.desc.getString(), 200).stream().map(s -> new TextComponent(s).getVisualOrderText()).collect(Collectors.toList()));
+            tooltip.addAll(GuiUtil.get().split(taskType.desc.getString(), 200).stream().map(s -> Component.literal(s).getVisualOrderText()).collect(Collectors.toList()));
             ComboBoxControl.Item item = new ComboBoxControl.Item(taskType.name, taskType, taskType.texture.dx(1).dy(1).dWidth(-2).dHeight(-2), tooltip);
 
             if (taskType == task.getType())
@@ -340,7 +333,7 @@ public class TasksScreen extends TabbedScreen
     /**
      * Called when the current task's type changes.
      */
-    private void onTaskTypeChanged(@Nonnull Task.TypeChangedEvent typeChangedEvent)
+    private void onTaskTypeChanged(Task.TypeChangedEvent typeChangedEvent)
     {
         try
         {
@@ -356,7 +349,7 @@ public class TasksScreen extends TabbedScreen
     /**
      * Opens the config for the given task.
      */
-    public void openConfig(@Nonnull Task task)
+    public void openConfig(Task task)
     {
         currentTask = task;
 

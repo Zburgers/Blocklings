@@ -3,11 +3,8 @@ package com.willr27.blocklings.client.gui.control.controls;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.event.events.input.MouseReleasedEvent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 import org.lwjgl.glfw.GLFW;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -15,19 +12,16 @@ import java.util.function.Supplier;
 /**
  * Enumerates a list of controls in place of each other.
  */
-@OnlyIn(Dist.CLIENT)
 public class EnumeratingControl<T extends Control> extends Control
 {
     /**
      * The controls to enumerate.
      */
-    @Nonnull
     protected final List<T> controls = new ArrayList<>();
 
     /**
      * The corresponding list of display conditions for each control.
      */
-    @Nonnull
     protected final List<Supplier<Boolean>> displayConditions = new ArrayList<>();
 
     /**
@@ -98,7 +92,7 @@ public class EnumeratingControl<T extends Control> extends Control
     }
 
     @Override
-    protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+    protected void onMouseReleased(MouseReleasedEvent e)
     {
         if (e.button == GLFW.GLFW_MOUSE_BUTTON_1)
         {
@@ -115,7 +109,7 @@ public class EnumeratingControl<T extends Control> extends Control
     /**
      * @return whether the control is part of the enumeration.
      */
-    public boolean contains(@Nonnull T control)
+    public boolean contains(T control)
     {
         return controls.contains(control);
     }
@@ -123,7 +117,7 @@ public class EnumeratingControl<T extends Control> extends Control
     /**
      * Adds the given control to the list of control to be enumerated.
      */
-    public void addControl(@Nonnull T control)
+    public void addControl(T control)
     {
         addControl(control, () -> true);
     }
@@ -131,7 +125,7 @@ public class EnumeratingControl<T extends Control> extends Control
     /**
      * Adds the given control to the list of control to be enumerated.
      */
-    public void addControl(@Nonnull T control, @Nonnull Supplier<Boolean> displayCondition)
+    public void addControl(T control, Supplier<Boolean> displayCondition)
     {
         controls.add(control);
         displayConditions.add(displayCondition);
@@ -159,7 +153,7 @@ public class EnumeratingControl<T extends Control> extends Control
     /**
      * Removes the given control from the list of control to be enumerated.
      */
-    public void removeControl(@Nonnull T control)
+    public void removeControl(T control)
     {
         // If we are removing the displayed control, switch to a new one.
         if (!getChildren().isEmpty() && getChildren().get(0) == control)

@@ -2,7 +2,6 @@ package com.willr27.blocklings.entity.blockling.attribute;
 
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
-import javax.annotation.Nonnull;
 
 /**
  * The operation performed by an attribute modifier.
@@ -16,17 +15,16 @@ public enum Operation
     /**
      * @return the vanilla equivalent of the operation.
      */
-    @Nonnull
-    public static AttributeModifier.Operation vanillaOperation(@Nonnull Operation operation)
+    public static AttributeModifier.Operation vanillaOperation(Operation operation)
     {
         switch (operation)
         {
             case MULTIPLY_BASE:
-                return AttributeModifier.Operation.MULTIPLY_BASE;
+                return AttributeModifier.Operation.ADD_MULTIPLIED_BASE;
             case MULTIPLY_TOTAL:
-                return AttributeModifier.Operation.MULTIPLY_TOTAL;
+                return AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL;
             default:
-                return AttributeModifier.Operation.ADDITION;
+                return AttributeModifier.Operation.ADD_VALUE;
         }
     }
 }

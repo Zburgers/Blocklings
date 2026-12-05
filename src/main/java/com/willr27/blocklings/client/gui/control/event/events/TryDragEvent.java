@@ -1,13 +1,10 @@
 package com.willr27.blocklings.client.gui.control.event.events;
 
 import com.willr27.blocklings.util.event.HandleableEvent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * An event used when trying to drag a control.
  */
-@OnlyIn(Dist.CLIENT)
 public class TryDragEvent extends HandleableEvent
 {
     /**

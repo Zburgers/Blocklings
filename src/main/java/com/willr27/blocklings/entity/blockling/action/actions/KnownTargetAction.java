@@ -3,7 +3,6 @@ package com.willr27.blocklings.entity.blockling.action.actions;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.action.Action;
 
-import javax.annotation.Nonnull;
 import java.util.function.Supplier;
 
 /**
@@ -14,7 +13,6 @@ public class KnownTargetAction extends Action
     /**
      * The supplier used to get target count.
      */
-    @Nonnull
     protected final Supplier<Float> targetCountSupplier;
 
     /**
@@ -28,7 +26,7 @@ public class KnownTargetAction extends Action
      * @param authority the side that has authority over the value of the action.
      * @param targetCountSupplier the supplier used to get the target count.
      */
-    public KnownTargetAction(@Nonnull BlocklingEntity blockling, @Nonnull String key, @Nonnull Authority authority, @Nonnull Supplier<Float> targetCountSupplier)
+    public KnownTargetAction(BlocklingEntity blockling, String key, Authority authority, Supplier<Float> targetCountSupplier)
     {
         super(blockling, key, authority);
         this.targetCountSupplier = targetCountSupplier;

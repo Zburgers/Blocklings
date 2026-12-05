@@ -1,7 +1,8 @@
 package com.willr27.blocklings.client.gui.control.controls.skills;
 
+import com.willr27.blocklings.Blocklings;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.ButtonControl;
@@ -27,14 +28,10 @@ import com.willr27.blocklings.entity.blockling.skill.Skill;
 import com.willr27.blocklings.entity.blockling.skill.SkillGroup;
 import com.willr27.blocklings.entity.blockling.skill.info.SkillGroupInfo;
 import com.willr27.blocklings.entity.blockling.skill.info.SkillGuiInfo;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.DoubleUtil;
 import net.minecraft.ChatFormatting;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,31 +44,26 @@ import static com.willr27.blocklings.entity.blockling.skill.info.SkillGuiInfo.Co
 /**
  * Displays a set of skills in a dynamic window.
  */
-@OnlyIn(Dist.CLIENT)
 public class SkillsPanel extends CanvasPanel
 {
     /**
      * The blockling.
      */
-    @Nonnull
     private final BlocklingEntity blockling;
 
     /**
      * The skill group to show.
      */
-    @Nonnull
     private final SkillGroupInfo skillGroupInfo;
 
     /**
      * The skill group.
      */
-    @Nonnull
     private final SkillGroup skillGroup;
 
     /**
      * The skills canvas.
      */
-    @Nonnull
     private final SkillsCanvas skillsCanvas;
 
     /**
@@ -83,19 +75,16 @@ public class SkillsPanel extends CanvasPanel
     /**
      * The tabbed UI control.
      */
-    @Nonnull
     private final TabbedUIControl tabbedUIControl;
 
     /**
      * The maximise button.
      */
-    @Nonnull
     private final Control maximiseButton;
 
     /**
      * The confirmation control.
      */
-    @Nonnull
     private final ConfirmationControl confirmationControl = new ConfirmationControl();
 
     /**
@@ -103,7 +92,7 @@ public class SkillsPanel extends CanvasPanel
      * @param skillGroupInfo the skill group.
      * @param tabbedUIControl the tabbed UI control.
      */
-    public SkillsPanel(@Nonnull BlocklingEntity blockling, @Nonnull SkillGroupInfo skillGroupInfo, @Nonnull TabbedUIControl tabbedUIControl)
+    public SkillsPanel(BlocklingEntity blockling, SkillGroupInfo skillGroupInfo, TabbedUIControl tabbedUIControl)
     {
         super();
         this.blockling = blockling;
@@ -158,7 +147,7 @@ public class SkillsPanel extends CanvasPanel
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed())
                 {
@@ -178,7 +167,7 @@ public class SkillsPanel extends CanvasPanel
     }
 
     @Override
-    public void onKeyPressed(@Nonnull KeyPressedEvent e)
+    public void onKeyPressed(KeyPressedEvent e)
     {
         if (GuiUtil.get().isCloseKey(e.keyCode) && getParent() == getScreen())
         {
@@ -268,27 +257,24 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        public void forwardRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        public void forwardRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
             if (getVisibility() != Visibility.VISIBLE)
             {
                 return;
             }
 
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
-            //RenderSystem.defaultAlphaFunc();
-            RenderSystem.enableDepthTest();
+            setTextureTint(1.0f, 1.0f, 1.0f, 1.0f);
 
-            poseStack.pushPose();
-            poseStack.translate(0.0f, 0.0f, isDraggingOrAncestor() ? getDraggedControl().getDragZ() : getRenderZ());
+
+            poseStack.pose().pushMatrix();
+            
 
             applyScissor(scissorStack);
             onRenderUpdate(poseStack, scissorStack, mouseX, mouseY, partialTicks);
             onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
-            poseStack.popPose();
+            poseStack.pose().popMatrix();
 
             List<PathControl> pathControls = getChildrenCopy().stream().filter(c -> c instanceof PathControl).map(c -> (PathControl)c).collect(Collectors.toList());
 
@@ -313,7 +299,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
             renderRectangle(poseStack, getMinPixelX(), getMinPixelY(), (int) (getMaxPixelX() - getMinPixelX()), (int) (getMaxPixelY() - getMinPixelY()), getBackgroundColourInt());
             renderRectangle(poseStack, toPixelX(-5.0), toPixelY(-5.0), (int) 10, (int) 10, 0xff00ff00);
@@ -345,7 +331,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        protected void applyScissor(@Nonnull ScissorStack scissorStack)
+        protected void applyScissor(ScissorStack scissorStack)
         {
             if (shouldClipContentsToBounds())
             {
@@ -394,7 +380,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        public void onMouseScrolled(@Nonnull MouseScrolledEvent e)
+        public void onMouseScrolled(MouseScrolledEvent e)
         {
             double localMouseXBefore = toLocalX(e.mouseX);
             double localMouseYBefore = toLocalY(e.mouseY);
@@ -496,13 +482,11 @@ public class SkillsPanel extends CanvasPanel
         /**
          * The skill to display.
          */
-        @Nonnull
         private final Skill skill;
 
         /**
          * The list of parent skill controls.
          */
-        @Nonnull
         private final List<SkillControl> parentSkillControls = new ArrayList<>();
 
         /**
@@ -513,19 +497,17 @@ public class SkillsPanel extends CanvasPanel
         /**
          * The confirmation control.
          */
-        @Nonnull
         private final ConfirmationControl confirmationControl;
 
         /**
          * The info panel.
          */
-        @Nonnull
         private final StackPanel info;
 
         /**
          * @param skill the skill to display.
          */
-        public SkillControl(@Nonnull Skill skill, @Nonnull ConfirmationControl confirmationControl)
+        public SkillControl(Skill skill, ConfirmationControl confirmationControl)
         {
             super();
             this.skill = skill;
@@ -544,13 +526,13 @@ public class SkillsPanel extends CanvasPanel
             info = new StackPanel()
             {
                 @Override
-                protected void applyScissor(@Nonnull ScissorStack scissorStack)
+                protected void applyScissor(ScissorStack scissorStack)
                 {
                     scissorStack.disable();
                 }
 
                 @Override
-                protected void undoScissor(@Nonnull ScissorStack scissorStack)
+                protected void undoScissor(ScissorStack scissorStack)
                 {
 
                 }
@@ -568,28 +550,28 @@ public class SkillsPanel extends CanvasPanel
             TexturedControl type = new TexturedControl(skill.info.general.type.texture)
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
-                    poseStack.translate(0.0, 0.0, 0.2);
+                    
 
                     Skill.State state = skill.getState();
                     Color colour = state.colour;
 
                     if (isSelected)
                     {
-                        RenderSystem.setShaderColor(0.8f, 1.0f, 0.8f, 1.0f);
+                        setTextureTint(0.8f, 1.0f, 0.8f, 1.0f);
                     }
                     else if (skill.hasConflict() && state != Skill.State.LOCKED)
                     {
-                        RenderSystem.setShaderColor(0.8f, 0.6f, 0.6f, 1.0f);
+                        setTextureTint(0.8f, 0.6f, 0.6f, 1.0f);
                     }
                     else if (state == Skill.State.UNLOCKED && !skill.canBuy())
                     {
-                        RenderSystem.setShaderColor(0.8f, 0.6f, 0.6f, 1.0f);
+                        setTextureTint(0.8f, 0.6f, 0.6f, 1.0f);
                     }
                     else
                     {
-                        RenderSystem.setShaderColor(colour.getRed() / 255.0f, colour.getGreen() / 255.0f, colour.getBlue() / 255.0f, 1.0f);
+                        setTextureTint(colour.getRed() / 255.0f, colour.getGreen() / 255.0f, colour.getBlue() / 255.0f, 1.0f);
                     }
 
                     super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
@@ -602,27 +584,27 @@ public class SkillsPanel extends CanvasPanel
             TexturedControl icon = new TexturedControl(skill.info.gui.iconTexture)
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
-                    poseStack.translate(0.0, 0.0, 0.2);
+                    
 
                     Skill.State state = skill.getState();
 
                     if (state == Skill.State.LOCKED)
                     {
-                        RenderSystem.setShaderColor(0.0f, 0.0f, 0.0f, 1.0f);
+                        setTextureTint(0.0f, 0.0f, 0.0f, 1.0f);
                     }
                     else if (skill.hasConflict())
                     {
-                        RenderSystem.setShaderColor(0.8f, 0.6f, 0.6f, 1.0f);
+                        setTextureTint(0.8f, 0.6f, 0.6f, 1.0f);
                     }
                     else if (state == Skill.State.UNLOCKED && !skill.canBuy())
                     {
-                        RenderSystem.setShaderColor(0.8f, 0.6f, 0.6f, 1.0f);
+                        setTextureTint(0.8f, 0.6f, 0.6f, 1.0f);
                     }
                     else
                     {
-                        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+                        setTextureTint(1.0f, 1.0f, 1.0f, 1.0f);
                     }
 
                     super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
@@ -645,17 +627,17 @@ public class SkillsPanel extends CanvasPanel
             Control nameBackground = new Control()
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
                     if (skill.areParentsBought())
                     {
-                        RenderSystem.setShaderColor(skill.info.gui.colour.getRed() / 255.0f, skill.info.gui.colour.getGreen() / 255.0f, skill.info.gui.colour.getBlue() / 255.0f, 1.0f);
+                        setTextureTint(skill.info.gui.colour.getRed() / 255.0f, skill.info.gui.colour.getGreen() / 255.0f, skill.info.gui.colour.getBlue() / 255.0f, 1.0f);
                     }
                     else
                     {
-                        RenderSystem.setShaderColor(0.5f, 0.5f, 0.5f, 1.0f);
+                        setTextureTint(0.5f, 0.5f, 0.5f, 1.0f);
                     }
 
                     renderTextureAsBackground(poseStack, Textures.Skills.SKILL_NAME_BACKGROUND.width((int) (getWidth() - 2)), 0, getPadding().top);
@@ -673,7 +655,7 @@ public class SkillsPanel extends CanvasPanel
             TextBlockControl nameText = new TextBlockControl()
             {
                 @Override
-                protected void onRenderUpdate(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRenderUpdate(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     if (skill.areParentsBought())
                     {
@@ -681,7 +663,7 @@ public class SkillsPanel extends CanvasPanel
                     }
                     else
                     {
-                        setText(new BlocklingsTranslatableComponent("skill.unknown"));
+                        setText(Blocklings.translate("skill.unknown"));
                     }
                 }
             };
@@ -694,7 +676,7 @@ public class SkillsPanel extends CanvasPanel
             Control emptyLine = new Control()
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -712,7 +694,7 @@ public class SkillsPanel extends CanvasPanel
                 Control line = new Control()
                 {
                     @Override
-                    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                     {
                         super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -736,7 +718,7 @@ public class SkillsPanel extends CanvasPanel
             Control endLine = new Control()
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -753,7 +735,6 @@ public class SkillsPanel extends CanvasPanel
         /**
          * @return the skill description.
          */
-        @Nonnull
         private List<String> getSkillDescription()
         {
             Skill.State state = skill.getState();
@@ -762,7 +743,7 @@ public class SkillsPanel extends CanvasPanel
 
             if (state == Skill.State.LOCKED)
             {
-                name = new BlocklingsTranslatableComponent("skill.unknown").getString();
+                name = Blocklings.translate("skill.unknown").getString();
                 description.clear();
                 description.add("...");
             }
@@ -773,7 +754,7 @@ public class SkillsPanel extends CanvasPanel
                 if (levelRequirements.size() > 0)
                 {
                     description.add("");
-                    description.add(new BlocklingsTranslatableComponent("requirements").getString());
+                    description.add(Blocklings.translate("requirements").getString());
 
                     if (levelRequirements.size() > 0)
                     {
@@ -793,7 +774,7 @@ public class SkillsPanel extends CanvasPanel
                 if (!conflicts.isEmpty())
                 {
                     description.add("");
-                    description.add(new BlocklingsTranslatableComponent("conflicts").getString());
+                    description.add(Blocklings.translate("conflicts").getString());
                     for (Skill conflict : conflicts)
                     {
                         description.add(ChatFormatting.RED + conflict.info.general.name.getString());
@@ -827,7 +808,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+        protected void onMouseReleased(MouseReleasedEvent e)
         {
             if (isPressed() && skill.getState() == Skill.State.UNLOCKED && skill.canBuy())
             {
@@ -850,7 +831,6 @@ public class SkillsPanel extends CanvasPanel
         /**
          * @return the parent skill controls.
          */
-        @Nonnull
         public List<SkillControl> getParentSkillControls()
         {
             return parentSkillControls;
@@ -865,25 +845,21 @@ public class SkillsPanel extends CanvasPanel
         /**
          * The start skill control.
          */
-        @Nonnull
         private final SkillsPanel.SkillControl startSkillControl;
 
         /**
          * The end skill control.
          */
-        @Nonnull
         private final SkillsPanel.SkillControl endSkillControl;
 
         /**
          * The connection type.
          */
-        @Nonnull
         private final SkillGuiInfo.ConnectionType connectionType;
 
         /**
          * The path.
          */
-        @Nonnull
         private Path path = new Path();
 
         /**
@@ -915,7 +891,7 @@ public class SkillsPanel extends CanvasPanel
          * @param startSkillControl the start skill control.
          * @param endSkillControl the end skill control.
          */
-        public PathControl(@Nonnull SkillsPanel.SkillControl startSkillControl, @Nonnull SkillsPanel.SkillControl endSkillControl)
+        public PathControl(SkillsPanel.SkillControl startSkillControl, SkillsPanel.SkillControl endSkillControl)
         {
             super();
             this.startSkillControl = startSkillControl;
@@ -935,7 +911,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
             if (shouldRenderHighlight)
             {
@@ -1034,10 +1010,10 @@ public class SkillsPanel extends CanvasPanel
                     }
 
                     renderRectangle(poseStack, outerStartX, outerStartY, (int) outerWidth, (int) outerHeight, 0xff000000);
-                    poseStack.pushPose();
-                    poseStack.translate(0.0, 0.0, 0.1);
+                    poseStack.pose().pushMatrix();
+                    
                     renderRectangle(poseStack, innerStartX, innerStartY, (int) innerWidth, (int) innerHeight, colour);
-                    poseStack.popPose();
+                    poseStack.pose().popMatrix();
                 }
             }
         }
@@ -1051,7 +1027,7 @@ public class SkillsPanel extends CanvasPanel
          * @param mouseY the mouse y position.
          * @param partialTicks
          */
-        private void renderHighlight(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        private void renderHighlight(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
             double outerLineWidth = outerLineSize * getPixelScaleX();
             double outerLineHeight = outerLineSize * getPixelScaleY();
@@ -1074,12 +1050,12 @@ public class SkillsPanel extends CanvasPanel
                 colour = 0x555555;
             }
 
-            poseStack.pushPose();
-            poseStack.translate(0.0, 0.0, 0.2);
+            poseStack.pose().pushMatrix();
+            
             renderRectangle(poseStack, highlightX, highlightY, (int) outerLineWidth, (int) outerLineHeight,0x30000000 + colour);
             renderRectangle(poseStack, highlightX, highlightY + innerLineHeight / 2.0, (int) outerLineWidth, (int) (outerLineHeight - innerLineHeight),0x20000000 + colour);
             renderRectangle(poseStack, highlightX + innerLineWidth / 2.0, highlightY, (int) (outerLineWidth - innerLineWidth), (int) outerLineHeight,0x20000000 + colour);
-            poseStack.popPose();
+            poseStack.pose().popMatrix();
 
             if (highlightDistanceAlongPath != -1.0)
             {
@@ -1093,7 +1069,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        protected void applyScissor(@Nonnull ScissorStack scissorStack)
+        protected void applyScissor(ScissorStack scissorStack)
         {
             if (shouldClipContentsToBounds())
             {
@@ -1106,7 +1082,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        protected void undoScissor(@Nonnull ScissorStack scissorStack)
+        protected void undoScissor(ScissorStack scissorStack)
         {
             if (shouldClipContentsToBounds())
             {
@@ -1170,7 +1146,7 @@ public class SkillsPanel extends CanvasPanel
             ButtonControl yesButton = new ButtonControl()
             {
                 @Override
-                public void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                public void onMouseReleased(MouseReleasedEvent e)
                 {
                     if (isPressed())
                     {
@@ -1185,12 +1161,12 @@ public class SkillsPanel extends CanvasPanel
             yesButton.setWidth(50);
             yesButton.setHeight(20);
             yesButton.setBackgroundColour(randomColour());
-            yesButton.textBlock.setText(new BlocklingsTranslatableComponent("skill.buy.yes"));
+            yesButton.textBlock.setText(Blocklings.translate("skill.buy.yes"));
 
             ButtonControl noButton = new ButtonControl()
             {
                 @Override
-                public void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                public void onMouseReleased(MouseReleasedEvent e)
                 {
                     if (isPressed())
                     {
@@ -1204,13 +1180,13 @@ public class SkillsPanel extends CanvasPanel
             noButton.setWidth(50);
             noButton.setHeight(20);
             noButton.setBackgroundColour(randomColour());
-            noButton.textBlock.setText(new BlocklingsTranslatableComponent("skill.buy.no"));
+            noButton.textBlock.setText(Blocklings.translate("skill.buy.no"));
 
             setVisibility(Visibility.COLLAPSED);
         }
 
         @Override
-        public void onKeyPressed(@Nonnull KeyPressedEvent e)
+        public void onKeyPressed(KeyPressedEvent e)
         {
             if (GuiUtil.get().isCloseKey(e.keyCode) && getVisibility() == Visibility.VISIBLE)
             {
@@ -1221,7 +1197,7 @@ public class SkillsPanel extends CanvasPanel
         }
 
         @Override
-        public void setVisibility(@Nonnull Visibility visibility)
+        public void setVisibility(Visibility visibility)
         {
             super.setVisibility(visibility);
 
@@ -1240,7 +1216,7 @@ public class SkillsPanel extends CanvasPanel
             {
                 messageContainer.clearChildren();
 
-                for (String line : GuiUtil.get().split(new BlocklingsTranslatableComponent("skill.buy_confirmation", ChatFormatting.LIGHT_PURPLE + skill.info.general.name.getString() + ChatFormatting.WHITE).getString(), (int) getWidth() - 20))
+                for (String line : GuiUtil.get().split(Blocklings.translate("skill.buy_confirmation", ChatFormatting.LIGHT_PURPLE + skill.info.general.name.getString() + ChatFormatting.WHITE).getString(), (int) getWidth() - 20))
                 {
                     TextBlockControl textBlock = new TextBlockControl();
                     textBlock.setParent(messageContainer);
@@ -1277,7 +1253,6 @@ public class SkillsPanel extends CanvasPanel
         /**
          * @return the position at the given percent along the path.
          */
-        @Nonnull
         private Position atPercent(double percent)
         {
             if (size() < 2)

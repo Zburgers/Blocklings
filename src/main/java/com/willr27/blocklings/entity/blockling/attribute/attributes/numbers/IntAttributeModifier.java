@@ -5,8 +5,7 @@ import com.willr27.blocklings.entity.blockling.attribute.IModifiable;
 import com.willr27.blocklings.entity.blockling.attribute.IModifier;
 import com.willr27.blocklings.entity.blockling.attribute.Operation;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -20,13 +19,11 @@ public class IntAttributeModifier extends IntAttribute implements IModifier<Inte
     /**
      * The attributes the modifier is associated with.
      */
-    @Nonnull
     public final List<IModifiable<Integer>> attributes = new ArrayList<>();
 
     /**
      * The operation to be performed on the associated attribute and the modifier.
      */
-    @Nonnull
     public final Operation operation;
 
     /**
@@ -39,7 +36,7 @@ public class IntAttributeModifier extends IntAttribute implements IModifier<Inte
      * @param displayStringNameSupplier the supplier used to provide the string representation of display name.
      * @param isEnabled whether the attribute is currently enabled.
      */
-    public IntAttributeModifier(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, int initialValue, @Nonnull Operation operation, @Nullable Function<Integer, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
+    public IntAttributeModifier(String id, String key, BlocklingEntity blockling, int initialValue, Operation operation, @Nullable Function<Integer, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
     {
         super(id, key, blockling, initialValue, displayStringValueFunction, displayStringNameSupplier, isEnabled);
         this.operation = operation;
@@ -55,7 +52,6 @@ public class IntAttributeModifier extends IntAttribute implements IModifier<Inte
 
 
     @Override
-    @Nonnull
     public List<IModifiable<Integer>> getAttributes()
     {
         return attributes;
@@ -63,7 +59,6 @@ public class IntAttributeModifier extends IntAttribute implements IModifier<Inte
 
 
     @Override
-    @Nonnull
     public Operation getOperation()
     {
         return operation;

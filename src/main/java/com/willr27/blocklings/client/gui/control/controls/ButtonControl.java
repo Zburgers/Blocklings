@@ -1,24 +1,19 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * A vanilla button control.
  */
-@OnlyIn(Dist.CLIENT)
 public class ButtonControl extends Control
 {
     /**
      * The text block control containing the button's text.
      */
-    @Nonnull
     public final TextBlockControl textBlock;
 
     /**
@@ -36,7 +31,7 @@ public class ButtonControl extends Control
     }
 
     @Override
-    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 

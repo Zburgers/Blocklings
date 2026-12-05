@@ -10,13 +10,10 @@ import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -28,25 +25,21 @@ public abstract class Property implements IReadWriteNBT
     /**
      * The id of the property (used for syncing between serialising\deserialising).
      */
-    @Nonnull
     public final UUID id;
 
     /**
      * The associated task's goal.
      */
-    @Nonnull
     public final BlocklingGoal goal;
 
     /**
      * The name of the property.
      */
-    @Nonnull
     public final Component name;
 
     /**
      * The description of the property.
      */
-    @Nonnull
     public final Component desc;
 
     /**
@@ -60,7 +53,7 @@ public abstract class Property implements IReadWriteNBT
      * @param name the name of the property.
      * @param desc the description of the property.
      */
-    public Property(@Nonnull String id, @Nonnull BlocklingGoal goal, @Nonnull Component name, @Nonnull Component desc)
+    public Property(String id, BlocklingGoal goal, Component name, Component desc)
     {
         this.id = UUID.fromString(id);
         this.goal = goal;
@@ -69,18 +62,18 @@ public abstract class Property implements IReadWriteNBT
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag propertyTag)
+    public CompoundTag writeToNBT(CompoundTag propertyTag)
     {
-        propertyTag.putUUID("id", id);
+        propertyTag.store("id", net.minecraft.core.UUIDUtil.CODEC, id);
         propertyTag.putBoolean("is_enabled", isEnabled);
 
         return propertyTag;
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag propertyTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag propertyTag, Version tagVersion)
     {
-        setEnabled(propertyTag.getBoolean("is_enabled"), false);
+        setEnabled(propertyTag.getBooleanOr("is_enabled", false), false);
     }
 
     /**
@@ -88,7 +81,7 @@ public abstract class Property implements IReadWriteNBT
      *
      * @param buf the buffer to encode to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         buf.writeBoolean(isEnabled);
     }
@@ -98,7 +91,7 @@ public abstract class Property implements IReadWriteNBT
      *
      * @param buf the buffer to decode from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         setEnabled(buf.readBoolean(), false);
     }
@@ -140,8 +133,6 @@ public abstract class Property implements IReadWriteNBT
     /**
      * @return a new instance of the control used to configure the property.
      */
-    @OnlyIn(Dist.CLIENT)
-    @Nonnull
     public abstract BaseControl createControl();
 
     /**
@@ -183,14 +174,14 @@ public abstract class Property implements IReadWriteNBT
         /**
          * @param property the property.
          */
-        public TaskPropertyMessage(@Nonnull Property property)
+        public TaskPropertyMessage(Property property)
         {
             super(property.goal.blockling);
             this.property = property;
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -201,7 +192,7 @@ public abstract class Property implements IReadWriteNBT
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -212,7 +203,7 @@ public abstract class Property implements IReadWriteNBT
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+        protected void handle(Player player, BlocklingEntity blockling)
         {
             Task task = blockling.getTasks().getTask(taskId);
 

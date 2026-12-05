@@ -1,8 +1,5 @@
 package com.willr27.blocklings.util.event;
 
-import net.jodah.typetools.TypeResolver;
-
-import javax.annotation.Nonnull;
 import java.util.*;
 import java.util.function.BiConsumer;
 
@@ -16,13 +13,11 @@ public class EventBus<S>
     /**
      * Map of subscribers to event handlers.
      */
-    @Nonnull
-    private final Map<Class<? extends IEvent>, List<BiConsumer<S, ? extends IEvent>>> subscribers = new HashMap<>();
+    private final Map<Class<?>, List<BiConsumer<S, ? extends IEvent>>> subscribers = new HashMap<>();
 
     /**
      * List of buses that this bus will forward events to after its own subscribers.
      */
-    @Nonnull
     private final Set<EventBus<S>> chainedBuses = new HashSet<>();
 
     /**
@@ -31,9 +26,8 @@ public class EventBus<S>
      * @param subscriber the subscriber.
      * @param <E> the event type.
      */
-    public <E extends IEvent> void subscribe(@Nonnull BiConsumer<S, E> subscriber)
+    public <E extends IEvent> void subscribe(Class<? super E> eventClass, BiConsumer<S, E> subscriber)
     {
-        Class<E> eventClass = getEventClass(subscriber);
         subscribers.computeIfAbsent(eventClass, k -> new ArrayList<>()).add(subscriber);
     }
 
@@ -44,7 +38,7 @@ public class EventBus<S>
      * @param event the event.
      * @param <E> the event type.
      */
-    public <E extends IEvent> void post(@Nonnull S sender, @Nonnull E event)
+    public <E extends IEvent> void post(S sender, E event)
     {
         List<BiConsumer<S, ? extends IEvent>> consumers = subscribers.get(event.getClass());
 
@@ -68,7 +62,7 @@ public class EventBus<S>
      *
      * @param bus the bus to add.
      */
-    public void addChainedBus(@Nonnull EventBus<S> bus)
+    public void addChainedBus(EventBus<S> bus)
     {
         chainedBuses.add(bus);
     }
@@ -78,7 +72,7 @@ public class EventBus<S>
      *
      * @param bus the bus to remove.
      */
-    public void removeChainedBus(@Nonnull EventBus<S> bus)
+    public void removeChainedBus(EventBus<S> bus)
     {
         chainedBuses.remove(bus);
     }
@@ -108,11 +102,4 @@ public class EventBus<S>
         return chainedBuses.size();
     }
 
-    /**
-     * @param <E> gets the event class from the subscriber.
-     */
-    private <E extends IEvent> Class<E> getEventClass(BiConsumer<S, E> consumer)
-    {
-        return (Class<E>) TypeResolver.resolveRawArguments(BiConsumer.class, consumer.getClass())[1];
-    }
 }

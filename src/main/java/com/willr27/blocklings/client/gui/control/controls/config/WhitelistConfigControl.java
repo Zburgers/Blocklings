@@ -4,23 +4,19 @@ import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.panels.FlowPanel;
 import com.willr27.blocklings.client.gui.properties.Flow;
 import com.willr27.blocklings.entity.blockling.goal.config.whitelist.GoalWhitelist;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.resources.Identifier;
 
-import javax.annotation.Nonnull;
 import java.util.Map;
 
 /**
  * A control used to display a whitelist.
  */
-@OnlyIn(Dist.CLIENT)
 public class WhitelistConfigControl extends Control
 {
     /**
      * @param whitelist the whitelist to display.
      */
-    public WhitelistConfigControl(@Nonnull GoalWhitelist whitelist)
+    public WhitelistConfigControl(GoalWhitelist whitelist)
     {
         super();
 
@@ -35,7 +31,7 @@ public class WhitelistConfigControl extends Control
         flowPanel.setHorizontalSpacing(4.0);
         flowPanel.setVerticalSpacing(4.0);
 
-        for (Map.Entry<ResourceLocation, Boolean> entry : whitelist.entrySet())
+        for (Map.Entry<Identifier, Boolean> entry : whitelist.entrySet())
         {
             EntryControl entryControl = new EntryControl(whitelist, entry);
             entryControl.setParent(flowPanel);

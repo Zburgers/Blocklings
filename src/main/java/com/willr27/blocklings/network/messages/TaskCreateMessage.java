@@ -6,8 +6,7 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 public class TaskCreateMessage extends BlocklingMessage<TaskCreateMessage>
@@ -35,7 +34,7 @@ public class TaskCreateMessage extends BlocklingMessage<TaskCreateMessage>
      * @param taskTypeId the task type id.
      * @param taskId the task id, null tp create a new task id on the server.
      */
-    public TaskCreateMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskTypeId, @Nullable UUID taskId)
+    public TaskCreateMessage(BlocklingEntity blockling, UUID taskTypeId, @Nullable UUID taskId)
     {
         // Don't automatically sync back to clients and handle it manually in the handle method
         super(blockling, false);
@@ -44,7 +43,7 @@ public class TaskCreateMessage extends BlocklingMessage<TaskCreateMessage>
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -58,7 +57,7 @@ public class TaskCreateMessage extends BlocklingMessage<TaskCreateMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -71,9 +70,9 @@ public class TaskCreateMessage extends BlocklingMessage<TaskCreateMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         // Make sure sync back to all the clients, including the one the original message might have come from
-        blockling.getTasks().createTask(BlocklingTasks.getTaskType(taskTypeId), taskId, !blockling.level.isClientSide);
+        blockling.getTasks().createTask(BlocklingTasks.getTaskType(taskTypeId), taskId, !blockling.level().isClientSide());
     }
 }

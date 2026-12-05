@@ -1,6 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.willr27.blocklings.Blocklings;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.panels.GridPanel;
 import com.willr27.blocklings.client.gui.control.controls.panels.StackPanel;
@@ -13,51 +14,43 @@ import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.client.gui.BlocklingGuiHandler;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.client.Minecraft;
-import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
 
 import static com.willr27.blocklings.client.gui.texture.Textures.Tabs.*;
 
 /**
  * A control for all tabbed blockling controls.
  */
-@OnlyIn(Dist.CLIENT)
 public class TabbedUIControl extends GridPanel
 {
     /**
      * The associated blockling.
      */
-    @Nonnull
     private final BlocklingEntity blockling;
 
     /**
      * The selected tab.
      */
-    @Nonnull
     private final Tab selectedTab;
 
     /**
      * The container control for the content in the middle of the UI.
      */
-    @Nonnull
     public final Control contentControl;
 
     /**
      * The background control.
      */
-    @Nonnull
     public final TexturedControl backgroundControl;
 
     /**
      * @param blockling the blockling.
      * @param selectedTab the selected tab.
      */
-    public TabbedUIControl(@Nonnull BlocklingEntity blockling, @Nonnull Tab selectedTab)
+    public TabbedUIControl(BlocklingEntity blockling, Tab selectedTab)
     {
         super();
         this.blockling = blockling;
@@ -118,19 +111,19 @@ public class TabbedUIControl extends GridPanel
         contentControl = new Control()
         {
             @Override
-            protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+            protected void onMouseClicked(MouseClickedEvent e)
             {
 
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
 
             }
 
             @Override
-            public void onMouseScrolled(@Nonnull MouseScrolledEvent e)
+            public void onMouseScrolled(MouseScrolledEvent e)
             {
 
             }
@@ -144,13 +137,13 @@ public class TabbedUIControl extends GridPanel
     }
 
     @Override
-    protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+    protected void onMouseClicked(MouseClickedEvent e)
     {
 
     }
 
     @Override
-    protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+    protected void onMouseReleased(MouseReleasedEvent e)
     {
 
     }
@@ -163,32 +156,28 @@ public class TabbedUIControl extends GridPanel
         /**
          * The associated tab.
          */
-        @Nonnull
         private final TabbedUIControl.Tab tab;
 
         /**
          * The blockling.
          */
-        @Nonnull
         private final BlocklingEntity blockling;
 
         /**
          * The background texture used when the tab is selected.
          */
-        @Nonnull
         private final Texture selectedBackgroundTexture;
 
         /**
          * The background texture used when the tab is unselected.
          */
-        @Nonnull
         private final Texture unselectedBackgroundTexture;
 
         /**
          * @param tab the associated tab.
          * @param blockling the blockling.
          */
-        public TabControl(@Nonnull Tab tab, @Nonnull BlocklingEntity blockling)
+        public TabControl(Tab tab, BlocklingEntity blockling)
         {
             super();
             this.tab = tab;
@@ -201,13 +190,13 @@ public class TabbedUIControl extends GridPanel
         }
 
         @Override
-        protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
-            poseStack.pushPose();
+            poseStack.pose().pushMatrix();
 
             if (isSelected())
             {
-                poseStack.translate(0.0, 0.0, 0.5);
+                
 
                 renderTextureAsBackground(poseStack, selectedBackgroundTexture);
                 renderTextureAsBackground(poseStack, tab.iconTexture, tab.left ? 6 : 4, 3);
@@ -218,17 +207,17 @@ public class TabbedUIControl extends GridPanel
                 renderTextureAsBackground(poseStack, tab.iconTexture, tab.left ? 7 : 3, 3);
             }
 
-            poseStack.popPose();
+            poseStack.pose().popMatrix();
         }
 
         @Override
-        public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+        public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
         {
             renderTooltip(poseStack, mouseX, mouseY, getPixelScaleX(), getPixelScaleY(), tab.name);
         }
 
         @Override
-        protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+        protected void onMouseReleased(MouseReleasedEvent e)
         {
             if (isPressed())
             {
@@ -264,8 +253,7 @@ public class TabbedUIControl extends GridPanel
         /**
          * The tab name.
          */
-        @Nonnull
-        public final TranslatableComponent name;
+        public final MutableComponent name;
 
         /**
          * The gui id for the tab.
@@ -300,9 +288,9 @@ public class TabbedUIControl extends GridPanel
          * @param left whether the tab is on the left or right side.
          * @param verticalIndex the vertical index of the tab.
          */
-        Tab(@Nonnull String key, int guiId, @Nonnull Texture iconTexture, @Nonnull Texture backgroundTexture, boolean left, int verticalIndex)
+        Tab(String key, int guiId, Texture iconTexture, Texture backgroundTexture, boolean left, int verticalIndex)
         {
-            this.name = new TabTranslatableComponent(key);
+            this.name = Blocklings.translate("tab." + key);
             this.guiId = guiId;
             this.iconTexture = iconTexture;
             this.backgroundTexture = backgroundTexture;
@@ -313,15 +301,6 @@ public class TabbedUIControl extends GridPanel
         /**
          * A translation text component for a tab.
          */
-        public class TabTranslatableComponent extends BlocklingsTranslatableComponent
-        {
-            /**
-             * @param key the key for the translation text component.
-             */
-            public TabTranslatableComponent(@Nonnull String key)
-            {
-                super("tab." + key);
-            }
-        }
+
     }
 }

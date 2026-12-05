@@ -1,6 +1,6 @@
 package com.willr27.blocklings.entity.blockling.task.config.range;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.controls.config.FloatRangeControl;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
@@ -10,12 +10,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,13 +30,13 @@ public class FloatRangeProperty extends RangeProperty<Float>
      * @param max           the maximum value of the range.
      * @param startingValue the range starting value.
      */
-    public FloatRangeProperty(@Nonnull String id, @Nonnull BlocklingGoal goal, @Nonnull Component name, @Nonnull Component desc, float min, float max, float startingValue)
+    public FloatRangeProperty(String id, BlocklingGoal goal, Component name, Component desc, float min, float max, float startingValue)
     {
         super(id, goal, name, desc, min, max, startingValue);
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag propertyTag)
+    public CompoundTag writeToNBT(CompoundTag propertyTag)
     {
         propertyTag.putFloat("value", value);
 
@@ -47,15 +44,15 @@ public class FloatRangeProperty extends RangeProperty<Float>
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag propertyTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag propertyTag, Version tagVersion)
     {
-        value = propertyTag.getFloat("value");
+        value = propertyTag.getFloatOr("value", 0.0F);
 
         super.readFromNBT(propertyTag, tagVersion);
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -65,7 +62,7 @@ public class FloatRangeProperty extends RangeProperty<Float>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -74,15 +71,13 @@ public class FloatRangeProperty extends RangeProperty<Float>
         value = buf.readFloat();
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
-    @Nonnull
     public BaseControl createControl()
     {
         FloatRangeControl range = new FloatRangeControl(min, max, value)
         {
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (!grabberControl.isPressed())
                 {
@@ -94,7 +89,7 @@ public class FloatRangeProperty extends RangeProperty<Float>
             }
 
             @Override
-            public void setValue(@Nonnull Float value, boolean updateGrabberPosition, boolean postEvent)
+            public void setValue(Float value, boolean updateGrabberPosition, boolean postEvent)
             {
                 value = Math.round(value * 10.0f) / 10.0f;
 

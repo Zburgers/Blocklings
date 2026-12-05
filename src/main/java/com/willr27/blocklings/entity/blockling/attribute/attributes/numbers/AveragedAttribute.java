@@ -4,7 +4,6 @@ import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.attribute.IModifier;
 import com.willr27.blocklings.entity.blockling.attribute.Operation;
 
-import javax.annotation.Nonnull;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -23,7 +22,7 @@ public class AveragedAttribute extends ModifiableFloatAttribute
      * @param isEnabled whether the attribute is currently enabled.
      * @param modifiers the initial list of modifiers associated with the attribute.
      */
-    public AveragedAttribute(String id, String key, BlocklingEntity blockling, float initialBaseValue, Function<Float, String> displayStringValueFunction, Supplier<String> displayStringNameSupplier, boolean isEnabled, @Nonnull IModifier<Float>... modifiers)
+    public AveragedAttribute(String id, String key, BlocklingEntity blockling, float initialBaseValue, Function<Float, String> displayStringValueFunction, Supplier<String> displayStringNameSupplier, boolean isEnabled, IModifier<Float>... modifiers)
     {
         super(id, key, blockling, initialBaseValue, displayStringValueFunction, displayStringNameSupplier, isEnabled, modifiers);
     }

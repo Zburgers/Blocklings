@@ -3,16 +3,12 @@ package com.willr27.blocklings.client.gui.control.controls;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.event.events.TextChangedEvent;
 import com.willr27.blocklings.util.event.ValueChangedEvent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A text field that only accepts integers.
  */
-@OnlyIn(Dist.CLIENT)
 public class IntFieldControl extends NullableIntFieldControl
 {
     /**
@@ -23,7 +19,7 @@ public class IntFieldControl extends NullableIntFieldControl
     }
 
     @Override
-    protected void onTextChanged(@Nonnull BaseControl c, @Nonnull TextChangedEvent e)
+    protected void onTextChanged(BaseControl c, TextChangedEvent e)
     {
         int oldValue = 0;
         int newValue = 0;
@@ -63,7 +59,6 @@ public class IntFieldControl extends NullableIntFieldControl
         if (getText().isEmpty() || getText().equals("-")) setText("0");
     }
 
-    @Nonnull
     @Override
     public Integer getValue()
     {

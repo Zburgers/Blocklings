@@ -1,44 +1,59 @@
 package com.willr27.blocklings.client.renderer.entity;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.willr27.blocklings.client.renderer.entity.layer.BlocklingHeldItemLayer;
 import com.willr27.blocklings.client.renderer.entity.model.BlocklingModel;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
-import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.renderer.MultiBufferSource;
+import com.willr27.blocklings.entity.blockling.BlocklingHand;
+import com.willr27.blocklings.util.ToolUtil;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.item.ItemModelResolver;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemDisplayContext;
 
-import javax.annotation.Nonnull;
-
-/**
- * The renderer for the blockling.
- */
-public class BlocklingRenderer extends MobRenderer<BlocklingEntity, BlocklingModel>
+public final class BlocklingRenderer extends MobRenderer<BlocklingEntity, BlocklingRenderState, BlocklingModel>
 {
-    /**
-     * @param context the entity renderer provider context.
-     */
+    private final ItemModelResolver items;
+
     public BlocklingRenderer(EntityRendererProvider.Context context)
     {
-        super(context, new BlocklingModel(context.bakeLayer(BlocklingModel.LAYER_LOCATION)), 1.0f);
-
+        super(context, new BlocklingModel(context.bakeLayer(BlocklingModel.LAYER_LOCATION)), 0.5F);
+        items = context.getItemModelResolver();
         addLayer(new BlocklingHeldItemLayer(this));
     }
 
     @Override
-    public void render(@Nonnull BlocklingEntity blockling, float p_225623_2_, float p_225623_3_, @Nonnull PoseStack p_225623_4_, @Nonnull MultiBufferSource p_225623_5_, int p_225623_6_)
+    public BlocklingRenderState createRenderState()
     {
-        shadowRadius = blockling.getScale() * 0.5f;
-
-        super.render(blockling, p_225623_2_, p_225623_3_, p_225623_4_, p_225623_5_, p_225623_6_);
+        return new BlocklingRenderState();
     }
 
     @Override
-    @Nonnull
-    public ResourceLocation getTextureLocation(@Nonnull BlocklingEntity blockling)
+    public void extractRenderState(BlocklingEntity blockling, BlocklingRenderState state, float partialTicks)
     {
-        return blockling.getBlocklingType() == blockling.getNaturalBlocklingType() ? blockling.getBlocklingType().entityTexture : blockling.getNaturalBlocklingType().getCombinedTexture(blockling.getBlocklingType(), blockling.getBlocklingTypeVariant());
+        super.extractRenderState(blockling, state, partialTicks);
+        state.scale = blockling.getBlocklingScale();
+        state.texture = BlocklingTextures.get(blockling.getNaturalBlocklingType(), blockling.getBlocklingType(), blockling.getBlocklingTypeVariant());
+        state.hand = blockling.getStats().hand.getValue();
+        state.attackingHand = blockling.getEquipment().findAttackingHand();
+        state.hasTarget = blockling.getTarget() != null;
+        state.mainAttack = blockling.getActions().attack.isRunning(BlocklingHand.MAIN);
+        state.offAttack = blockling.getActions().attack.isRunning(BlocklingHand.OFF);
+        state.gathering = blockling.getActions().gather.isRunning();
+        state.attackProgress = Mth.lerp(partialTicks, blockling.getActions().attack.percentThroughHandAction(-1),
+                blockling.getActions().attack.percentThroughHandAction());
+        var main = blockling.getMainHandItem();
+        var off = blockling.getOffhandItem();
+        state.mainWeapon = ToolUtil.isWeapon(main);
+        state.offWeapon = ToolUtil.isWeapon(off);
+        items.updateForLiving(state.mainHand, main, ItemDisplayContext.THIRD_PERSON_RIGHT_HAND, blockling);
+        items.updateForLiving(state.offHand, off, ItemDisplayContext.THIRD_PERSON_LEFT_HAND, blockling);
+    }
+
+    @Override
+    public Identifier getTextureLocation(BlocklingRenderState state)
+    {
+        return state.texture;
     }
 }

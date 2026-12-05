@@ -5,7 +5,9 @@ import com.willr27.blocklings.entity.blockling.BlocklingType;
 import com.willr27.blocklings.entity.blockling.skill.skills.MiningSkills;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmeltingRecipe;
@@ -15,7 +17,6 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -33,14 +34,13 @@ public class DropUtil
      * @param offStack the held item in the blockling's off hand.
      * @return a list of the final drops.
      */
-    @Nonnull
-    public static List<ItemStack> getDrops(@Nonnull Context context, @Nonnull BlocklingEntity blockling, @Nonnull BlockPos blockPos, @Nonnull ItemStack mainStack, @Nonnull ItemStack offStack)
+    public static List<ItemStack> getDrops(Context context, BlocklingEntity blockling, BlockPos blockPos, ItemStack mainStack, ItemStack offStack)
     {
-        Level world = blockling.level;
+        ServerLevel world = (ServerLevel) blockling.level();
 
-        ItemStack mergedStack = mainStack.copy();
+        ItemStack mergedStack = mainStack.isEmpty() ? offStack.copy() : mainStack.copy();
 
-        for (Enchantment enchantment : ToolUtil.findToolEnchantments(offStack))
+        for (var enchantment : offStack.getEnchantments().keySet())
         {
             int mainLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantment, mainStack);
             int offLevel = EnchantmentHelper.getItemEnchantmentLevel(enchantment, offStack);
@@ -49,7 +49,12 @@ public class DropUtil
 
         if (blockling.getNaturalBlocklingType() == BlocklingType.LAPIS || blockling.getBlocklingType() == BlocklingType.LAPIS)
         {
-            mergedStack.enchant(Enchantments.BLOCK_FORTUNE, EnchantmentHelper.getItemEnchantmentLevel(Enchantments.BLOCK_FORTUNE, mergedStack) + 1);
+            if (mergedStack.isEmpty())
+            {
+                mergedStack = new ItemStack(net.minecraft.world.item.Items.STICK);
+            }
+            var fortune = world.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FORTUNE);
+            mergedStack.enchant(fortune, EnchantmentHelper.getItemEnchantmentLevel(fortune, mergedStack) + 1);
         }
 
         List<ItemStack> drops = Block.getDrops(world.getBlockState(blockPos), (ServerLevel) world, blockPos, null, null, mergedStack);
@@ -64,11 +69,12 @@ public class DropUtil
 
                 for (ItemStack stack : drops)
                 {
-                    Optional<SmeltingRecipe> recipeFor = world.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SimpleContainer(stack), world);
+                    SingleRecipeInput input = new SingleRecipeInput(stack);
+                    var recipeFor = world.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, world);
 
                     if (recipeFor.isPresent())
                     {
-                        newDrops.add(recipeFor.get().getResultItem().copy());
+                        newDrops.add(recipeFor.get().value().assemble(input).copyWithCount(stack.getCount()));
                     }
                     else
                     {

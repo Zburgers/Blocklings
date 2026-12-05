@@ -1,16 +1,15 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.misc;
 
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.goal.BlocklingTargetGoal;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import com.willr27.blocklings.entity.blockling.task.config.range.IntRangeProperty;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -24,7 +23,6 @@ public class BlocklingFindBlocklingsGoal extends BlocklingTargetGoal<BlocklingEn
     /**
      * The radius in chunks to search for blocklings.
      */
-    @Nonnull
     public final IntRangeProperty chunkRangeProperty;
 
     /**
@@ -37,7 +35,7 @@ public class BlocklingFindBlocklingsGoal extends BlocklingTargetGoal<BlocklingEn
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingFindBlocklingsGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingFindBlocklingsGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
@@ -45,8 +43,8 @@ public class BlocklingFindBlocklingsGoal extends BlocklingTargetGoal<BlocklingEn
 
         properties.add(chunkRangeProperty = new IntRangeProperty(
                 "4142fcf1-8af9-4993-bf8d-5369ad58fe8d", this,
-                new BlocklingsTranslatableComponent("task.property.chunk_range.name"),
-                new BlocklingsTranslatableComponent("task.property.chunk_range.desc"),
+                Blocklings.translate("task.property.chunk_range.name"),
+                Blocklings.translate("task.property.chunk_range.desc"),
                 1, 6, 3));
     }
 
@@ -192,7 +190,7 @@ public class BlocklingFindBlocklingsGoal extends BlocklingTargetGoal<BlocklingEn
     }
 
     @Override
-    protected boolean isValidPathTargetPos(@Nonnull BlockPos blockPos)
+    protected boolean isValidPathTargetPos(BlockPos blockPos)
     {
         return true;
     }

@@ -6,7 +6,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class SkillTryBuyMessage extends BlocklingMessage<SkillTryBuyMessage>
@@ -33,7 +32,7 @@ public class SkillTryBuyMessage extends BlocklingMessage<SkillTryBuyMessage>
      * @param blockling the blockling.
      * @param skill the skill.
      */
-    public SkillTryBuyMessage(@Nonnull BlocklingEntity blockling, @Nonnull Skill skill)
+    public SkillTryBuyMessage(BlocklingEntity blockling, Skill skill)
     {
         super(blockling);
         this.skillId = skill.info.id;
@@ -41,7 +40,7 @@ public class SkillTryBuyMessage extends BlocklingMessage<SkillTryBuyMessage>
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -50,7 +49,7 @@ public class SkillTryBuyMessage extends BlocklingMessage<SkillTryBuyMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -59,7 +58,7 @@ public class SkillTryBuyMessage extends BlocklingMessage<SkillTryBuyMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getSkills().getGroup(groupId).getSkill(skillId).tryBuy(false);
     }

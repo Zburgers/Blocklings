@@ -1,14 +1,10 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * Represents a size.
  */
-@OnlyIn(Dist.CLIENT)
 public class Size
 {
     /**
@@ -36,7 +32,7 @@ public class Size
      *
      * @param size the size.
      */
-    public Size(@Nonnull Size size)
+    public Size(Size size)
     {
         this(size.width, size.height);
     }

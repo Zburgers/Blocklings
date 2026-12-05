@@ -4,7 +4,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -27,8 +26,7 @@ public class WorldUtil
      * @param maxTreeLogsSize the max number of blocks that can make up a tree's logs.
      * @return a tree containing all the blocks that make up the tree.
      */
-    @Nonnull
-    public static Tree findTreeFromPos(@Nonnull Level world, @Nonnull BlockPos blockPos, int maxTreeLogsSize, @Nonnull Predicate<BlockPos> isValidLogPos, @Nonnull Predicate<BlockPos> isValidLeavesPos)
+    public static Tree findTreeFromPos(Level world, BlockPos blockPos, int maxTreeLogsSize, Predicate<BlockPos> isValidLogPos, Predicate<BlockPos> isValidLeavesPos)
     {
         Tree tree = new Tree();
         Block logBlock = world.getBlockState(blockPos).getBlock();

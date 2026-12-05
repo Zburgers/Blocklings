@@ -5,7 +5,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class TaskRemoveMessage extends BlocklingMessage<TaskRemoveMessage>
@@ -27,14 +26,14 @@ public class TaskRemoveMessage extends BlocklingMessage<TaskRemoveMessage>
      * @param blockling the blockling.
      * @param taskId the task id.
      */
-    public TaskRemoveMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId)
+    public TaskRemoveMessage(BlocklingEntity blockling, UUID taskId)
     {
         super(blockling);
         this.taskId = taskId;
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -42,7 +41,7 @@ public class TaskRemoveMessage extends BlocklingMessage<TaskRemoveMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -50,7 +49,7 @@ public class TaskRemoveMessage extends BlocklingMessage<TaskRemoveMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getTasks().removeTask(taskId, false);
     }

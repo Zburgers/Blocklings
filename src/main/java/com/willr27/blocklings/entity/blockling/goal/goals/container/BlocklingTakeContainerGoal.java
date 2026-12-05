@@ -10,9 +10,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.IItemHandler;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 /**
@@ -25,13 +26,13 @@ public class BlocklingTakeContainerGoal extends BlocklingContainerGoal
      * @param blockling the blockling.
      * @param tasks     the blockling tasks.
      */
-    public BlocklingTakeContainerGoal(@Nonnull UUID taskId, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingTakeContainerGoal(UUID taskId, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(taskId, blockling, tasks);
     }
 
     @Override
-    protected boolean tryTransferItems(@Nonnull ContainerInfo containerInfo, boolean simulate)
+    protected boolean tryTransferItems(ContainerInfo containerInfo, boolean simulate)
     {
         BlockEntity tileEntity = containerAsTileEntity(containerInfo);
 
@@ -77,7 +78,7 @@ public class BlocklingTakeContainerGoal extends BlocklingContainerGoal
                     continue;
                 }
 
-                IItemHandler itemHandler = getItemHandler(tileEntity, direction);
+                Storage<ItemVariant> itemHandler = getItemStorage(tileEntity, direction);
 
                 // Something has probably gone wrong if the item handler is null, but we have to check.
                 if (itemHandler == null)
@@ -124,35 +125,28 @@ public class BlocklingTakeContainerGoal extends BlocklingContainerGoal
 
                 // Only try to take what is needed and the blockling has room for.
                 int amountToTake = Math.min(remainingTakeAmount, amountOfSpaceInInventoryForItem);
-                ItemStack stackLeftToTake = new ItemStack(item, amountToTake);
-
-                // Try extract as many items as possible and update the stack to be the remaining stack. Extract first
-                // in case the item handler has special rules that prevent an item being extracted, e.g. a machine that
-                // prevents items being extracted through the top.
-                for (int slot = itemHandler.getSlots() - 1; slot >= 0 && !stackLeftToTake.isEmpty(); slot--)
+                int amountTaken = 0;
+                try (Transaction transaction = Transaction.openOuter())
                 {
-                    // Shrink the stack left to take by the amount extracted.
-                    stackLeftToTake.shrink(itemHandler.extractItem(slot, stackLeftToTake.getCount(), simulate).getCount());
-                }
-
-                // Calculate the amount of items we have taken.
-                int amountTaken = amountToTake - stackLeftToTake.getCount();
-
-                // If we have not taken any items then continue to the next direction.
-                if (amountTaken == 0)
-                {
-                    continue;
-                }
-
-                // If we are not simulating then add the items to the blockling's inventory.
-                if (!simulate)
-                {
-                    inv.addItem(new ItemStack(item, amountToTake), false);
-                }
-                else
-                {
-                    // If we are here then we are simulating and have taken an item so can return true.
-                    return true;
+                    var views = new java.util.ArrayList<net.fabricmc.fabric.api.transfer.v1.storage.StorageView<ItemVariant>>();
+                    itemHandler.nonEmptyViews().forEach(views::add);
+                    for (var view : views.reversed())
+                    {
+                        if (amountTaken >= amountToTake) break;
+                        ItemVariant variant = view.getResource();
+                        if (variant.getItem() == item)
+                        {
+                            int extracted = (int) view.extract(variant, amountToTake - amountTaken, transaction);
+                            if (extracted > 0)
+                            {
+                                if (simulate) return true;
+                                ItemStack remainder = inv.addItem(variant.toStack(extracted), false);
+                                if (!remainder.isEmpty()) blockling.dropItemStack(remainder);
+                                amountTaken += extracted;
+                            }
+                        }
+                    }
+                    transaction.commit();
                 }
 
                 // Update the amount of items we have taken.
@@ -180,7 +174,7 @@ public class BlocklingTakeContainerGoal extends BlocklingContainerGoal
 
                 for (Direction direction : containerInfo.getSides())
                 {
-                    IItemHandler itemHandler = getItemHandler(tileEntity, direction);
+                    Storage<ItemVariant> itemHandler = getItemStorage(tileEntity, direction);
 
                     if (itemHandler == null)
                     {

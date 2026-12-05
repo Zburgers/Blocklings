@@ -1,21 +1,18 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.event.events.TextChangedEvent;
 import com.willr27.blocklings.util.event.ValueChangedEvent;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A text field that only accepts integers.
  */
-@OnlyIn(Dist.CLIENT)
 public class NullableIntFieldControl extends TextFieldControl
 {
     /**
@@ -34,15 +31,15 @@ public class NullableIntFieldControl extends TextFieldControl
     {
         super();
 
-        eventBus.subscribe(this::onTextChanged);
+        eventBus.subscribe(TextChangedEvent.class, this::onTextChanged);
     }
 
     @Override
-    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
     {
         if (isTextTrimmed())
         {
-            renderTooltip(poseStack, mouseX, mouseY, new TextComponent(getText()));
+            renderTooltip(poseStack, mouseX, mouseY, Component.literal(getText()));
         }
     }
 
@@ -52,7 +49,7 @@ public class NullableIntFieldControl extends TextFieldControl
      * @param c the control.
      * @param e the event.
      */
-    protected void onTextChanged(@Nonnull BaseControl c, @Nonnull TextChangedEvent e)
+    protected void onTextChanged(BaseControl c, TextChangedEvent e)
     {
         Integer oldValue = null;
         Integer newValue = null;
@@ -85,7 +82,7 @@ public class NullableIntFieldControl extends TextFieldControl
     }
 
     @Override
-    protected boolean isValidText(@Nonnull String text)
+    protected boolean isValidText(String text)
     {
         try
         {
@@ -100,8 +97,7 @@ public class NullableIntFieldControl extends TextFieldControl
     }
 
     @Override
-    @Nonnull
-    protected String processText(@Nonnull String text)
+    protected String processText(String text)
     {
         if (text.isEmpty() || text.equals("-"))
         {
@@ -183,6 +179,6 @@ public class NullableIntFieldControl extends TextFieldControl
      */
     public boolean isTextTrimmed()
     {
-        return !GuiUtil.get().trim(new TextComponent(getText()), (int) getWidthWithoutPadding()).getString().equals(getText());
+        return !GuiUtil.get().trim(Component.literal(getText()), (int) getWidthWithoutPadding()).getString().equals(getText());
     }
 }

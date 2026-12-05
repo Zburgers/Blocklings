@@ -3,7 +3,7 @@ package com.willr27.blocklings.entity.blockling.skill;
 import com.google.gson.Gson;
 import com.google.gson.stream.JsonReader;
 import com.willr27.blocklings.entity.blockling.skill.info.SkillInfo;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -12,7 +12,7 @@ import java.nio.file.Path;
 
 public class SkillsConfig
 {
-    public static final Path CONFIG_DIR = FMLPaths.CONFIGDIR.get().toAbsolutePath();
+    public static final Path CONFIG_DIR = FabricLoader.getInstance().getConfigDir().toAbsolutePath();
 
     private static final Gson GSON = new Gson();
 

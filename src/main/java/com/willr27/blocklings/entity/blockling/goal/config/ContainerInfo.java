@@ -4,13 +4,13 @@ import com.willr27.blocklings.util.Version;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,19 +22,16 @@ public class ContainerInfo
     /**
      * The position of the container.
      */
-    @Nonnull
     private BlockPos blockPos = BlockPos.ZERO;
 
     /**
      * The block of the container.
      */
-    @Nonnull
     private Block block = Blocks.AIR;
 
     /**
      * The list of sides to interact with in priority order.
      */
-    @Nonnull
     private List<Direction> sides = new ArrayList<>();
 
     /**
@@ -46,7 +43,7 @@ public class ContainerInfo
     /**
      * @param containerInfo the container info to copy.
      */
-    public ContainerInfo(@Nonnull ContainerInfo containerInfo)
+    public ContainerInfo(ContainerInfo containerInfo)
     {
         this(containerInfo.blockPos, containerInfo.block, containerInfo.sides);
     }
@@ -56,7 +53,7 @@ public class ContainerInfo
      * @param block the block of the container.
      * @param sides the list of sides to interact with in priority order.
      */
-    public ContainerInfo(@Nonnull BlockPos blockPos, @Nonnull Block block, @Nonnull List<Direction> sides)
+    public ContainerInfo(BlockPos blockPos, Block block, List<Direction> sides)
     {
         this.blockPos = blockPos;
         this.block = block;
@@ -68,14 +65,13 @@ public class ContainerInfo
      *
      * @return the compound tag.
      */
-    @Nonnull
     public CompoundTag writeToNBT()
     {
         CompoundTag compound = new CompoundTag();
         compound.putInt("x", getX());
         compound.putInt("y", getY());
         compound.putInt("z", getZ());
-        compound.putString("block", Registry.BLOCK.getKey(block).toString());
+        compound.putString("block", BuiltInRegistries.BLOCK.getKey(block).toString());
         compound.putInt("sides", sides.size());
 
         for (int i = 0; i < sides.size(); i++)
@@ -92,16 +88,15 @@ public class ContainerInfo
      * @param containerInfoTag the container info tag.
      * @param tagVersion the version of the tag.
      */
-    @Nonnull
-    public void readFromNBT(@Nonnull CompoundTag containerInfoTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag containerInfoTag, Version tagVersion)
     {
-        setBlockPos(new BlockPos(containerInfoTag.getInt("x"), containerInfoTag.getInt("y"), containerInfoTag.getInt("z")));
-        setBlock(Registry.BLOCK.get(new ResourceLocation(containerInfoTag.getString("block"))));
-        int size = containerInfoTag.getInt("sides");
+        setBlockPos(new BlockPos(containerInfoTag.getIntOr("x", 0), containerInfoTag.getIntOr("y", 0), containerInfoTag.getIntOr("z", 0)));
+        setBlock(BuiltInRegistries.BLOCK.getValue(Identifier.parse(containerInfoTag.getStringOr("block", ""))));
+        int size = containerInfoTag.getIntOr("sides", 0);
 
         for (int i = 0; i < size; i++)
         {
-            getSides().add(Direction.values()[containerInfoTag.getInt("side" + i)]);
+            getSides().add(Direction.values()[containerInfoTag.getIntOr("side" + i, 0)]);
         }
     }
 
@@ -110,10 +105,10 @@ public class ContainerInfo
      *
      * @param buf the buffer to write to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         buf.writeBlockPos(blockPos);
-        buf.writeRegistryId(block);
+        buf.writeIdentifier(BuiltInRegistries.BLOCK.getKey(block));
         buf.writeVarInt(sides.size());
 
         for (Direction side : sides)
@@ -128,11 +123,10 @@ public class ContainerInfo
      * @param buf the buffer to read from.
      * @return the container info.
      */
-    @Nonnull
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         setBlockPos(buf.readBlockPos());
-        setBlock(buf.readRegistryId());
+        setBlock(BuiltInRegistries.BLOCK.getValue(buf.readIdentifier()));
         int size = buf.readVarInt();
 
         for (int i = 0; i < size; i++)
@@ -200,7 +194,6 @@ public class ContainerInfo
     /**
      * @return the position of the container.
      */
-    @Nonnull
     public BlockPos getBlockPos()
     {
         return blockPos;
@@ -209,7 +202,7 @@ public class ContainerInfo
     /**
      * Sets the position of the container.
      */
-    public void setBlockPos(@Nonnull BlockPos blockPos)
+    public void setBlockPos(BlockPos blockPos)
     {
         this.blockPos = blockPos;
     }
@@ -217,7 +210,6 @@ public class ContainerInfo
     /**
      * @return the block of the container.
      */
-    @Nonnull
     public Block getBlock()
     {
         return block;
@@ -226,7 +218,7 @@ public class ContainerInfo
     /**
      * Sets the block of the container.
      */
-    public void setBlock(@Nonnull Block block)
+    public void setBlock(Block block)
     {
         this.block = block;
     }
@@ -234,7 +226,6 @@ public class ContainerInfo
     /**
      * @return the list of sides to interact with in priority order.
      */
-    @Nonnull
     public List<Direction> getSides()
     {
         return sides;
@@ -243,7 +234,7 @@ public class ContainerInfo
     /**
      * Sets the list of sides to interact with in priority order.
      */
-    public void setSides(@Nonnull List<Direction> sides)
+    public void setSides(List<Direction> sides)
     {
         this.sides = sides;
     }

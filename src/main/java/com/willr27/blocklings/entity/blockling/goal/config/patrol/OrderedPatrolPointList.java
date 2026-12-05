@@ -1,6 +1,6 @@
 package com.willr27.blocklings.entity.blockling.goal.config.patrol;
 
-import com.willr27.blocklings.capabilities.BlockSelectCapability;
+import com.willr27.blocklings.capabilities.BlockSelection;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.task.Task;
 import com.willr27.blocklings.network.messages.GoalMessage;
@@ -12,8 +12,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.stream.Stream;
@@ -26,32 +25,28 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
     /**
      * The event handler for when a {@link PatrolPoint} is removed from the list.
      */
-    @Nonnull
     public final EventHandler<PatrolPointRemovedEvent> onPatrolPointRemoved = new EventHandler<>();
 
     /**
      * The associated provider.
      */
-    @Nonnull
     public final IOrderedPatrolPointListProvider provider;
 
     /**
      * The list of patrol points.
      */
-    @Nonnull
     private final ArrayList<PatrolPoint> patrolPoints = new ArrayList<>();
 
     /**
      * @param provider the associated provider.
      */
-    public OrderedPatrolPointList(@Nonnull IOrderedPatrolPointListProvider provider)
+    public OrderedPatrolPointList(IOrderedPatrolPointListProvider provider)
     {
         this.provider = provider;
     }
 
-    @Nonnull
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag tag)
+    public CompoundTag writeToNBT(CompoundTag tag)
     {
         tag.putInt("size", patrolPoints.size());
 
@@ -64,22 +59,22 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag tag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag tag, Version tagVersion)
     {
         patrolPoints.clear();
 
-        int size = tag.getInt("size");
+        int size = tag.getIntOr("size", 0);
 
         for (int i = 0; i < size; i++)
         {
             PatrolPoint point = new PatrolPoint();
-            point.readFromNBT(tag.getCompound("point_" + i), tagVersion);
+            point.readFromNBT(tag.getCompound("point_" + i).orElse(null), tagVersion);
             add(point);
         }
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         buf.writeInt(patrolPoints.size());
 
@@ -90,7 +85,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         patrolPoints.clear();
 
@@ -132,7 +127,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      * @param point the point to get the index of.
      * @return the index of the given patrol point.
      */
-    public int indexOf(@Nonnull PatrolPoint point)
+    public int indexOf(PatrolPoint point)
     {
         return patrolPoints.indexOf(point);
     }
@@ -152,7 +147,6 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      * @param index the index of the patrol point to get.
      * @return the patrol point at the given index.
      */
-    @Nonnull
     public PatrolPoint get(int index)
     {
         return patrolPoints.get(index);
@@ -164,7 +158,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      * @param index the index of the patrol point to set.
      * @param patrolPoint the patrol point to set.
      */
-    public void set(int index, @Nonnull PatrolPoint patrolPoint)
+    public void set(int index, PatrolPoint patrolPoint)
     {
         set(index, patrolPoint, true);
     }
@@ -177,7 +171,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      * @param patrolPoint the patrol point to set.
      * @param sync whether to sync to the client/server.
      */
-    public void set(int index, @Nonnull PatrolPoint patrolPoint, boolean sync)
+    public void set(int index, PatrolPoint patrolPoint, boolean sync)
     {
         get(index).set(patrolPoint);
 
@@ -192,7 +186,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      *
      * @param patrolPoint the patrol point to add.
      */
-    public void add(@Nonnull PatrolPoint patrolPoint)
+    public void add(PatrolPoint patrolPoint)
     {
         add(patrolPoint, false, true);
     }
@@ -204,7 +198,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      * @param configureInWorld whether to configure the patrol point in the world.
      * @param sync whether to sync to the client/server.
      */
-    public void add(@Nonnull PatrolPoint patrolPoint, boolean configureInWorld, boolean sync)
+    public void add(PatrolPoint patrolPoint, boolean configureInWorld, boolean sync)
     {
         patrolPoints.add(patrolPoint);
         patrolPoint.setPatrolPointList(this);
@@ -212,10 +206,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         if (configureInWorld)
         {
             Player player = (Player) provider.getBlockling().getOwner();
-            player.getCapability(BlockSelectCapability.CAPABILITY).ifPresent(cap ->
-            {
-                cap.isSelecting = true;
-            });
+            if (player != null) BlockSelection.start(player);
         }
 
         if (sync)
@@ -300,7 +291,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      *
      * @param patrolPoint the patrol point that has changed.
      */
-    public void onDataChanged(@Nonnull PatrolPoint patrolPoint)
+    public void onDataChanged(PatrolPoint patrolPoint)
     {
         new UpdatePatrolPointMessage(provider, patrolPoints.indexOf(patrolPoint), patrolPoint).sync();
     }
@@ -320,7 +311,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      * @return the next patrol point in the list.
      */
     @Nullable
-    public PatrolPoint next(@Nonnull PatrolPoint patrolPoint)
+    public PatrolPoint next(PatrolPoint patrolPoint)
     {
         int index = patrolPoints.indexOf(patrolPoint);
 
@@ -341,7 +332,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
      * @return the previous patrol point in the list.
      */
     @Nullable
-    public PatrolPoint prev(@Nonnull PatrolPoint patrolPoint)
+    public PatrolPoint prev(PatrolPoint patrolPoint)
     {
         int index = patrolPoints.indexOf(patrolPoint);
 
@@ -363,7 +354,6 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
          *
          * @return the associated {@link BlocklingEntity}.
          */
-        @Nonnull
         BlocklingEntity getBlockling();
 
         /**
@@ -371,7 +361,6 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
          *
          * @return the associated {@link Task}.
          */
-        @Nonnull
         Task getTask();
 
         /**
@@ -379,7 +368,6 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
          *
          * @return the {@link OrderedPatrolPointList}.
          */
-        @Nonnull
         OrderedPatrolPointList getOrderedPatrolPointList();
     }
 
@@ -411,7 +399,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
          * @param patrolPoint the patrol point.
          * @param configureInWorld whether to configure the patrol point in the world.
          */
-        public AddPatrolPointMessage(@Nonnull IOrderedPatrolPointListProvider provider, @Nonnull PatrolPoint patrolPoint, boolean configureInWorld)
+        public AddPatrolPointMessage(IOrderedPatrolPointListProvider provider, PatrolPoint patrolPoint, boolean configureInWorld)
         {
             super(provider.getBlockling(), provider.getTask().id);
             this.patrolPoint = patrolPoint;
@@ -419,7 +407,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -428,7 +416,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -438,7 +426,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull IOrderedPatrolPointListProvider goal)
+        protected void handle(Player player, BlocklingEntity blockling, IOrderedPatrolPointListProvider goal)
         {
             goal.getOrderedPatrolPointList().add(patrolPoint, configureInWorld, false);
         }
@@ -466,14 +454,14 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
          * @param provider the provider.
          * @param index the patrol point index.
          */
-        public RemovePatrolPointMessage(@Nonnull IOrderedPatrolPointListProvider provider, int index)
+        public RemovePatrolPointMessage(IOrderedPatrolPointListProvider provider, int index)
         {
             super(provider.getBlockling(), provider.getTask().id);
             this.index = index;
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -481,7 +469,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -489,7 +477,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull IOrderedPatrolPointListProvider goal)
+        protected void handle(Player player, BlocklingEntity blockling, IOrderedPatrolPointListProvider goal)
         {
             goal.getOrderedPatrolPointList().remove(index, false);
         }
@@ -529,7 +517,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
          * @param moveIndex the index of patrol point to insert before/after.
          * @param before whether to insert before or after.
          */
-        public MovePatrolPointMessage(@Nonnull IOrderedPatrolPointListProvider provider, int index, int moveIndex, boolean before)
+        public MovePatrolPointMessage(IOrderedPatrolPointListProvider provider, int index, int moveIndex, boolean before)
         {
             super(provider.getBlockling(), provider.getTask().id);
             this.index = index;
@@ -538,7 +526,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -548,7 +536,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -558,7 +546,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull IOrderedPatrolPointListProvider goal)
+        protected void handle(Player player, BlocklingEntity blockling, IOrderedPatrolPointListProvider goal)
         {
             goal.getOrderedPatrolPointList().move(index, moveIndex, before, false);
         }
@@ -592,7 +580,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
          * @param index the patrol point index.
          * @param patrolPoint the patrol point.
          */
-        public UpdatePatrolPointMessage(@Nonnull IOrderedPatrolPointListProvider provider, int index, @Nonnull PatrolPoint patrolPoint)
+        public UpdatePatrolPointMessage(IOrderedPatrolPointListProvider provider, int index, PatrolPoint patrolPoint)
         {
             super(provider.getBlockling(), provider.getTask().id);
             this.index = index;
@@ -600,7 +588,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -609,7 +597,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -619,7 +607,7 @@ public class OrderedPatrolPointList implements Iterable<PatrolPoint>, IReadWrite
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull IOrderedPatrolPointListProvider goal)
+        protected void handle(Player player, BlocklingEntity blockling, IOrderedPatrolPointListProvider goal)
         {
             goal.getOrderedPatrolPointList().set(index, patrolPoint, false);
         }

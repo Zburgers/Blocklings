@@ -1,7 +1,8 @@
 package com.willr27.blocklings.client.gui.control.controls.tasks;
 
+import com.willr27.blocklings.Blocklings;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.TextBlockControl;
 import com.willr27.blocklings.client.gui.control.controls.TexturedControl;
@@ -16,33 +17,28 @@ import com.willr27.blocklings.client.gui.util.GuiUtil;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.entity.blockling.goal.BlocklingGoal;
 import com.willr27.blocklings.entity.blockling.task.Task;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Represents a task.
  */
-@OnlyIn(Dist.CLIENT)
 public class TaskControl extends Control
 {
     /**
      * The associated task (null if used to add a task).
      */
-    @Nonnull
     public final Task task;
 
     /**
      * @param task the associated task.
      */
-    public TaskControl(@Nonnull Task task, @Nonnull TasksScreen tasksScreen)
+    public TaskControl(Task task, TasksScreen tasksScreen)
     {
         super();
         this.task = task;
@@ -54,7 +50,7 @@ public class TaskControl extends Control
         GridPanel gridControl = new GridPanel()
         {
             @Override
-            protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+            protected void onMouseClicked(MouseClickedEvent e)
             {
 
             }
@@ -76,7 +72,6 @@ public class TaskControl extends Control
             /**
              * The icon texture.
              */
-            @Nonnull
             private Texture iconTexture = getBackgroundTexture();
 
             @Override
@@ -98,25 +93,25 @@ public class TaskControl extends Control
             }
 
             @Override
-            public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 renderTextureAsBackground(poseStack, iconTexture);
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
-                renderTooltip(poseStack, mouseX, mouseY, getPixelScaleX(), getPixelScaleY(), new BlocklingsTranslatableComponent("task.ui.configure"));
+                renderTooltip(poseStack, mouseX, mouseY, getPixelScaleX(), getPixelScaleY(), Blocklings.translate("task.ui.configure"));
             }
 
             @Override
-            protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+            protected void onMouseClicked(MouseClickedEvent e)
             {
 
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (!isDraggingOrAncestor())
                 {
@@ -129,13 +124,13 @@ public class TaskControl extends Control
         GridPanel taskNameBackgroundGrid = new GridPanel()
         {
             @Override
-            public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 renderTextureAsBackground(poseStack, Textures.Tasks.TASK_NAME_BACKGROUND);
             }
 
             @Override
-            protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+            protected void onMouseClicked(MouseClickedEvent e)
             {
 
             }
@@ -152,7 +147,7 @@ public class TaskControl extends Control
         Control stateIconControl = new TexturedControl(Textures.Common.NODE_UNPRESSED, Textures.Common.NODE_PRESSED)
         {
             @Override
-            public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (task.isConfigured())
                 {
@@ -160,20 +155,20 @@ public class TaskControl extends Control
 
                     if (state == BlocklingGoal.State.DISABLED)
                     {
-                        RenderSystem.setShaderColor(1.0f, 0.0f, 0.0f, 1.0f);
+                        setTextureTint(1.0f, 0.0f, 0.0f, 1.0f);
                     }
                     else if (state == BlocklingGoal.State.IDLE)
                     {
-                        RenderSystem.setShaderColor(1.0f, 0.8f, 0.0f, 1.0f);
+                        setTextureTint(1.0f, 0.8f, 0.0f, 1.0f);
                     }
                     if (state == BlocklingGoal.State.ACTIVE)
                     {
-                        RenderSystem.setShaderColor(0.0f, 0.7f, 0.0f, 1.0f);
+                        setTextureTint(0.0f, 0.7f, 0.0f, 1.0f);
                     }
                 }
                 else
                 {
-                    RenderSystem.setShaderColor(0.6f, 0.6f, 0.6f, 1.0f);
+                    setTextureTint(0.6f, 0.6f, 0.6f, 1.0f);
                 }
 
                 if (task.isConfigured() && task.getGoal().getState() == BlocklingGoal.State.DISABLED)
@@ -185,27 +180,27 @@ public class TaskControl extends Control
                     renderTextureAsBackground(poseStack, getBackgroundTexture());
                 }
 
-                RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+                setTextureTint(1.0f, 1.0f, 1.0f, 1.0f);
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (task.isConfigured())
                 {
                     if (task.getGoal().getState() == BlocklingGoal.State.DISABLED)
                     {
-                        renderTooltip(poseStack, mouseX, mouseY, new BlocklingsTranslatableComponent("task.ui.enable"));
+                        renderTooltip(poseStack, mouseX, mouseY, Blocklings.translate("task.ui.enable"));
                     }
                     else
                     {
-                        renderTooltip(poseStack, mouseX, mouseY, new BlocklingsTranslatableComponent("task.ui.disable"));
+                        renderTooltip(poseStack, mouseX, mouseY, Blocklings.translate("task.ui.disable"));
                     }
                 }
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed() && !isDraggingOrAncestor())
                 {
@@ -234,11 +229,11 @@ public class TaskControl extends Control
             @Override
             public void onTick()
             {
-                setText(new TextComponent(task.getCustomName()));
+                setText(Component.literal(task.getCustomName()));
             }
 
             @Override
-            protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+            protected void onMouseClicked(MouseClickedEvent e)
             {
 
             }
@@ -253,7 +248,7 @@ public class TaskControl extends Control
         Control removeControl = new TexturedControl(Textures.Tasks.TASK_REMOVE_ICON)
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (isPressed() && !isDragging() && getPressedBackgroundTexture() != null)
                 {
@@ -266,13 +261,13 @@ public class TaskControl extends Control
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
-                renderTooltip(poseStack, mouseX, mouseY, new BlocklingsTranslatableComponent("task.ui.remove"));
+                renderTooltip(poseStack, mouseX, mouseY, Blocklings.translate("task.ui.remove"));
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed() && !isDraggingOrAncestor())
                 {
@@ -289,10 +284,10 @@ public class TaskControl extends Control
     }
 
     @Override
-    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
     {
         List<FormattedCharSequence> tooltip = new ArrayList<>();
-        tooltip.add(new TextComponent(ChatFormatting.GOLD + task.getCustomName()).getVisualOrderText());
+        tooltip.add(Component.literal(ChatFormatting.GOLD + task.getCustomName()).getVisualOrderText());
         tooltip.addAll(GuiUtil.get().split(task.getType().desc, 200).stream().toList());
 
         renderTooltip(poseStack, mouseX, mouseY, tooltip);

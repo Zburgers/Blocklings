@@ -3,8 +3,7 @@ package com.willr27.blocklings.util;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents the context in which a tool is being used
@@ -30,7 +29,7 @@ public class ToolContext
      * @param toolType the type of tool.
      * @param entity the target entity (should be set if tool type is a weapon).
      */
-    public ToolContext(@Nonnull com.willr27.blocklings.util.ToolType toolType, @Nonnull LivingEntity entity)
+    public ToolContext(com.willr27.blocklings.util.ToolType toolType, LivingEntity entity)
     {
         this(toolType, entity, null);
     }
@@ -39,7 +38,7 @@ public class ToolContext
      * @param toolType the type of tool.
      * @param blockState the target block state (should be set if tool type is not a weapon).
      */
-    public ToolContext(@Nonnull com.willr27.blocklings.util.ToolType toolType, @Nonnull BlockState blockState)
+    public ToolContext(com.willr27.blocklings.util.ToolType toolType, BlockState blockState)
     {
         this(toolType, null, blockState);
     }
@@ -49,7 +48,7 @@ public class ToolContext
      * @param entity the target entity (should be set if tool type is a weapon).
      * @param blockState the target block state (should be set if tool type is not a weapon).
      */
-    private ToolContext(@Nonnull com.willr27.blocklings.util.ToolType toolType, @Nullable LivingEntity entity, @Nullable BlockState blockState)
+    private ToolContext(com.willr27.blocklings.util.ToolType toolType, @Nullable LivingEntity entity, @Nullable BlockState blockState)
     {
         this.toolType = toolType;
         this.entity = entity;

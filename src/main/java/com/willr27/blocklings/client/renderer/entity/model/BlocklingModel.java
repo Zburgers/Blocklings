@@ -3,7 +3,7 @@ package com.willr27.blocklings.client.renderer.entity.model;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.willr27.blocklings.Blocklings;
-import com.willr27.blocklings.entity.blockling.BlocklingEntity;
+import com.willr27.blocklings.client.renderer.entity.BlocklingRenderState;
 import com.willr27.blocklings.entity.blockling.BlocklingHand;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
@@ -11,19 +11,18 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Pose;
 
-import javax.annotation.Nonnull;
 
-public class BlocklingModel extends EntityModel<BlocklingEntity> implements ArmedModel
+public class BlocklingModel extends EntityModel<BlocklingRenderState>
 {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation("blocklings", "blocklingmodel"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath("blocklings", "blocklingmodel"), "main");
 	/**
 	 * The initial x rotation for the body.
 	 */
@@ -57,13 +56,12 @@ public class BlocklingModel extends EntityModel<BlocklingEntity> implements Arme
 	/**
 	 * The blockling's x scale.
 	 */
-	private float scaleX = 1.0f;
 
 	/**
 	 * The blockling's y scale.
 	 */
-	private float scaleY = 1.0f;
 	public BlocklingModel(ModelPart root) {
+		super(root);
 		body = root.getChild("body");
 		rightLeg = body.getChild("rightLeg");
 		leftLeg = body.getChild("leftLeg");
@@ -99,24 +97,12 @@ public class BlocklingModel extends EntityModel<BlocklingEntity> implements Arme
 	}
 
 	@Override
-	public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
-
-		poseStack.pushPose();
-		poseStack.translate(0.0, 1.501, 0.0); // There is a random 1.501 translation in render that messes up scales
-		poseStack.scale(scaleX, scaleY, scaleX);
-		poseStack.translate(0.0, -1.501, 0.0);
-		body.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
-		poseStack.popPose();
-	}
-
-	@Override
-	public void setupAnim(@Nonnull BlocklingEntity blockling, float limbSwing, float limbSwingAmount, float ageInTicks, float headYaw, float headPitch)
+	public void setupAnim(BlocklingRenderState state)
 	{
-		EntityDimensions size = blockling.getDimensions(Pose.STANDING);
-		scaleX = size.width;
-		scaleY = size.height;
-
-		float partialTicks = ageInTicks % 1.0f;
+		super.setupAnim(state);
+		float limbSwing = state.walkAnimationPos;
+		float limbSwingAmount = state.walkAnimationSpeed;
+		float ageInTicks = state.ageInTicks;
 
 		limbSwing *= 0.5f;
 		limbSwing += ageInTicks / 20.0f;
@@ -141,39 +127,39 @@ public class BlocklingModel extends EntityModel<BlocklingEntity> implements Arme
 
 		float weaponBonusRotX = 0.7f;
 
-		BlocklingHand hand = blockling.getStats().hand.getValue();
-		BlocklingHand attackingHand = blockling.getEquipment().findAttackingHand();
+		BlocklingHand hand = state.hand;
+		BlocklingHand attackingHand = state.attackingHand;
 
-		if (blockling.getTarget() != null)
+		if (state.hasTarget)
 		{
 			if (attackingHand == BlocklingHand.MAIN || attackingHand == BlocklingHand.BOTH)
 			{
-				rightArmSwing -= blockling.getEquipment().getHandStack(InteractionHand.MAIN_HAND).isEmpty() ? 0.0f : weaponBonusRotX;
+				rightArmSwing -= state.mainHand.isEmpty() ? 0.0f : weaponBonusRotX;
 				rightArmSwingAmount /= 2.0f;
 			}
 
 			if (attackingHand == BlocklingHand.OFF || attackingHand == BlocklingHand.BOTH)
 			{
-				leftArmSwing += blockling.getEquipment().getHandStack(InteractionHand.OFF_HAND).isEmpty() ? 0.0f : weaponBonusRotX;
+				leftArmSwing += state.offHand.isEmpty() ? 0.0f : weaponBonusRotX;
 				leftArmSwingAmount /= 2.0f;
 			}
 		}
 
-		if (blockling.getActions().attack.isRunning(BlocklingHand.MAIN))
+		if (state.mainAttack)
 		{
-			float percent = blockling.getActions().attack.percentThroughHandAction(-1) + (blockling.getActions().attack.percentThroughHandAction() - blockling.getActions().attack.percentThroughHandAction(-1)) * partialTicks;
+			float percent = state.attackProgress;
 			float attackSwing = (Mth.cos(percent * (float) Math.PI / 2.0f) * 2.0f);
-			rightArmSwing += blockling.getEquipment().getHandStack(InteractionHand.MAIN_HAND).isEmpty() ? -attackSwing : attackSwing;
+			rightArmSwing += state.mainHand.isEmpty() ? -attackSwing : attackSwing;
 		}
 
-		if (blockling.getActions().attack.isRunning(BlocklingHand.OFF))
+		if (state.offAttack)
 		{
-			float percent = blockling.getActions().attack.percentThroughHandAction(-1) + (blockling.getActions().attack.percentThroughHandAction() - blockling.getActions().attack.percentThroughHandAction(-1)) * partialTicks;
+			float percent = state.attackProgress;
 			float attackSwing = (Mth.cos(percent * (float) Math.PI / 2.0f) * 2.0f);
-			leftArmSwing -= blockling.getEquipment().getHandStack(InteractionHand.OFF_HAND).isEmpty() ? -attackSwing : attackSwing;
+			leftArmSwing -= state.offHand.isEmpty() ? -attackSwing : attackSwing;
 		}
 
-		if (blockling.getActions().gather.isRunning())
+		if (state.gathering)
 		{
 			if (hand == BlocklingHand.MAIN || hand == BlocklingHand.BOTH)
 			{
@@ -197,12 +183,12 @@ public class BlocklingModel extends EntityModel<BlocklingEntity> implements Arme
 		rightLeg.xRot = RIGHT_LEG_BASE_ROT_X - rightLegSwing;
 		leftLeg.xRot = leftLegSwing + LEFT_LEG_BASE_ROT_X;
 
+		body.xRot = BODY_BASE_ROT_X;
 		body.zRot = bodySwing;
 		rightLeg.zRot = -body.zRot;
 		leftLeg.zRot = -body.zRot;
 	}
 
-	@Override
 	public void translateToHand(HumanoidArm arm, PoseStack poseStack)
 	{
 		body.translateAndRotate(poseStack);
@@ -225,7 +211,7 @@ public class BlocklingModel extends EntityModel<BlocklingEntity> implements Arme
 	 * @param y the y rotation.
 	 * @param z the z rotation.
 	 */
-	private static void setRotation(@Nonnull ModelPart model, float x, float y, float z)
+	private static void setRotation(ModelPart model, float x, float y, float z)
 	{
 		model.xRot = x;
 		model.yRot = y;

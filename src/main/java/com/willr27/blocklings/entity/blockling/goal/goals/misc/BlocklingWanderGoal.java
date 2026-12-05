@@ -6,7 +6,6 @@ import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 
-import javax.annotation.Nonnull;
 import java.util.EnumSet;
 import java.util.UUID;
 
@@ -18,7 +17,6 @@ public class BlocklingWanderGoal extends BlocklingGoal
     /**
      * The instance of the vanilla wander goal.
      */
-    @Nonnull
     private final WaterAvoidingRandomStrollGoal vanillaWanderGoal;
 
     /**
@@ -26,7 +24,7 @@ public class BlocklingWanderGoal extends BlocklingGoal
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingWanderGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingWanderGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 

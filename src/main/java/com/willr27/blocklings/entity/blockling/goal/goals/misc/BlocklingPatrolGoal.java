@@ -1,6 +1,7 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.misc;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.willr27.blocklings.Blocklings;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.TexturedControl;
@@ -20,7 +21,6 @@ import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import com.willr27.blocklings.entity.blockling.task.config.ItemConfigurationTypeProperty;
 import com.willr27.blocklings.entity.blockling.task.config.PatrolTypeProperty;
 import com.willr27.blocklings.util.BlockUtil;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.PathUtil;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.ChatFormatting;
@@ -28,12 +28,12 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.level.pathfinder.Path;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -48,7 +48,6 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     /**
      * The list of patrol points.
      */
-    @Nonnull
     public final OrderedPatrolPointList patrolPointList;
 
     public final PatrolTypeProperty patrolTypeProperty;
@@ -84,7 +83,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
      * @param blockling the blockling.
      * @param tasks     the blockling tasks.
      */
-    public BlocklingPatrolGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingPatrolGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
@@ -99,8 +98,8 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
 
         properties.add(patrolTypeProperty = new PatrolTypeProperty(
                 "76608784-b6eb-4291-9f0a-1efb989eb4fd", this,
-                new BlocklingsTranslatableComponent("task.property.patrol_type.name"),
-                new BlocklingsTranslatableComponent("task.property.patrol_type.desc")
+                Blocklings.translate("task.property.patrol_type.name"),
+                Blocklings.translate("task.property.patrol_type.desc")
         ));
 
         patrolTypeProperty.onTypeChanged.subscribe((e) ->
@@ -110,7 +109,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     }
 
     @Override
-    public void writeToNBT(@Nonnull CompoundTag taskTag)
+    public void writeToNBT(CompoundTag taskTag)
     {
         super.writeToNBT(taskTag);
 
@@ -120,11 +119,11 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag taskTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag taskTag, Version tagVersion)
     {
         super.readFromNBT(taskTag, tagVersion);
 
-        CompoundTag patrolPointListTag = taskTag.getCompound("patrol_point_list");
+        CompoundTag patrolPointListTag = taskTag.getCompound("patrol_point_list").orElse(null);
 
         if (patrolTypeProperty != null)
         {
@@ -133,7 +132,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -141,7 +140,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -331,7 +330,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     @Override
     protected void recalcPathTargetPosAndPath(boolean force)
     {
-        if (!blockling.isOnGround()) // TODO: Should probably but everywhere.
+        if (!blockling.onGround()) // TODO: Should probably but everywhere.
         {
             return;
         }
@@ -429,7 +428,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
     }
 
     @Override
-    protected boolean isValidPathTargetPos(@Nonnull BlockPos blockPos)
+    protected boolean isValidPathTargetPos(BlockPos blockPos)
     {
         return getTarget() != null && getTarget().asBlockPos().equals(blockPos) && !BlockUtil.areAllAdjacentBlocksSolid(world, blockPos);
     }
@@ -440,14 +439,12 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
         return 2.0f;
     }
 
-    @Nonnull
     @Override
     public BlocklingEntity getBlockling()
     {
         return blockling;
     }
 
-    @Nonnull
     @Override
     public OrderedPatrolPointList getOrderedPatrolPointList()
     {
@@ -462,13 +459,12 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
         return getOrderedPatrolPointList().size() >= MAX_PATROL_POINTS;
     }
 
-    @Nonnull
     @Override
-    public void addConfigTabControls(@Nonnull TabbedPanel tabbedPanel)
+    public void addConfigTabControls(TabbedPanel tabbedPanel)
     {
         super.addConfigTabControls(tabbedPanel);
 
-        BaseControl pointsContainer = tabbedPanel.addTab(new BlocklingsTranslatableComponent("config.patrol.points"));
+        BaseControl pointsContainer = tabbedPanel.addTab(Blocklings.translate("config.patrol.points"));
         pointsContainer.setCanScrollVertically(true);
 
         StackPanel stackPanel = new StackPanel();
@@ -479,7 +475,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
         stackPanel.setSpacing(4.0);
         stackPanel.setClipContentsToBounds(false);
         stackPanel.setScrollFromDragControl(pointsContainer);
-        stackPanel.eventBus.subscribe((BaseControl c, ReorderEvent e) ->
+        stackPanel.eventBus.subscribe(ReorderEvent.class, (BaseControl c, ReorderEvent e) ->
         {
             PatrolPoint draggedPatrolPoint = ((PatrolPointControl) e.draggedControl).patrolPoint;
             PatrolPoint closestPatrolPoint = ((PatrolPointControl) e.closestControl).patrolPoint;
@@ -501,7 +497,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
         TexturedControl addContainerButton = new TexturedControl(Textures.Common.PLUS_ICON)
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (isPatrolPointListFull())
                 {
@@ -514,18 +510,18 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 List<FormattedCharSequence> tooltip = new ArrayList<>();
-                tooltip.add(new BlocklingsTranslatableComponent("config.patrol.add").withStyle(isPatrolPointListFull() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
-                tooltip.add(new BlocklingsTranslatableComponent("config.patrol.amount", getOrderedPatrolPointList().size(), MAX_PATROL_POINTS).withStyle(ChatFormatting.GRAY).getVisualOrderText());
-                tooltip.add(TextComponent.EMPTY.getVisualOrderText());
-                tooltip.addAll(GuiUtil.get().split(new BlocklingsTranslatableComponent("config.patrol.add.help", new TextComponent(Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().getString()).withStyle(ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY), 200));
+                tooltip.add(Blocklings.translate("config.patrol.add").withStyle(isPatrolPointListFull() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
+                tooltip.add(Blocklings.translate("config.patrol.amount", getOrderedPatrolPointList().size(), MAX_PATROL_POINTS).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                tooltip.add(Component.empty().getVisualOrderText());
+                tooltip.addAll(GuiUtil.get().split(Blocklings.translate("config.patrol.add.help", Component.literal(Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().getString()).withStyle(ChatFormatting.ITALIC)).withStyle(ChatFormatting.GRAY), 200));
                 renderTooltip(poseStack, mouseX, mouseY, tooltip);
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed() && !isPatrolPointListFull())
                 {
@@ -540,7 +536,7 @@ public class BlocklingPatrolGoal extends BlocklingTargetGoal<PatrolPoint> implem
                     if (!shouldAddManually)
                     {
                         PatrolPointControl.currentlyConfiguredPatrolPointControl = patrolPointControl;
-                        PatrolPointControl.screenToGoBackTo = Minecraft.getInstance().screen;
+                        PatrolPointControl.screenToGoBackTo = Minecraft.getInstance().gui.screen();
                         getScreen().setShouldReallyClose(false);
                         PatrolPointControl.screenToGoBackTo.onClose();
                         getScreen().setShouldReallyClose(true);

@@ -1,8 +1,11 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Matrix4f;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.MouseButtonInfo;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.event.events.SizeChangedEvent;
@@ -12,18 +15,14 @@ import com.willr27.blocklings.client.gui.util.GuiUtil;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
-import javax.annotation.Nonnull;
 
 /**
  * A wrapper around a {@link EditBox}
  */
-@OnlyIn(Dist.CLIENT)
 public class TextFieldControl extends Control
 {
     /**
@@ -34,12 +33,12 @@ public class TextFieldControl extends Control
     /**
      * The underlying {@link EditBox};
      */
-    @Nonnull
-    protected final EditBox textFieldWidget = new EditBox(Minecraft.getInstance().font, 0, 0, 100, GuiUtil.get().getLineHeight() - 1, new TextComponent("message?"));
+    protected final EditBox textFieldWidget = new EditBox(Minecraft.getInstance().font, 0, 0, 100, GuiUtil.get().getLineHeight() - 1, Component.literal("message?"));
 
     /**
      * The amount to offset the text field's x position by.
      */
+    private String lastValidText = "";
     private double textFieldXRemainder = 0.0;
 
     /**
@@ -64,15 +63,20 @@ public class TextFieldControl extends Control
         super();
 
         textFieldWidget.setBordered(false);
-        textFieldWidget.setFilter(this::isValidText);
         textFieldWidget.setResponder((text) ->
         {
+            if (!isValidText(text))
+            {
+                textFieldWidget.setValue(lastValidText);
+                return;
+            }
+            lastValidText = text;
             setText(text);
         });
 
-        eventBus.subscribe((BaseControl control, SizeChangedEvent e) ->
+        eventBus.subscribe(SizeChangedEvent.class, (BaseControl control, SizeChangedEvent e) ->
         {
-            textFieldWidget.moveCursorToStart();
+            textFieldWidget.moveCursorToStart(false);
         });
 
         setHorizontalContentAlignment(0.0);
@@ -91,20 +95,19 @@ public class TextFieldControl extends Control
 
         double screenX = ((getPixelX() / getGuiScale()) + Math.max(0.0, getWidthWithoutPadding() - GuiUtil.get().getTextWidth(getText())) * getHorizontalContentAlignment()) + getPadding().left;
         double screenY = ((getPixelY() / getGuiScale()) + (getHeightWithoutPadding() - textFieldWidget.getHeight()) * getVerticalContentAlignment()) + getPadding().top;
-        textFieldWidget.x = (int) screenX;
-        textFieldWidget.y = (int) screenY;
-        textFieldXRemainder = screenX - textFieldWidget.x;
-        textFieldYRemainder = screenY - textFieldWidget.y;
+        textFieldWidget.setX((int) screenX);
+        textFieldWidget.setY((int) screenY);
+        textFieldXRemainder = screenX - textFieldWidget.getX();
+        textFieldYRemainder = screenY - textFieldWidget.getY();
     }
 
     @Override
     public void onTick()
     {
-        textFieldWidget.tick();
     }
 
     @Override
-    public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         // This would be better done using events, but there aren't currently events for when pixel sizes and positions change.
         recalcTextFieldWidget();
@@ -116,27 +119,11 @@ public class TextFieldControl extends Control
             renderRectangleAsBackground(poseStack, getBackgroundColourInt(), 1, 1, (int) (getWidth() - 2), (int) (getHeight() - 2));
         }
 
-        float z = isDraggingOrAncestor() ? (float) getDraggedControl().getDragZ() : (float) getRenderZ();
-
-        try
-        {
-            // For some reason we can't just access the values in the matrix.
-            // So we have to get the z translation via reflection. Nice.
-            z = ObfuscationReflectionHelper.getPrivateValue(Matrix4f.class, poseStack.last().pose(), "f_27614_");
-        }
-        catch (Exception ex)
-        {
-//            Blocklings.LOGGER.warn(ex.toString());
-        }
-
-        PoseStack textFieldPoseStack = new PoseStack();
-        textFieldPoseStack.translate(textFieldXRemainder, textFieldYRemainder, z);
-        textFieldWidget.renderButton(textFieldPoseStack, (int) Math.round(mouseX), (int) Math.round(mouseY), partialTicks);
-        RenderSystem.enableDepthTest();
-
-        // Reset the color to white so that the rest of the GUI renders properly.
-        // The text field renders a blue highlight which can cascade into other controls.
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+        poseStack.pose().pushMatrix();
+        poseStack.pose().scale((float) getGuiScale());
+        poseStack.pose().translate((float) textFieldXRemainder, (float) textFieldYRemainder);
+        textFieldWidget.extractWidgetRenderState(poseStack, (int) (mouseX / getGuiScale()), (int) (mouseY / getGuiScale()), partialTicks);
+        poseStack.pose().popMatrix();
 
         if (shouldRenderBackground)
         {
@@ -149,39 +136,39 @@ public class TextFieldControl extends Control
     }
 
     @Override
-    protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+    protected void onMouseClicked(MouseClickedEvent e)
     {
         double textFieldMouseX = e.mouseX / getGuiScale();
         double textFieldMouseY = e.mouseY / getGuiScale();
-        boolean beforeStartOfText = textFieldMouseX < (double)textFieldWidget.x;
-        boolean afterEndOfText = textFieldMouseX > (double)(textFieldWidget.x + textFieldWidget.getWidth());
+        boolean beforeStartOfText = textFieldMouseX < (double)textFieldWidget.getX();
+        boolean afterEndOfText = textFieldMouseX > (double)(textFieldWidget.getX() + textFieldWidget.getWidth());
 
-        textFieldWidget.mouseClicked(textFieldMouseX, textFieldMouseY, e.button);
+        textFieldWidget.mouseClicked(new MouseButtonEvent(textFieldMouseX, textFieldMouseY, new MouseButtonInfo(e.button, 0)), false);
 
         if (beforeStartOfText)
         {
-            textFieldWidget.moveCursorToStart();
-            textFieldWidget.setFocus(true);
+            textFieldWidget.moveCursorToStart(false);
+            textFieldWidget.setFocused(true);
         }
         else if (afterEndOfText)
         {
-            textFieldWidget.moveCursorToEnd();
-            textFieldWidget.setFocus(true);
+            textFieldWidget.moveCursorToEnd(false);
+            textFieldWidget.setFocused(true);
         }
 
         e.setIsHandled(true);
     }
 
     @Override
-    public void onMouseReleased(@Nonnull MouseReleasedEvent e)
+    public void onMouseReleased(MouseReleasedEvent e)
     {
-        textFieldWidget.mouseReleased(e.mouseX / getGuiScale(), e.mouseY / getGuiScale(), e.button);
+        textFieldWidget.mouseReleased(new MouseButtonEvent(e.mouseX / getGuiScale(), e.mouseY / getGuiScale(), new MouseButtonInfo(e.button, 0)));
 
         e.setIsHandled(true);
     }
 
     @Override
-    public void onKeyPressed(@Nonnull KeyPressedEvent e)
+    public void onKeyPressed(KeyPressedEvent e)
     {
         if (GuiUtil.get().isUnfocusTextFieldKey(e.keyCode))
         {
@@ -194,26 +181,26 @@ public class TextFieldControl extends Control
         }
         else
         {
-            e.setIsHandled(textFieldWidget.keyPressed(e.keyCode, e.scanCode, e.modifiers) || textFieldWidget.isFocused());
+            e.setIsHandled(textFieldWidget.keyPressed(new KeyEvent(e.keyCode, e.scanCode, e.modifiers)) || textFieldWidget.isFocused());
         }
     }
 
     @Override
-    public void onKeyReleased(@Nonnull KeyReleasedEvent e)
+    public void onKeyReleased(KeyReleasedEvent e)
     {
-        e.setIsHandled(textFieldWidget.keyReleased(e.keyCode, e.scanCode, e.modifiers));
+        e.setIsHandled(textFieldWidget.keyReleased(new KeyEvent(e.keyCode, e.scanCode, e.modifiers)));
     }
 
     @Override
-    public void onCharTyped(@Nonnull CharTypedEvent e)
+    public void onCharTyped(CharTypedEvent e)
     {
-        e.setIsHandled(textFieldWidget.charTyped(e.character, e.keyCode));
+        e.setIsHandled(textFieldWidget.charTyped(new CharacterEvent(e.character)));
     }
 
     @Override
     public void onFocused()
     {
-        textFieldWidget.setFocus(true);
+        textFieldWidget.setFocused(true);
     }
 
     @Override
@@ -222,19 +209,17 @@ public class TextFieldControl extends Control
         // Send a fake key input to clear the shiftPressed flag.
         onKeyPressed(new KeyPressedEvent(GLFW.GLFW_KEY_LEFT_CONTROL, 0, 0));
 
-        textFieldWidget.setFocus(false);
+        textFieldWidget.setFocused(false);
         textFieldWidget.setCursorPosition(0);
         textFieldWidget.setHighlightPos(0);
     }
 
-    @Nonnull
     @Override
     public Double getHorizontalContentAlignment()
     {
         return super.getHorizontalContentAlignment() != null ? super.getHorizontalContentAlignment() : 0.5;
     }
 
-    @Nonnull
     @Override
     public Double getVerticalContentAlignment()
     {
@@ -245,7 +230,7 @@ public class TextFieldControl extends Control
      * @param text the text to validate.
      * @return whether the text is valid.
      */
-    protected boolean isValidText(@Nonnull String text)
+    protected boolean isValidText(String text)
     {
         return true;
     }
@@ -253,19 +238,17 @@ public class TextFieldControl extends Control
     /**
      * Processes the text before it is set.
      */
-    @Nonnull
-    protected String processText(@Nonnull String text)
+    protected String processText(String text)
     {
         return text;
     }
 
-    @Nonnull
     public String getText()
     {
         return textFieldWidget.getValue();
     }
 
-    public void setText(@Nonnull String text)
+    public void setText(String text)
     {
         text = processText(text);
 
@@ -274,13 +257,13 @@ public class TextFieldControl extends Control
         if (!oldText.equals(text))
         {
             textFieldWidget.setValue(text);
-            textFieldWidget.moveCursorToStart();
+            textFieldWidget.moveCursorToStart(false);
         }
 
         eventBus.post(this, new TextChangedEvent(oldText, text));
     }
 
-    public void setText(@Nonnull TextComponent text)
+    public void setText(MutableComponent text)
     {
         setText(text.getString());
     }

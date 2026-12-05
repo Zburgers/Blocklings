@@ -1,6 +1,6 @@
 package com.willr27.blocklings.client.gui.control.controls.panels;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.event.events.ReorderEvent;
@@ -9,18 +9,13 @@ import com.willr27.blocklings.client.gui.properties.Side;
 import com.willr27.blocklings.client.gui.properties.Visibility;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.util.DoubleUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * A panel that stacks its children on top of each other.
  */
-@OnlyIn(Dist.CLIENT)
 public class StackPanel extends Control
 {
-    @Nonnull
     private Direction direction = Direction.TOP_TO_BOTTOM;
 
     private double spacing = 0.0;
@@ -322,7 +317,7 @@ public class StackPanel extends Control
     }
 
     @Override
-    protected void onRenderUpdate(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    protected void onRenderUpdate(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         if (getDraggedControl() != null && getDraggedControl().getParent() == this)
         {
@@ -330,7 +325,7 @@ public class StackPanel extends Control
         }
     }
 
-    private void updateDraggedControl(@Nonnull BaseControl draggedControl)
+    private void updateDraggedControl(BaseControl draggedControl)
     {
         double pixelMidX = draggedControl.getPixelMidX();
         double pixelMidY = draggedControl.getPixelMidY();
@@ -480,13 +475,12 @@ public class StackPanel extends Control
         }
     }
 
-    @Nonnull
     public Direction getDirection()
     {
         return direction;
     }
 
-    public void setDirection(@Nonnull Direction direction)
+    public void setDirection(Direction direction)
     {
         this.direction = direction;
     }

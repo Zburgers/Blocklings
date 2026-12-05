@@ -1,28 +1,23 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.properties.Visibility;
 import com.willr27.blocklings.client.gui.texture.Texture;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.util.DoubleUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A control for all tabbed blockling controls.
  */
-@OnlyIn(Dist.CLIENT)
 public class TexturedControl extends Control
 {
     /**
      * The background texture.
      */
-    @Nonnull
     private Texture backgroundTexture;
 
     /**
@@ -34,7 +29,7 @@ public class TexturedControl extends Control
     /**
      * @param backgroundTexture the background texture.
      */
-    public TexturedControl(@Nonnull Texture backgroundTexture)
+    public TexturedControl(Texture backgroundTexture)
     {
         this(backgroundTexture, null);
     }
@@ -42,7 +37,7 @@ public class TexturedControl extends Control
     /**
      * @param backgroundTexture the background texture.
      */
-    public TexturedControl(@Nonnull Texture backgroundTexture, @Nullable Texture pressedBackgroundTexture)
+    public TexturedControl(Texture backgroundTexture, @Nullable Texture pressedBackgroundTexture)
     {
         super();
 
@@ -152,7 +147,7 @@ public class TexturedControl extends Control
     }
 
     @Override
-    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -169,7 +164,6 @@ public class TexturedControl extends Control
     /**
      * @return the background texture.
      */
-    @Nonnull
     public Texture getBackgroundTexture()
     {
         return backgroundTexture;
@@ -178,7 +172,7 @@ public class TexturedControl extends Control
     /**
      * Sets the background texture.
      */
-    public void setBackgroundTexture(@Nonnull Texture backgroundTexture)
+    public void setBackgroundTexture(Texture backgroundTexture)
     {
         this.backgroundTexture = backgroundTexture;
 

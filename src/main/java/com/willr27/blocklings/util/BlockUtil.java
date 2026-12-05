@@ -5,7 +5,8 @@ import com.willr27.blocklings.config.BlocklingsConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -13,12 +14,13 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.common.Tags;
-import net.minecraftforge.common.util.Lazy;
-import net.minecraftforge.items.CapabilityItemHandler;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
+import net.minecraft.world.Container;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 /**
@@ -35,13 +37,11 @@ public class BlockUtil
     /**
      * The list of blocks that are considered containers.
      */
-    @Nonnull
-    public static Lazy<List<Block>> CONTAINERS = Lazy.of(BlockUtil::createContainersList);
+    public static Supplier<List<Block>> CONTAINERS = Suppliers.memoize(BlockUtil::createContainersList);
 
     /**
      * @return the set of blocks that are regarded as containers.
      */
-    @Nonnull
     public static List<Block> createContainersList()
     {
         Blocklings.LOGGER.info("Creating valid containers set.");
@@ -56,7 +56,7 @@ public class BlockUtil
         List<Block> containers = new ArrayList<>();
         BlockPos posToReplace = new BlockPos(0, 0, 0);
 
-        for (Block block : Registry.BLOCK)
+        for (Block block : BuiltInRegistries.BLOCK)
         {
             if (!block.defaultBlockState().hasBlockEntity())
             {
@@ -70,15 +70,9 @@ public class BlockUtil
                 continue;
             }
 
-            for (Direction direction : Direction.values())
+            if (blockEntity instanceof Container)
             {
-                // If the block has an item handler capability, it is considered a container.
-                if (blockEntity.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, direction).isPresent())
-                {
-                    containers.add(block);
-
-                    break;
-                }
+                containers.add(block);
             }
         }
 
@@ -91,7 +85,7 @@ public class BlockUtil
      * @param block the block to check.
      * @return true if the block is a container, false otherwise.
      */
-    public static boolean isContainer(@Nonnull Block block)
+    public static boolean isContainer(Block block)
     {
         return CONTAINERS.get().contains(block);
     }
@@ -99,32 +93,30 @@ public class BlockUtil
     /**
      * The list of blocks that are considered ores.
      */
-    @Nonnull
-    public static Lazy<Set<Block>> ORES = Lazy.of(BlockUtil::createOresList);
+    public static Supplier<Set<Block>> ORES = Suppliers.memoize(BlockUtil::createOresList);
 
     /**
      * @return the list of blocks that are regarded as ores.
      */
-    @Nonnull
     public static Set<Block> createOresList()
     {
         Blocklings.LOGGER.info("Creating ores list.");
 
         Set<Block> ores = new HashSet<>();
 
-        List<? extends String> additionalBlocks = BlocklingsConfig.COMMON.additionalOres.get();
-        List<? extends String> excludedBlocks = BlocklingsConfig.COMMON.excludedOres.get();
+        List<? extends String> additionalBlocks = BlocklingsConfig.COMMON.additionalOres;
+        List<? extends String> excludedBlocks = BlocklingsConfig.COMMON.excludedOres;
 
         ores.clear();
 
-        for (Block block : Registry.BLOCK.stream().toList())
+        for (Block block : BuiltInRegistries.BLOCK.stream().toList())
         {
-            if (!block.defaultBlockState().is(Tags.Blocks.ORES))
+            if (!block.defaultBlockState().is(ConventionalBlockTags.ORES))
             {
                 continue;
             }
 
-            if (excludedBlocks.contains(block.getRegistryName().toString()))
+            if (excludedBlocks.contains(BuiltInRegistries.BLOCK.getKey(block).toString()))
             {
                 continue;
             }
@@ -136,7 +128,7 @@ public class BlockUtil
         {
             Runnable warn = () -> Blocklings.LOGGER.warn("Skipping additional ore \"" + entry + "\".");
 
-            Block block = Registry.BLOCK.get(new ResourceLocation(entry));
+            Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(entry));
 
             if (block == Blocks.AIR)
             {
@@ -162,7 +154,7 @@ public class BlockUtil
      * @param block the block to check.
      * @return true if the block is an ore.
      */
-    public static boolean isOre(@Nonnull Block block)
+    public static boolean isOre(Block block)
     {
         return ORES.get().contains(block);
     }
@@ -171,7 +163,7 @@ public class BlockUtil
      * @param blockItem a block in item form.
      * @return true if the block item is an ore.
      */
-    public static boolean isOre(@Nonnull Item blockItem)
+    public static boolean isOre(Item blockItem)
     {
         return getOre(blockItem) != null;
     }
@@ -183,7 +175,7 @@ public class BlockUtil
      * @return the block if it is an ore else null.
      */
     @Nullable
-    public static Block getOre(@Nonnull Item blockItem)
+    public static Block getOre(Item blockItem)
     {
         for (Block ore : ORES.get())
         {
@@ -204,19 +196,16 @@ public class BlockUtil
         /**
          * The block that makes up the trunk of the tree.
          */
-        @Nonnull
         public final Block log;
 
         /**
          * The block that makes up the leaves of the tree.
          */
-        @Nonnull
         public final Block leaves;
 
         /**
          * The sapling block for the tree.
          */
-        @Nonnull
         public final Block sapling;
 
         /**
@@ -224,7 +213,7 @@ public class BlockUtil
          * @param leaves the leaves block.
          * @param sapling the sapling block.
          */
-        public TreeTuple(@Nonnull Block log, @Nonnull Block leaves, @Nonnull Block sapling)
+        public TreeTuple(Block log, Block leaves, Block sapling)
         {
             this.log = log;
             this.leaves = leaves;
@@ -248,20 +237,18 @@ public class BlockUtil
     /**
      * The list of trees.
      */
-    @Nonnull
-    public static Lazy<List<TreeTuple>> TREES = Lazy.of(BlockUtil::createTreesList);
+    public static Supplier<List<TreeTuple>> TREES = Suppliers.memoize(BlockUtil::createTreesList);
 
     /**
      * @return the list of trees.
      */
-    @Nonnull
     public static List<TreeTuple> createTreesList()
     {
         Blocklings.LOGGER.info("Creating trees list.");
 
         List<TreeTuple> trees = new ArrayList<>();
 
-        List<? extends String> customTrees = BlocklingsConfig.COMMON.customTrees.get();
+        List<? extends String> customTrees = BlocklingsConfig.COMMON.customTrees;
 
         trees.clear();
 
@@ -292,9 +279,9 @@ public class BlockUtil
                 continue;
             }
 
-            Block log = Registry.BLOCK.get(new ResourceLocation(splitTreeString[0]));
-            Block leaves = Registry.BLOCK.get(new ResourceLocation(splitTreeString[1]));
-            Block sapling = Registry.BLOCK.get(new ResourceLocation(splitTreeString[2]));
+            Block log = BuiltInRegistries.BLOCK.getValue(Identifier.parse(splitTreeString[0]));
+            Block leaves = BuiltInRegistries.BLOCK.getValue(Identifier.parse(splitTreeString[1]));
+            Block sapling = BuiltInRegistries.BLOCK.getValue(Identifier.parse(splitTreeString[2]));
 
             if (log == Blocks.AIR || leaves == Blocks.AIR || sapling == Blocks.AIR)
             {
@@ -318,7 +305,7 @@ public class BlockUtil
      * @param block the block to check.
      * @return true if the block is a log.
      */
-    public static boolean isLog(@Nonnull Block block)
+    public static boolean isLog(Block block)
     {
         return TREES.get().stream().anyMatch(tree -> tree.log == block);
     }
@@ -327,7 +314,7 @@ public class BlockUtil
      * @param blockItem a block in item form.
      * @return true if the block item is a log.
      */
-    public static boolean isLog(@Nonnull Item blockItem)
+    public static boolean isLog(Item blockItem)
     {
         return getLog(blockItem) != null;
     }
@@ -339,7 +326,7 @@ public class BlockUtil
      * @return the block if it is a log else null.
      */
     @Nullable
-    public static Block getLog(@Nonnull Item blockItem)
+    public static Block getLog(Item blockItem)
     {
         for (TreeTuple tree : TREES.get())
         {
@@ -356,7 +343,7 @@ public class BlockUtil
      * @param block the block to check.
      * @return true if the block is leaves.
      */
-    public static boolean isLeaves(@Nonnull Block block)
+    public static boolean isLeaves(Block block)
     {
         return TREES.get().stream().anyMatch(tree -> tree.leaves == block);
     }
@@ -365,7 +352,7 @@ public class BlockUtil
      * @param blockItem a block in item form.
      * @return true if the block item is a leaf.
      */
-    public static boolean isLeaves(@Nonnull Item blockItem)
+    public static boolean isLeaves(Item blockItem)
     {
         return getLeaves(blockItem) != null;
     }
@@ -376,7 +363,7 @@ public class BlockUtil
      * @return the block if it is leaves else null.
      */
     @Nullable
-    public static Block getLeaves(@Nonnull Block logBlock)
+    public static Block getLeaves(Block logBlock)
     {
         for (TreeTuple tree : TREES.get())
         {
@@ -396,7 +383,7 @@ public class BlockUtil
      * @return the block if it is leaves else null.
      */
     @Nullable
-    public static Block getLeaves(@Nonnull Item blockItem)
+    public static Block getLeaves(Item blockItem)
     {
         for (TreeTuple tree : TREES.get())
         {
@@ -413,7 +400,7 @@ public class BlockUtil
      * @param block the block to check.
      * @return true if the block is a sapling.
      */
-    public static boolean isSapling(@Nonnull Block block)
+    public static boolean isSapling(Block block)
     {
         return TREES.get().stream().anyMatch(tree -> tree.sapling == block);
     }
@@ -422,7 +409,7 @@ public class BlockUtil
      * @param blockItem a block in item form.
      * @return true if the block item is a sapling.
      */
-    public static boolean isSapling(@Nonnull Item blockItem)
+    public static boolean isSapling(Item blockItem)
     {
         return getSapling(blockItem) != null;
     }
@@ -434,7 +421,7 @@ public class BlockUtil
      * @return the block if it is a sapling else null.
      */
     @Nullable
-    public static Block getSapling(@Nonnull Item blockItem)
+    public static Block getSapling(Item blockItem)
     {
         for (TreeTuple tree : TREES.get())
         {
@@ -454,7 +441,7 @@ public class BlockUtil
      * @return the sapling if the log block is recognised, else null.
      */
     @Nullable
-    public static Block getSaplingFromLog(@Nonnull Block logBlock)
+    public static Block getSaplingFromLog(Block logBlock)
     {
         for (TreeTuple tree : TREES.get())
         {
@@ -470,13 +457,11 @@ public class BlockUtil
     /**
      * The list of blocks that are considered crops.
      */
-    @Nonnull
-    public static Lazy<Set<Block>> CROPS = Lazy.of(BlockUtil::createCropsList);
+    public static Supplier<Set<Block>> CROPS = Suppliers.memoize(BlockUtil::createCropsList);
 
     /**
      * @return the list of blocks that are regarded as crops.
      */
-    @Nonnull
     public static Set<Block> createCropsList()
     {
         Blocklings.LOGGER.info("Creating crops list.");
@@ -492,11 +477,11 @@ public class BlockUtil
         crops.add(Blocks.PUMPKIN);
         crops.add(Blocks.MELON);
 
-        for (String additionalString : BlocklingsConfig.COMMON.additionalCrops.get())
+        for (String additionalString : BlocklingsConfig.COMMON.additionalCrops)
         {
             Runnable warn = () -> Blocklings.LOGGER.warn("Skipping additional crop \"" + additionalString + "\".");
 
-            Block block = Registry.BLOCK.get(new ResourceLocation(additionalString));
+            Block block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(additionalString));
 
             if (block == Blocks.AIR)
             {
@@ -508,9 +493,9 @@ public class BlockUtil
             crops.add(block);
         }
 
-        for (String excludedString : BlocklingsConfig.COMMON.excludedCrops.get())
+        for (String excludedString : BlocklingsConfig.COMMON.excludedCrops)
         {
-            crops.remove(Registry.BLOCK.get(new ResourceLocation(excludedString)));
+            crops.remove(BuiltInRegistries.BLOCK.getValue(Identifier.parse(excludedString)));
         }
 
         return crops;
@@ -520,7 +505,7 @@ public class BlockUtil
      * @param block the block to check.
      * @return true if the block is a crop.
      */
-    public static boolean isCrop(@Nonnull Block block)
+    public static boolean isCrop(Block block)
     {
         return CROPS.get().contains(block);
     }
@@ -529,7 +514,7 @@ public class BlockUtil
      * @param blockItem a block in item form.
      * @return true if the block item is a crop.
      */
-    public static boolean isCrop(@Nonnull Item blockItem)
+    public static boolean isCrop(Item blockItem)
     {
         return getCrop(blockItem) != null;
     }
@@ -541,7 +526,7 @@ public class BlockUtil
      * @return the block if it is a crop else null.
      */
     @Nullable
-    public static Block getCrop(@Nonnull Item blockItem)
+    public static Block getCrop(Item blockItem)
     {
         for (Block crop : CROPS.get())
         {
@@ -560,9 +545,9 @@ public class BlockUtil
      * @param pos the position in the world at which to check.
      * @return true if the block can be placed at the given location.
      */
-    public static boolean canPlaceAt(@Nonnull Level world, @Nonnull Block block, @Nonnull BlockPos pos)
+    public static boolean canPlaceAt(Level world, Block block, BlockPos pos)
     {
-        return block.canSurvive(block.defaultBlockState(), world, pos);
+        return block.defaultBlockState().canSurvive(world, pos);
     }
 
     /**
@@ -581,9 +566,9 @@ public class BlockUtil
      * @param blockPos the block position to test.
      * @return true if all adjacent blocks are solid.
      */
-    public static boolean areAllAdjacentBlocksSolid(@Nonnull Level world, @Nonnull BlockPos blockPos)
+    public static boolean areAllAdjacentBlocksSolid(Level world, BlockPos blockPos)
     {
-        return !Arrays.stream(getAdjacentBlockPositions(blockPos)).anyMatch(blockPos1 -> !world.getBlockState(blockPos1).getMaterial().isSolid());
+        return !Arrays.stream(getAdjacentBlockPositions(blockPos)).anyMatch(blockPos1 -> !world.getBlockState(blockPos1).isSolid());
     }
 
     /**
@@ -593,8 +578,7 @@ public class BlockUtil
      * @param blockPos the position to get the adjacent positions of.
      * @return an array of the adjacent block positions.
      */
-    @Nonnull
-    public static BlockPos[] getAdjacentBlockPositions(@Nonnull BlockPos blockPos)
+    public static BlockPos[] getAdjacentBlockPositions(BlockPos blockPos)
     {
         return new BlockPos[]
         {
@@ -614,8 +598,7 @@ public class BlockUtil
      * @param blockPos the position to get the surrounding positions of.
      * @return an array of the surrounding block positions.
      */
-    @Nonnull
-    public static BlockPos[] getSurroundingBlockPositions(@Nonnull BlockPos blockPos)
+    public static BlockPos[] getSurroundingBlockPositions(BlockPos blockPos)
     {
         return new BlockPos[]
         {
@@ -654,7 +637,7 @@ public class BlockUtil
     /**
      * @return the distance squared between two blocks from center to center.
      */
-    public static double distanceSq(@Nonnull BlockPos blockPos1, @Nonnull BlockPos blockPos2)
+    public static double distanceSq(BlockPos blockPos1, BlockPos blockPos2)
     {
         return blockPos1.distToLowCornerSqr(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
     }

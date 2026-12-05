@@ -1,36 +1,18 @@
 package com.willr27.blocklings.network;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.network.NetworkEvent;
 
-import javax.annotation.Nonnull;
-import java.util.UUID;
-import java.util.function.Supplier;
-
-public abstract class Message
+public abstract class Message implements CustomPacketPayload
 {
-    public abstract void handle(Supplier<NetworkEvent.Context> ctx);
+    public abstract void encode(FriendlyByteBuf buffer);
 
-    /**
-     * @return the uuid of the client player.
-     */
-    @OnlyIn(Dist.CLIENT)
-    @Nonnull
-    protected UUID getClientPlayerId()
-    {
-        return Minecraft.getInstance().player.getUUID();
-    }
+    public abstract void handle(Player player);
 
-    /**
-     * @return the client player.
-     */
-    @OnlyIn(Dist.CLIENT)
-    @Nonnull
-    protected Player getClientPlayer()
+    @Override
+    public final Type<? extends CustomPacketPayload> type()
     {
-        return Minecraft.getInstance().player;
+        return NetworkHandler.typeOf(getClass());
     }
 }

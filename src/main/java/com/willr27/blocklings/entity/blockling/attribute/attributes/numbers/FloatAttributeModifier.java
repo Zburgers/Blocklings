@@ -5,8 +5,7 @@ import com.willr27.blocklings.entity.blockling.attribute.IModifiable;
 import com.willr27.blocklings.entity.blockling.attribute.IModifier;
 import com.willr27.blocklings.entity.blockling.attribute.Operation;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -20,13 +19,11 @@ public class FloatAttributeModifier extends FloatAttribute implements IModifier<
     /**
      * The attributes the modifier is associated with.
      */
-    @Nonnull
     public final List<IModifiable<Float>> attributes = new ArrayList<>();
 
     /**
      * The operation to be performed on the associated attribute and the modifier.
      */
-    @Nonnull
     public final Operation operation;
 
     /**
@@ -39,7 +36,7 @@ public class FloatAttributeModifier extends FloatAttribute implements IModifier<
      * @param displayStringNameSupplier the supplier used to provide the string representation of display name.
      * @param isEnabled whether the attribute is currently enabled.
      */
-    public FloatAttributeModifier(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, float initialValue, @Nonnull Operation operation, @Nullable Function<Float, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
+    public FloatAttributeModifier(String id, String key, BlocklingEntity blockling, float initialValue, Operation operation, @Nullable Function<Float, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
     {
         super(id, key, blockling, initialValue, displayStringValueFunction, displayStringNameSupplier, isEnabled);
         this.operation = operation;
@@ -54,14 +51,12 @@ public class FloatAttributeModifier extends FloatAttribute implements IModifier<
     }
 
     @Override
-    @Nonnull
     public List<IModifiable<Float>> getAttributes()
     {
         return attributes;
     }
 
     @Override
-    @Nonnull
     public Operation getOperation()
     {
         return operation;

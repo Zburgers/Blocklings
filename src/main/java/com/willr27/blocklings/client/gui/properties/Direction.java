@@ -1,12 +1,9 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * A direction.
  */
-@OnlyIn(Dist.CLIENT)
 public enum Direction
 {
     LEFT_TO_RIGHT(false),

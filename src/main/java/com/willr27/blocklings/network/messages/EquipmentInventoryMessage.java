@@ -3,10 +3,10 @@ package com.willr27.blocklings.network.messages;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
 
 public class EquipmentInventoryMessage extends BlocklingMessage<EquipmentInventoryMessage>
 {
@@ -33,7 +33,7 @@ public class EquipmentInventoryMessage extends BlocklingMessage<EquipmentInvento
      * @param index the index of the stack in the inventory.
      * @param stack the stack.
      */
-    public EquipmentInventoryMessage(@Nonnull BlocklingEntity blockling, int index, @Nonnull ItemStack stack)
+    public EquipmentInventoryMessage(BlocklingEntity blockling, int index, ItemStack stack)
     {
         super(blockling);
         this.index = index;
@@ -41,25 +41,25 @@ public class EquipmentInventoryMessage extends BlocklingMessage<EquipmentInvento
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
         buf.writeInt(index);
-        buf.writeItem(stack);
+        ItemStack.OPTIONAL_STREAM_CODEC.encode((RegistryFriendlyByteBuf) buf, stack);
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
         index = buf.readInt();
-        stack = buf.readItem();
+        stack = ItemStack.OPTIONAL_STREAM_CODEC.decode((RegistryFriendlyByteBuf) buf);
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getEquipment().setItem(index, stack);
     }

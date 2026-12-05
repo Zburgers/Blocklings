@@ -1,26 +1,21 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A control used to display an entity.
  */
-@OnlyIn(Dist.CLIENT)
 public class EntityControl extends Control
 {
     /**
      * The entity to display.
      */
-    @Nonnull
     private LivingEntity entity;
 
     /**
@@ -59,7 +54,7 @@ public class EntityControl extends Control
     private boolean scaleToBoundingBox = true;
 
     @Override
-    public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -70,13 +65,15 @@ public class EntityControl extends Control
         float lookX = getLookX() != null ? getLookX() : (float) (mouseX / getGuiScale());
         float lookY = getLookY() != null ? getLookY() : (float) (mouseY / getGuiScale());
 
-        GuiUtil.get().renderEntityOnScreen(new PoseStack(), entity, (int) x, (int) y, lookX, lookY, (float) scale, shouldScaleToBoundingBox());
+        poseStack.pose().pushMatrix();
+        poseStack.pose().scale((float) getGuiScale());
+        GuiUtil.get().renderEntityOnScreen(poseStack, entity, (int) x, (int) y, lookX, lookY, (float) scale, shouldScaleToBoundingBox());
+        poseStack.pose().popMatrix();
     }
 
     /**
      * @return the entity to display.
      */
-    @Nonnull
     public LivingEntity getEntity()
     {
         return entity;
@@ -85,7 +82,7 @@ public class EntityControl extends Control
     /**
      * Sets the entity to display.
      */
-    public void setEntity(@Nonnull LivingEntity entity)
+    public void setEntity(LivingEntity entity)
     {
         this.entity = entity;
     }

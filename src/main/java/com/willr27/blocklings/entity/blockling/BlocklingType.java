@@ -1,14 +1,14 @@
 package com.willr27.blocklings.entity.blockling;
 
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.config.BlocklingsConfig;
-import com.willr27.blocklings.util.BlocklingsResourceLocation;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.ItemUtil;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,10 +17,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
@@ -158,26 +155,22 @@ public class BlocklingType
     /**
      * The list of all items that are treated as foods.
      */
-    @Nonnull
     private static final Set<Item> FOODS = new HashSet<>();
 
     /**
      * The key used to identify the blockling type (for things like translation text components).
      */
-    @Nonnull
     public final String key;
 
     /**
      * The standard texture for the blockling type.
      */
-    @Nonnull
-    public final ResourceLocation entityTexture;
+    public final Identifier entityTexture;
 
     /**
      * The translation text component for the blockling type's name.
      */
-    @Nonnull
-    public final TranslatableComponent name;
+    public final MutableComponent name;
 
     /**
      * The chance a blockling can spawn with the current blockling type if all other conditions are met.
@@ -237,24 +230,22 @@ public class BlocklingType
     /**
      * The foods for the blockling type.
      */
-    @Nonnull
     public final Set<Item> foods = new HashSet<>();
 
     /**
      * The list of predicates that need to be met for a blockling to spawn with for the blockling type.
      */
-    @Nonnull
     public final List<BiPredicate<BlocklingEntity, Level>> spawnPredicates = new ArrayList<>();
 
     /**
      * @param key the key used to identify the blockling type (for things like translation text components).
      * @param spawnRateReduction the chance a blockling can spawn with the current blockling type if all other conditions are met.
      */
-    public BlocklingType(@Nonnull String key, int spawnRateReduction)
+    public BlocklingType(String key, int spawnRateReduction)
     {
         this.key = key;
-        this.entityTexture = new BlocklingsResourceLocation("textures/entity/blockling/blockling_" + key + ".png");
-        this.name = new BlocklingsTranslatableComponent("type." + key);
+        this.entityTexture = Blocklings.id("textures/entity/blockling/blockling_" + key + ".png");
+        this.name = Blocklings.translate("type." + key);
         this.spawnRateReduction = spawnRateReduction + 1;
     }
 
@@ -265,8 +256,7 @@ public class BlocklingType
      * @param spawnRateReduction the chance a blockling can spawn with the current blockling type if all other conditions are met.
      * @return the instance of the blockling type.
      */
-    @Nonnull
-    private static BlocklingType create(@Nonnull String key, int spawnRateReduction)
+    private static BlocklingType create(String key, int spawnRateReduction)
     {
         BlocklingType type = new BlocklingType(key, spawnRateReduction);
         TYPES.add(type);
@@ -277,8 +267,7 @@ public class BlocklingType
      * @param key the key used to identify the blockling type.
      * @return the blockling type with the given key, or grass if it does not exist.
      */
-    @Nonnull
-    public static BlocklingType find(@Nonnull String key)
+    public static BlocklingType find(String key)
     {
         return TYPES.stream().filter(type -> type.key.equals(key)).findFirst().orElse(BlocklingType.GRASS);
     }
@@ -288,8 +277,7 @@ public class BlocklingType
      * @param version the version of the mod to use the key for.
      * @return the blockling type with the given key, or grass if it does not exist.
      */
-    @Nonnull
-    public static BlocklingType find(@Nonnull String key, @Nonnull Version version)
+    public static BlocklingType find(String key, Version version)
     {
         return find(key);
     }
@@ -305,7 +293,6 @@ public class BlocklingType
      * @param knockbackResistance the bonus knockback resistance health the blockling type gives.
      * @param moveSpeed the bonus move speed the blockling type gives.
      */
-    @Nonnull
     private BlocklingType addCombatStats(float maxHealth, float attackDamage, float attackSpeed, float armour, float armourToughness, float knockbackResistance, float moveSpeed)
     {
         this.maxHealth = maxHealth;
@@ -326,7 +313,6 @@ public class BlocklingType
      * @param woodcuttingSpeed the bonus woodcutting speed the blockling type gives.
      * @param farmingSpeed the bonus farming speed the blockling type gives.
      */
-    @Nonnull
     private BlocklingType addGatheringStats(float miningSpeed, float woodcuttingSpeed, float farmingSpeed)
     {
         this.miningSpeed = miningSpeed;
@@ -341,16 +327,14 @@ public class BlocklingType
      * @param variant the variant.
      * @return the resource location for the combined texture (returns the regular type texture if the option is disabled in the config).
      */
-    @OnlyIn(Dist.CLIENT)
-    @Nonnull
-    public ResourceLocation getCombinedTexture(@Nonnull BlocklingType blocklingType, int variant)
+    public Identifier getCombinedTexture(BlocklingType blocklingType, int variant)
     {
-        if (BlocklingsConfig.CLIENT.disableDirtyBlocklings.get())
+        if (BlocklingsConfig.CLIENT.disableDirtyBlocklings)
         {
             return blocklingType.entityTexture;
         }
 
-        return new BlocklingsResourceLocation("textures/entity/blockling/blockling_" + key + "_merged_with_" + blocklingType.key + "_" + variant);
+        return Blocklings.id("textures/entity/blockling/blockling_" + key + "_merged_with_" + blocklingType.key + "_" + variant);
     }
 
     /**
@@ -437,8 +421,7 @@ public class BlocklingType
      * @param stack the food stack.
      * @return the blockling type that eats the given food.
      */
-    @Nonnull
-    public static BlocklingType findTypeForFood(@Nonnull ItemStack stack)
+    public static BlocklingType findTypeForFood(ItemStack stack)
     {
         return findTypeForFood(stack.getItem());
     }
@@ -447,8 +430,7 @@ public class BlocklingType
      * @param item the food item.
      * @return the blockling type that eats the given food.
      */
-    @Nonnull
-    public static BlocklingType findTypeForFood(@Nonnull Item item)
+    public static BlocklingType findTypeForFood(Item item)
     {
         return Objects.requireNonNull(TYPES.stream().filter(blocklingType -> blocklingType.isFoodForType(item)).findFirst().orElse(null));
     }
@@ -457,7 +439,7 @@ public class BlocklingType
      * @param stack the stack to check.
      * @return true if the stack is food.
      */
-    public static boolean isFood(@Nonnull ItemStack stack)
+    public static boolean isFood(ItemStack stack)
     {
         return isFood(stack.getItem());
     }
@@ -466,7 +448,7 @@ public class BlocklingType
      * @param item the item to check.
      * @return true if the item is food.
      */
-    public static boolean isFood(@Nonnull Item item)
+    public static boolean isFood(Item item)
     {
         return ItemUtil.isFlower(item) || FOODS.contains(item);
     }
@@ -475,7 +457,7 @@ public class BlocklingType
      * @param stack the stack to check.
      * @return true if the stack is food for this blockling type.
      */
-    public boolean isFoodForType(@Nonnull ItemStack stack)
+    public boolean isFoodForType(ItemStack stack)
     {
         return isFoodForType(stack.getItem());
     }
@@ -494,7 +476,7 @@ public class BlocklingType
      *
      * @param items the items to add as foods.
      */
-    private void addFoods(@Nonnull Item... items)
+    private void addFoods(Item... items)
     {
         FOODS.addAll(Arrays.asList(items));
         foods.addAll(Arrays.asList(items));
@@ -505,7 +487,7 @@ public class BlocklingType
      *
      * @param blocks the blocks to add as foods.
      */
-    private void addFoods(@Nonnull Block... blocks)
+    private void addFoods(Block... blocks)
     {
         FOODS.addAll(Arrays.stream(blocks).map(Item.BY_BLOCK::get).toList());
         foods.addAll(Arrays.stream(blocks).map(Item.BY_BLOCK::get).toList());
@@ -518,11 +500,11 @@ public class BlocklingType
      * @return true if the blockling is one of the given dimensions.
      */
     @SafeVarargs
-    private static boolean isInWorld(@Nonnull BlocklingEntity blockling, @Nonnull LevelAccessor world, @Nonnull ResourceKey<Level>... worldTypes)
+    private static boolean isInWorld(BlocklingEntity blockling, LevelAccessor world, ResourceKey<Level>... worldTypes)
     {
         for (ResourceKey<Level> worldType : worldTypes)
         {
-            if (blockling.level.dimension() == worldType)
+            if (blockling.level().dimension() == worldType)
             {
                 return true;
             }
@@ -538,11 +520,11 @@ public class BlocklingType
      * @return true if the blockling is one of the given biomes.
      */
     @SafeVarargs
-    private static boolean isInBiome(@Nonnull BlocklingEntity blockling, @Nonnull Level world, @Nonnull ResourceKey<Biome>... biomes)
+    private static boolean isInBiome(BlocklingEntity blockling, Level world, ResourceKey<Biome>... biomes)
     {
         for (ResourceKey<Biome> biome : biomes)
         {
-            if (world.getBiome(blockling.blockPosition()).unwrapKey().get().getRegistryName() == biome.getRegistryName())
+            if (world.getBiome(blockling.blockPosition()).is(biome))
             {
                 return true;
             }
@@ -556,7 +538,7 @@ public class BlocklingType
      * @param world the world the blockling is in.
      * @return true if the blockling can see the sky.
      */
-    private static boolean canSeeSky(@Nonnull BlocklingEntity blockling, @Nonnull Level world)
+    private static boolean canSeeSky(BlocklingEntity blockling, Level world)
     {
         return world.canSeeSky(blockling.blockPosition());
     }
@@ -567,7 +549,7 @@ public class BlocklingType
      * @param blocks the blocks to check for.
      * @return true if the blockling is on one of the given blocks.
      */
-    private static boolean blockBelowIs(@Nonnull BlocklingEntity blockling, @Nonnull Level world, @Nonnull Block... blocks)
+    private static boolean blockBelowIs(BlocklingEntity blockling, Level world, Block... blocks)
     {
         Block testBlock = world.getBlockState(blockling.blockPosition().below()).getBlock();
 
@@ -589,7 +571,7 @@ public class BlocklingType
      * @param blocks the blocks to check for.
      * @return true if the blockling is near one of the given blocks.
      */
-    private static boolean blockNearbyIs(@Nonnull BlocklingEntity blockling, @Nonnull Level world, int radius, @Nonnull Block... blocks)
+    private static boolean blockNearbyIs(BlocklingEntity blockling, Level world, int radius, Block... blocks)
     {
         int startX = (int) blockling.getX() - radius;
         int startY = (int) blockling.getY() - radius;
@@ -607,7 +589,7 @@ public class BlocklingType
                 {
                     BlockPos blockPos = new BlockPos(x, y, z);
 
-                    if (!world.isAreaLoaded(blockPos, 1))
+                    if (!world.hasChunkAt(blockPos))
                     {
                         continue;
                     }

@@ -1,14 +1,10 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * Represents a position.
  */
-@OnlyIn(Dist.CLIENT)
 public class Position
 {
     /**
@@ -36,7 +32,7 @@ public class Position
      *
      * @param position the position.
      */
-    public Position(@Nonnull Position position)
+    public Position(Position position)
     {
         this(position.x, position.y);
     }

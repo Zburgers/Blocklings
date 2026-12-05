@@ -5,7 +5,6 @@ import com.willr27.blocklings.entity.blockling.BlocklingHand;
 import com.willr27.blocklings.entity.blockling.action.BlocklingActions;
 import com.willr27.blocklings.entity.blockling.attribute.attributes.EnumAttribute;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -18,13 +17,11 @@ public class AttackAction extends KnownTargetAction
     /**
      * The action for the hand(s).
      */
-    @Nonnull
     private final KnownTargetAction handAction;
 
     /**
      * Which hand was most recently used to attack.
      */
-    @Nonnull
     private final EnumAttribute<BlocklingHand> recentHand;
 
     /**
@@ -34,7 +31,7 @@ public class AttackAction extends KnownTargetAction
      * @param targetCountSupplier the supplier used to get the target count.
      * @param handTargetCountSupplier the supplier used to get the target count for the hand(s).
      */
-    public AttackAction(@Nonnull BlocklingActions actions, @Nonnull BlocklingEntity blockling, @Nonnull String key, @Nonnull Supplier<Float> targetCountSupplier, @Nonnull Supplier<Float> handTargetCountSupplier)
+    public AttackAction(BlocklingActions actions, BlocklingEntity blockling, String key, Supplier<Float> targetCountSupplier, Supplier<Float> handTargetCountSupplier)
     {
         super(blockling, key, Authority.BOTH, targetCountSupplier);
 
@@ -150,7 +147,6 @@ public class AttackAction extends KnownTargetAction
     /**
      * @return the most recent hand used to attack.
      */
-    @Nonnull
     public BlocklingHand getRecentHand()
     {
         return recentHand.getValue();

@@ -1,29 +1,24 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.event.events.input.MouseClickedEvent;
 import com.willr27.blocklings.client.gui.control.event.events.input.MouseScrolledEvent;
 import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A scrollbar control.
  */
-@OnlyIn(Dist.CLIENT)
 public class ScrollbarControl extends Control
 {
     /**
      * The grabber control.
      */
-    @Nonnull
     private final Control grabber;
 
     /**
@@ -44,7 +39,7 @@ public class ScrollbarControl extends Control
         grabber = new TexturedControl(Textures.Common.Scrollbar.GRABBER_UNPRESSED, Textures.Common.Scrollbar.GRABBER_PRESSED)
         {
             @Override
-            protected void onRenderUpdate(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRenderUpdate(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (getAttachedControl() != null)
                 {
@@ -80,7 +75,7 @@ public class ScrollbarControl extends Control
             }
 
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (isInteractive())
                 {
@@ -95,7 +90,7 @@ public class ScrollbarControl extends Control
                 }
                 else
                 {
-                    RenderSystem.setShaderColor(0.7f, 0.7f, 0.7f, 1.0f);
+                    setTextureTint(0.7f, 0.7f, 0.7f, 1.0f);
                     renderTextureAsBackground(poseStack, getBackgroundTexture());
                 }
             }
@@ -106,7 +101,7 @@ public class ScrollbarControl extends Control
     }
 
     @Override
-    protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+    protected void onMouseClicked(MouseClickedEvent e)
     {
         if (grabber.isInteractive())
         {
@@ -118,7 +113,7 @@ public class ScrollbarControl extends Control
     }
 
     @Override
-    public void onMouseScrolled(@Nonnull MouseScrolledEvent e)
+    public void onMouseScrolled(MouseScrolledEvent e)
     {
         if (getAttachedControl() != null)
         {

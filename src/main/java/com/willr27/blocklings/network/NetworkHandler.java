@@ -14,181 +14,157 @@ import com.willr27.blocklings.entity.blockling.goal.config.patrol.OrderedPatrolP
 import com.willr27.blocklings.entity.blockling.goal.goals.container.BlocklingContainerGoal;
 import com.willr27.blocklings.entity.blockling.task.config.Property;
 import com.willr27.blocklings.network.messages.*;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.simple.SimpleChannel;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
-import java.util.function.Function;
+import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
-public class NetworkHandler
+public final class NetworkHandler
 {
-    /**
-     * The protocol version.
-     */
-    private static final String PROTOCOL_VERSION = Integer.toString(1);
+    private static final Map<Class<?>, CustomPacketPayload.Type<?>> TYPES = new HashMap<>();
+    private static final List<CustomPacketPayload.Type<Message>> CLIENTBOUND = new ArrayList<>();
+    private static Consumer<Message> clientTransport;
 
-    /**
-     * The simple channel handler.
-     */
-    private static final SimpleChannel HANDLER = NetworkRegistry.ChannelBuilder
-            .named(new ResourceLocation(Blocklings.MODID, "channel"))
-            .clientAcceptedVersions(PROTOCOL_VERSION::equals)
-            .serverAcceptedVersions(PROTOCOL_VERSION::equals)
-            .networkProtocolVersion(() -> PROTOCOL_VERSION)
-            .simpleChannel();
-
-    /**
-     * Incremented for each registered message.
-     */
-    private static int id = 0;
-
-    /**
-     * Initialises all message handlers.
-     */
     public static void init()
     {
-        HANDLER.registerMessage(id++, SetLevelCommandMessage.class, SetLevelCommandMessage::encode, SetLevelCommandMessage::decode, SetLevelCommandMessage::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        HANDLER.registerMessage(id++, SetTypeCommandMessage.class, SetTypeCommandMessage::encode, SetTypeCommandMessage::decode, SetTypeCommandMessage::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        HANDLER.registerMessage(id++, SetXpCommandMessage.class, SetXpCommandMessage::encode, SetXpCommandMessage::decode, SetXpCommandMessage::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-
-        registerMessage(Attribute.IsEnabledMessage.class);
-        registerMessage(EnumAttribute.Message.class);
-        registerMessage(FloatAttribute.ValueMessage.class);
-        registerMessage(ModifiableFloatAttribute.BaseValueMessage.class);
-        registerMessage(IntAttribute.ValueMessage.class);
-        registerMessage(ModifiableIntAttribute.BaseValueMessage.class);
-
-        registerMessage(Action.CountMessage.class);
-        registerMessage(BlocklingAttackTargetMessage.class);
-        registerMessage(BlocklingGuiHandler.OpenMessage.class);
-        registerMessage(BlocklingNameMessage.class);
-        registerMessage(BlocklingScaleMessage.class);
-        registerMessage(BlocklingTypeMessage.class);
-        registerMessage(EquipmentInventoryMessage.class);
-        registerMessage(GoalStateMessage.class);
-        registerMessage(SkillStateMessage.class);
-        registerMessage(SkillTryBuyMessage.class);
-
-        registerMessage(TaskCreateMessage.class);
-        registerMessage(TaskPriorityMessage.class);
-        registerMessage(TaskRemoveMessage.class);
-        registerMessage(TaskCustomNameMessage.class);
-        registerMessage(Property.TaskPropertyMessage.class);
-        registerMessage(TaskSwapPriorityMessage.class);
-        registerMessage(TaskTypeMessage.class);
-        registerMessage(TaskTypeIsUnlockedMessage.class);
-
-        registerMessage(OrderedItemInfoSet.AddItemInfoInfoMessage.class);
-        registerMessage(OrderedItemInfoSet.RemoveItemInfoInfoMessage.class);
-        registerMessage(OrderedItemInfoSet.MoveItemInfoInfoMessage.class);
-        registerMessage(OrderedItemInfoSet.SetItemInfoInfoMessage.class);
-        registerMessage(OrderedPatrolPointList.AddPatrolPointMessage.class);
-        registerMessage(OrderedPatrolPointList.RemovePatrolPointMessage.class);
-        registerMessage(OrderedPatrolPointList.MovePatrolPointMessage.class);
-        registerMessage(OrderedPatrolPointList.UpdatePatrolPointMessage.class);
-        registerMessage(WhitelistAllMessage.class);
-        registerMessage(WhitelistIsUnlockedMessage.class);
-        registerMessage(WhitelistSingleMessage.class);
-        registerMessage(BlocklingContainerGoal.ContainerGoalContainerAddRemoveMessage.class);
-        registerMessage(BlocklingContainerGoal.ContainerGoalContainerMessage.class);
-        registerMessage(BlocklingContainerGoal.ContainerGoalContainerMoveMessage.class);
+        register("attribute_is_enabled", Attribute.IsEnabledMessage.class, Attribute.IsEnabledMessage::new, false);
+        register("enum_attribute", EnumAttribute.Message.class, EnumAttribute.Message::new, false);
+        register("float_attribute_value", FloatAttribute.ValueMessage.class, FloatAttribute.ValueMessage::new, false);
+        register("modifiable_float_attribute_base_value", ModifiableFloatAttribute.BaseValueMessage.class, ModifiableFloatAttribute.BaseValueMessage::new, false);
+        register("int_attribute_value", IntAttribute.ValueMessage.class, IntAttribute.ValueMessage::new, false);
+        register("modifiable_int_attribute_base_value", ModifiableIntAttribute.BaseValueMessage.class, ModifiableIntAttribute.BaseValueMessage::new, false);
+        register("action_count", Action.CountMessage.class, Action.CountMessage::new, false);
+        register("blockling_attack_target", BlocklingAttackTargetMessage.class, BlocklingAttackTargetMessage::new, false);
+        register("blockling_gui_handler_open", BlocklingGuiHandler.OpenMessage.class, BlocklingGuiHandler.OpenMessage::new, true);
+        register("blockling_name", BlocklingNameMessage.class, BlocklingNameMessage::new, true);
+        register("blockling_scale", BlocklingScaleMessage.class, BlocklingScaleMessage::new, false);
+        register("blockling_type", BlocklingTypeMessage.class, BlocklingTypeMessage::new, false);
+        register("equipment_inventory", EquipmentInventoryMessage.class, EquipmentInventoryMessage::new, false);
+        register("goal_state", GoalStateMessage.class, GoalStateMessage::new, false);
+        register("skill_state", SkillStateMessage.class, SkillStateMessage::new, false);
+        register("skill_try_buy", SkillTryBuyMessage.class, SkillTryBuyMessage::new, true);
+        register("task_create", TaskCreateMessage.class, TaskCreateMessage::new, true);
+        register("task_priority", TaskPriorityMessage.class, TaskPriorityMessage::new, true);
+        register("task_remove", TaskRemoveMessage.class, TaskRemoveMessage::new, true);
+        register("task_custom_name", TaskCustomNameMessage.class, TaskCustomNameMessage::new, true);
+        register("property_task_property", Property.TaskPropertyMessage.class, Property.TaskPropertyMessage::new, true);
+        register("task_swap_priority", TaskSwapPriorityMessage.class, TaskSwapPriorityMessage::new, true);
+        register("task_type", TaskTypeMessage.class, TaskTypeMessage::new, true);
+        register("task_type_is_unlocked", TaskTypeIsUnlockedMessage.class, TaskTypeIsUnlockedMessage::new, false);
+        register("ordered_item_info_set_add_item_info_info", OrderedItemInfoSet.AddItemInfoInfoMessage.class, OrderedItemInfoSet.AddItemInfoInfoMessage::new, true);
+        register("ordered_item_info_set_remove_item_info_info", OrderedItemInfoSet.RemoveItemInfoInfoMessage.class, OrderedItemInfoSet.RemoveItemInfoInfoMessage::new, true);
+        register("ordered_item_info_set_move_item_info_info", OrderedItemInfoSet.MoveItemInfoInfoMessage.class, OrderedItemInfoSet.MoveItemInfoInfoMessage::new, true);
+        register("ordered_item_info_set_set_item_info_info", OrderedItemInfoSet.SetItemInfoInfoMessage.class, OrderedItemInfoSet.SetItemInfoInfoMessage::new, true);
+        register("ordered_patrol_point_list_add_patrol_point", OrderedPatrolPointList.AddPatrolPointMessage.class, OrderedPatrolPointList.AddPatrolPointMessage::new, true);
+        register("ordered_patrol_point_list_remove_patrol_point", OrderedPatrolPointList.RemovePatrolPointMessage.class, OrderedPatrolPointList.RemovePatrolPointMessage::new, true);
+        register("ordered_patrol_point_list_move_patrol_point", OrderedPatrolPointList.MovePatrolPointMessage.class, OrderedPatrolPointList.MovePatrolPointMessage::new, true);
+        register("ordered_patrol_point_list_update_patrol_point", OrderedPatrolPointList.UpdatePatrolPointMessage.class, OrderedPatrolPointList.UpdatePatrolPointMessage::new, true);
+        register("whitelist_all", WhitelistAllMessage.class, WhitelistAllMessage::new, true);
+        register("whitelist_is_unlocked", WhitelistIsUnlockedMessage.class, WhitelistIsUnlockedMessage::new, false);
+        register("whitelist_single", WhitelistSingleMessage.class, WhitelistSingleMessage::new, true);
+        register("blockling_container_goal_container_goal_container_add_remove", BlocklingContainerGoal.ContainerGoalContainerAddRemoveMessage.class, BlocklingContainerGoal.ContainerGoalContainerAddRemoveMessage::new, true);
+        register("blockling_container_goal_container_goal_container", BlocklingContainerGoal.ContainerGoalContainerMessage.class, BlocklingContainerGoal.ContainerGoalContainerMessage::new, true);
+        register("blockling_container_goal_container_goal_container_move", BlocklingContainerGoal.ContainerGoalContainerMoveMessage.class, BlocklingContainerGoal.ContainerGoalContainerMoveMessage::new, true);
+        register("spawn_data", SpawnDataMessage.class, SpawnDataMessage::new, false);
     }
 
-    /**
-     * Registers a blockling message.
-     *
-     * @param messageType the type of the message.
-     */
-    public static <T extends BlocklingMessage<T>> void registerMessage(@Nonnull Class<T> messageType)
+    private static <T extends BlocklingMessage<?>> void register(String name, Class<T> messageClass,
+            Supplier<T> factory, boolean serverbound)
     {
-        Function<FriendlyByteBuf, T> decoder = (buf) ->
+        CustomPacketPayload.Type<T> type = new CustomPacketPayload.Type<>(Blocklings.id(name));
+        TYPES.put(messageClass, type);
+        StreamCodec<RegistryFriendlyByteBuf, T> codec = StreamCodec.of((buffer, message) -> message.encode(buffer), buffer ->
         {
-            try
-            {
-                T message = messageType.newInstance();
-                message.decode(buf);
-
-                return message;
-            }
-            catch (InstantiationException | IllegalAccessException e)
-            {
-                Blocklings.LOGGER.warn(e.getLocalizedMessage());
-
-                return null;
-            }
-        };
-
-        HANDLER.registerMessage(id++, messageType, BlocklingMessage::encode, decoder, BlocklingMessage::handle);
+            T message = factory.get();
+            message.decode(buffer);
+            return message;
+        });
+        PayloadTypeRegistry.clientboundPlay().register(type, codec);
+        addClientbound(type);
+        if (serverbound)
+        {
+            PayloadTypeRegistry.serverboundPlay().register(type, codec);
+            ServerPlayNetworking.registerGlobalReceiver(type, (message, context) -> message.handle(context.player()));
+        }
     }
 
-    /**
-     * Sends the given message to the server.
-     *
-     * @param message the message to send.
-     */
+    @SuppressWarnings("unchecked")
+    private static void addClientbound(CustomPacketPayload.Type<?> type)
+    {
+        CLIENTBOUND.add((CustomPacketPayload.Type<Message>) type);
+    }
+
+    public static List<CustomPacketPayload.Type<Message>> clientboundTypes()
+    {
+        return List.copyOf(CLIENTBOUND);
+    }
+
+    public static void setClientTransport(Consumer<Message> transport)
+    {
+        clientTransport = transport;
+    }
+
+    static CustomPacketPayload.Type<?> typeOf(Class<?> messageClass)
+    {
+        return TYPES.get(messageClass);
+    }
+
+    static boolean shouldRelay(Message message)
+    {
+        return !(message instanceof BlocklingGuiHandler.OpenMessage || message instanceof SkillTryBuyMessage);
+    }
+
     public static void sendToServer(Message message)
     {
-//        Log.info("Sending to server: " + message.getClass());
-
-        HANDLER.sendToServer(message);
+        if (clientTransport != null)
+        {
+            clientTransport.accept(message);
+        }
     }
 
-    /**
-     * Sends the given message to the given player's client.
-     *
-     * @param player the player to send the message to.
-     * @param message the message to send.
-     */
     public static void sendToClient(Player player, Message message)
     {
-//        Log.info("Sending to client: " + message.getClass());
-
-        HANDLER.sendTo(message, ((ServerPlayer) player).connection.connection, NetworkDirection.PLAY_TO_CLIENT);
+        if (player instanceof ServerPlayer serverPlayer && ServerPlayNetworking.canSend(serverPlayer, message.type()))
+        {
+            ServerPlayNetworking.send(serverPlayer, message);
+        }
     }
 
-    /**
-     * Sends the given message to every player's client except the given players.
-     *
-     * @param world the world the players are in.
-     * @param message the message to send.
-     * @param playersToIgnore the players to not send the message to.
-     */
     public static void sendToAllClients(Level world, Message message, List<Player> playersToIgnore)
     {
-        for (Player player : world.players())
+        if (message instanceof BlocklingMessage<?> blocklingMessage && blocklingMessage.blockling != null && !world.isClientSide())
         {
-            if (!playersToIgnore.contains(player))
+            for (ServerPlayer player : PlayerLookup.tracking(blocklingMessage.blockling))
             {
-                sendToClient(player, message);
+                if (!playersToIgnore.contains(player))
+                {
+                    sendToClient(player, message);
+                }
             }
         }
     }
 
-    /**
-     * Sends the message either to the server or all player's clients.
-     *
-     * @param world the world.
-     * @param message the message to send.
-     */
     public static void sync(Level world, Message message)
     {
-        if (world.isClientSide)
+        if (world.isClientSide())
         {
             sendToServer(message);
         }
         else
         {
-            sendToAllClients(world, message, new ArrayList<>());
+            sendToAllClients(world, message, List.of());
         }
     }
 }

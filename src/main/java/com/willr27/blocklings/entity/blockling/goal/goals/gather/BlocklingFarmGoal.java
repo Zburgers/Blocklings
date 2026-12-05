@@ -1,5 +1,6 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.gather;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.BlocklingHand;
 import com.willr27.blocklings.entity.blockling.skill.skills.FarmingSkills;
@@ -16,8 +17,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.EnumSet;
 import java.util.UUID;
 
@@ -51,13 +51,13 @@ public class BlocklingFarmGoal extends BlocklingGatherGoal
      * @param blockling the blockling the goal is assigned to.
      * @param tasks the associated tasks.
      */
-    public BlocklingFarmGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingFarmGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
         cropWhitelist = new GoalWhitelist("25140edf-f60e-459e-b1f0-9ff82108ec0b", "crops", Whitelist.Type.BLOCK, this);
         cropWhitelist.setIsUnlocked(blockling.getSkills().getSkill(FarmingSkills.CROP_WHITELIST).isBought(), false);
-        BlockUtil.CROPS.get().forEach(crop -> cropWhitelist.put(crop.getRegistryName(), true));
+        BlockUtil.CROPS.get().forEach(crop -> cropWhitelist.put(BuiltInRegistries.BLOCK.getKey(crop), true));
         whitelists.add(cropWhitelist);
 
         seedWhitelist = new GoalWhitelist("d77bf1c1-7718-4733-b763-298b03340eea", "seeds", Whitelist.Type.ITEM, this);
@@ -66,7 +66,7 @@ public class BlocklingFarmGoal extends BlocklingGatherGoal
         {
             if (crop instanceof CropBlock)
             {
-                seedWhitelist.put(crop.getCloneItemStack(world, null, crop.defaultBlockState()).getItem().getRegistryName(), true);
+                seedWhitelist.put(BuiltInRegistries.ITEM.getKey(crop.defaultBlockState().getCloneItemStack(world, BlockPos.ZERO, false).getItem()), true);
             }
         });
         whitelists.add(seedWhitelist);
@@ -147,7 +147,7 @@ public class BlocklingFarmGoal extends BlocklingGatherGoal
                     if (blockling.getSkills().getSkill(FarmingSkills.REPLANTER).isBought() && targetBlock instanceof CropBlock)
                     {
                         CropBlock cropsBlock = (CropBlock) targetBlock;
-                        seedStack = cropsBlock.getCloneItemStack(world, targetPos, targetBlockState);
+                        seedStack = targetBlockState.getCloneItemStack(world, targetPos, false);
                     }
 
                     world.destroyBlock(targetPos, false);
@@ -175,7 +175,7 @@ public class BlocklingFarmGoal extends BlocklingGatherGoal
                                 if (blockling.getSkills().getSkill(FarmingSkills.REPLANTER).isBought() && surroundingBlock instanceof CropBlock)
                                 {
                                     CropBlock cropsBlock = (CropBlock) surroundingBlock;
-                                    seedStack2 = cropsBlock.getCloneItemStack(world, surroundingPos, surroundingBlockState);
+                                    seedStack2 = surroundingBlockState.getCloneItemStack(world, surroundingPos, false);
                                 }
 
                                 if (!seedStack2.isEmpty() && blockling.getEquipment().take(seedStack2) && seedWhitelist.isEntryWhitelisted(seedStack2.getItem()))
@@ -191,7 +191,7 @@ public class BlocklingFarmGoal extends BlocklingGatherGoal
                         world.setBlock(targetPos, Block.byItem(seedStack.getItem()).defaultBlockState(), 3);
                     }
                 }
-                else if (targetBlockState.getMaterial().isSolid())
+                else if (targetBlockState.isSolid())
                 {
                     world.destroyBlockProgress(blockling.getId(), targetPos, BlockUtil.calcBlockBreakProgress(blockling.getActions().gather.getCount()));
                 }
@@ -337,13 +337,13 @@ public class BlocklingFarmGoal extends BlocklingGatherGoal
     }
 
     @Override
-    protected boolean isValidTargetBlock(@Nonnull Block block)
+    protected boolean isValidTargetBlock(Block block)
     {
         return cropWhitelist.isEntryWhitelisted(block);
     }
 
     @Override
-    protected boolean isValidPathTargetPos(@Nonnull BlockPos blockPos)
+    protected boolean isValidPathTargetPos(BlockPos blockPos)
     {
         return getTarget() != null && getTarget().equals(blockPos);
     }
@@ -372,7 +372,6 @@ public class BlocklingFarmGoal extends BlocklingGatherGoal
         return true;
     }
 
-    @Nonnull
     @Override
     protected ToolType getToolType()
     {

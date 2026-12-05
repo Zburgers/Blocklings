@@ -6,7 +6,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 
 public class BlocklingTypeMessage extends BlocklingMessage<BlocklingTypeMessage>
 {
@@ -33,7 +32,7 @@ public class BlocklingTypeMessage extends BlocklingMessage<BlocklingTypeMessage>
      * @param type the blockling type.
      * @param natural whether the type being set is the natural type or not.
      */
-    public BlocklingTypeMessage(@Nonnull BlocklingEntity blockling, @Nonnull BlocklingType type, boolean natural)
+    public BlocklingTypeMessage(BlocklingEntity blockling, BlocklingType type, boolean natural)
     {
         super(blockling);
         this.type = type;
@@ -41,7 +40,7 @@ public class BlocklingTypeMessage extends BlocklingMessage<BlocklingTypeMessage>
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -50,7 +49,7 @@ public class BlocklingTypeMessage extends BlocklingMessage<BlocklingTypeMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -59,7 +58,7 @@ public class BlocklingTypeMessage extends BlocklingMessage<BlocklingTypeMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         if (natural)
         {

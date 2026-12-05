@@ -16,8 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.apache.commons.lang3.tuple.Pair;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 /**
@@ -30,7 +29,7 @@ public abstract class BlocklingGatherGoal extends BlocklingTargetGoal<BlockPos>
      * @param blockling the blockling the goal is assigned to.
      * @param tasks the associated tasks.
      */
-    public BlocklingGatherGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingGatherGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
     }
@@ -162,7 +161,6 @@ public abstract class BlocklingGatherGoal extends BlocklingTargetGoal<BlockPos>
     /**
      * @return the tool type used to harvest the targets.
      */
-    @Nonnull
     protected abstract ToolType getToolType();
 
     @Override
@@ -184,10 +182,10 @@ public abstract class BlocklingGatherGoal extends BlocklingTargetGoal<BlockPos>
      * @param block the block to test.
      * @return true if the given block is a valid block.
      */
-    protected abstract boolean isValidTargetBlock(@Nonnull Block block);
+    protected abstract boolean isValidTargetBlock(Block block);
 
     @Override
-    public void markBad(@Nonnull BlockPos target)
+    public void markBad(BlockPos target)
     {
         super.markBad(target);
 

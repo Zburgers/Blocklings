@@ -5,6 +5,7 @@ import com.willr27.blocklings.client.gui.control.controls.TabbedUIControl;
 import com.willr27.blocklings.client.gui.screen.BlocklingsScreen;
 import com.willr27.blocklings.client.gui.screen.screens.*;
 import com.willr27.blocklings.client.gui.containers.EquipmentContainer;
+import com.willr27.blocklings.client.gui.containers.BlocklingMenus;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.skill.BlocklingSkills;
 import com.willr27.blocklings.network.BlocklingMessage;
@@ -15,11 +16,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 /**
@@ -40,7 +38,6 @@ public class BlocklingGuiHandler
     /**
      * The blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
@@ -51,7 +48,7 @@ public class BlocklingGuiHandler
     /**
      * @param blockling the blockling.
      */
-    public BlocklingGuiHandler(@Nonnull BlocklingEntity blockling)
+    public BlocklingGuiHandler(BlocklingEntity blockling)
     {
         this.blockling = blockling;
     }
@@ -59,9 +56,9 @@ public class BlocklingGuiHandler
     /**
      * Opens the given screen on the client.
      */
-    public static void openScreen(@Nonnull Screen screen)
+    public static void openScreen(Screen screen)
     {
-        Minecraft.getInstance().setScreen(screen);
+        Minecraft.getInstance().gui.setScreen(screen);
 
         if (screen instanceof BlocklingsScreen)
         {
@@ -82,7 +79,7 @@ public class BlocklingGuiHandler
      *
      * @param player the player opening the gui.
      */
-    public void openGui(@Nonnull Player player)
+    public void openGui(Player player)
     {
         openGui(recentGuiId, -1, player);
     }
@@ -94,7 +91,7 @@ public class BlocklingGuiHandler
      * @param guiId the gui id of the gui to open.
      * @param player the player opening the gui.
      */
-    public void openGui(int guiId, @Nonnull Player player)
+    public void openGui(int guiId, Player player)
     {
         openGui(guiId, -1, player);
     }
@@ -107,98 +104,38 @@ public class BlocklingGuiHandler
      * @param windowId the window id for the container if there is one.
      * @param player the player opening the gui.
      */
-    private void openGui(int guiId, int windowId, @Nonnull Player player)
+    private void openGui(int guiId, int windowId, Player player)
     {
-        if (!blockling.level.isClientSide())
+        if (guiId < STATS_ID || guiId == 3 || guiId > FARMING_ID)
         {
-            // Keep track of the gui id for when we just want to open the most recent gui id
-            recentGuiId = guiId;
-
-            // Find the next window id
-            ServerPlayer serverPlayer = (ServerPlayer) player;
-            serverPlayer.nextContainerCounter();
-            windowId = serverPlayer.containerCounter;
-
-            // Create the container for this gui id
-            AbstractContainerMenu container = createContainer(guiId, windowId, player);
-
-            // If there is a container set the player container to it
-            if (container != null)
-            {
-                player.containerMenu = container;
-            }
-
-            // Tell the client to open the same container and the corresponding screen
-            new OpenMessage(blockling, guiId, windowId, player.getUUID()).sendToClient(player);
+            return;
         }
-        else
+        recentGuiId = guiId;
+        if (player instanceof ServerPlayer serverPlayer)
         {
-            // Keep track of the gui id for when we just want to open the most recent gui id
-            recentGuiId = guiId;
-
-            // If the window id is -1 then we need to send the request to the server to handle before we do anything on the client
-            if (windowId == -1)
+            if (guiId == EQUIPMENT_ID)
             {
-                new OpenMessage(blockling, guiId, windowId, player.getUUID()).sendToServer();
-
+                BlocklingMenus.open(serverPlayer, blockling);
                 return;
             }
-
-            // If we have a window id then we know the server has sent the request, so we can go ahead and open the container/screen
-            AbstractContainerMenu container = createContainer(guiId, windowId, player);
-
-            // If there is a container set the player container to it
-            if (container != null)
+            if (serverPlayer.containerMenu instanceof EquipmentContainer)
             {
-                player.containerMenu = container;
+                serverPlayer.closeContainer();
             }
-
-            openScreen(guiId, player, container);
+            new OpenMessage(blockling, guiId, 0, player.getUUID()).sendToClient(player);
         }
-    }
-
-    /**
-     * Opens the screen on the client with the given gui id.
-     *
-     * @param guiId the gui id of the screen to open.
-     * @param player the player opening the screen.
-     * @param container the container associated with the screen.
-     */
-    @OnlyIn(Dist.CLIENT)
-    private void openScreen(int guiId, @Nonnull Player player, @Nullable AbstractContainerMenu container)
-    {
-        // Create the screen for this gui id
-        Screen screen = createScreen(guiId, container, player);
-
-        // If there is no screen something has gone wrong
-        if (screen != null)
+        else if (windowId == -1)
         {
-            Minecraft.getInstance().setScreen(screen);
+            new OpenMessage(blockling, guiId, -1, player.getUUID()).sendToServer();
         }
-        else
+        else if (guiId != EQUIPMENT_ID)
         {
-            Blocklings.LOGGER.warn("No screen exists for gui id: " + guiId);
+            Screen screen = createScreen(guiId, null, player);
+            if (screen != null)
+            {
+                openScreen(screen);
+            }
         }
-    }
-
-    /**
-     * Creates a new instance of the container with the given id.
-     *
-     * @param guiId the id of the container to create.
-     * @param windowId the window id to pass to the container.
-     * @param player the player to pass to the container.
-     * @return the container or null if the gui does not have a container or the gui id is not recognised.
-     */
-    @Nullable
-    private AbstractContainerMenu createContainer(int guiId, int windowId, @Nonnull Player player)
-    {
-        switch (guiId)
-        {
-            case EQUIPMENT_ID: return new EquipmentContainer(windowId, player, blockling);
-//            case UTILITY_ID: return new UtilityContainer(windowId, player, blockling);
-        }
-
-        return null;
     }
 
     /**
@@ -209,9 +146,8 @@ public class BlocklingGuiHandler
      * @param player the player to pass to the screen.
      * @return the screen or null if gui id is not recognised.
      */
-    @OnlyIn(Dist.CLIENT)
     @Nullable
-    private Screen createScreen(int guiId, @Nullable AbstractContainerMenu container, @Nonnull Player player)
+    private Screen createScreen(int guiId, @Nullable AbstractContainerMenu container, Player player)
     {
         switch (guiId)
         {
@@ -269,7 +205,7 @@ public class BlocklingGuiHandler
          * @param guiId the gui id.
          * @param windowId the window id.
          */
-        public OpenMessage(@Nonnull BlocklingEntity blockling, int guiId, int windowId, @Nonnull UUID playerId)
+        public OpenMessage(BlocklingEntity blockling, int guiId, int windowId, UUID playerId)
         {
             super(blockling, false);
             this.guiId = guiId;
@@ -278,7 +214,7 @@ public class BlocklingGuiHandler
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -288,7 +224,7 @@ public class BlocklingGuiHandler
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -298,23 +234,17 @@ public class BlocklingGuiHandler
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+        protected void handle(Player player, BlocklingEntity blockling)
         {
-            if (blockling.level.isClientSide())
+            if (blockling.level().isClientSide())
             {
                 blockling.guiHandler.openGui(guiId, windowId, player);
             }
             else
             {
-                Player targetedPlayer = blockling.level.players().stream().filter(serverPlayer -> serverPlayer.getUUID().equals(playerId)).findFirst().orElse(null);
-
-                if (targetedPlayer != null)
+                if (player.getUUID().equals(playerId))
                 {
-                    blockling.guiHandler.openGui(guiId, windowId, targetedPlayer);
-                }
-                else
-                {
-                    Blocklings.LOGGER.warn("Tried opening a gui for a player that does not exist on the server with id: " + playerId);
+                    blockling.guiHandler.openGui(guiId, -1, player);
                 }
             }
         }

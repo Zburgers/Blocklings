@@ -1,31 +1,22 @@
 package com.willr27.blocklings.block;
 
 import com.willr27.blocklings.Blocklings;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
-import javax.annotation.Nonnull;
-
-/**
- * Handles the registration of blocks.
- */
-public class BlocklingsBlocks
+public final class BlocklingsBlocks
 {
-    /**
-     * The deferred block registry.
-     */
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Blocklings.MODID);
+    private static final ResourceKey<Block> LIGHT_KEY = ResourceKey.create(Registries.BLOCK, Blocklings.id("light"));
+    public static final Block LIGHT = Registry.register(BuiltInRegistries.BLOCK, LIGHT_KEY,
+            new LightBlock(BlockBehaviour.Properties.of().setId(LIGHT_KEY).replaceable()
+                    .noLootTable().noOcclusion().noCollision().lightLevel(state -> 15)));
 
-    public static final RegistryObject<Block> LIGHT = BLOCKS.register("light", LightBlock::new);
-
-    /**
-     * Registers the blocks.
-     */
-    public static void register(@Nonnull IEventBus modEventBus)
+    public static void register()
     {
-        BLOCKS.register(modEventBus);
+        // Loads the static registry entries during initialization.
     }
 }

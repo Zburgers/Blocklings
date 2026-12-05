@@ -2,15 +2,12 @@ package com.willr27.blocklings.client.gui.control.event.events;
 
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.util.event.IEvent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * An event fired when a control's parent changes.
  */
-@OnlyIn(Dist.CLIENT)
 public class ParentChangedEvent implements IEvent
 {
     /**

@@ -1,6 +1,7 @@
 package com.willr27.blocklings.client.gui.screen.screens;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.willr27.blocklings.Blocklings;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.EntityControl;
@@ -25,16 +26,12 @@ import com.willr27.blocklings.entity.blockling.attribute.IModifiable;
 import com.willr27.blocklings.entity.blockling.attribute.IModifier;
 import com.willr27.blocklings.entity.blockling.attribute.Operation;
 import com.willr27.blocklings.item.BlocklingsItems;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,13 +41,12 @@ import static java.util.stream.Stream.generate;
 /**
  * A screen to show the stats of a blockling.
  */
-@OnlyIn(Dist.CLIENT)
 public class StatsScreen extends TabbedScreen
 {
     /**
      * @param blockling the blockling associated with the screen.
      */
-    public StatsScreen(@Nonnull BlocklingEntity blockling)
+    public StatsScreen(BlocklingEntity blockling)
     {
         super(blockling, TabbedUIControl.Tab.STATS);
 
@@ -71,16 +67,16 @@ public class StatsScreen extends TabbedScreen
         textFieldControl.setMaxTextLength(25);
         textFieldControl.setShouldRenderBackground(false);
         textFieldControl.setBackgroundColour(0x00000000);
-        textFieldControl.eventBus.subscribe((BaseControl control, FocusChangedEvent e) ->
+        textFieldControl.eventBus.subscribe(FocusChangedEvent.class, (BaseControl control, FocusChangedEvent e) ->
         {
             if (!textFieldControl.getText().trim().isEmpty())
             {
-                blockling.setCustomName(new TextComponent(textFieldControl.getText()), true);
+                blockling.setCustomName(Component.literal(textFieldControl.getText()), true);
             }
             else
             {
-                Component name = BlocklingsItems.BLOCKLING.get().getName(BlocklingsItems.BLOCKLING.get().getDefaultInstance());
-                blockling.setCustomName(new TextComponent(name.getString()), true);
+                Component name = BlocklingsItems.BLOCKLING.getName(BlocklingsItems.BLOCKLING.getDefaultInstance());
+                blockling.setCustomName(Component.literal(name.getString()), true);
                 textFieldControl.setText(name.getString());
             }
         });
@@ -122,7 +118,7 @@ public class StatsScreen extends TabbedScreen
 
         BlocklingAttributes stats = blockling.getStats();
 
-        EnumeratingControl combatStats = new EnumeratingStatControl(new BlocklingsTranslatableComponent("stats.attack.name"));
+        EnumeratingControl combatStats = new EnumeratingStatControl(Blocklings.translate("stats.attack.name"));
         combatStats.setParent(leftStatsControl);
         combatStats.setHorizontalAlignment(0.0);
         combatStats.setVerticalAlignment(0.22);
@@ -141,7 +137,7 @@ public class StatsScreen extends TabbedScreen
                 () -> stats.attackSpeed.displayStringValueFunction.apply(stats.attackSpeed.getValue()),
                 () -> createModifiableFloatAttributeTooltip(stats.attackSpeed, ChatFormatting.DARK_PURPLE), false));
 
-        EnumeratingControl defenceStats = new EnumeratingStatControl(new BlocklingsTranslatableComponent("stats.defence.name"));
+        EnumeratingControl defenceStats = new EnumeratingStatControl(Blocklings.translate("stats.defence.name"));
         defenceStats.setParent(leftStatsControl);
         defenceStats.setHorizontalAlignment(0.0);
         defenceStats.setVerticalAlignment(0.72);
@@ -158,7 +154,7 @@ public class StatsScreen extends TabbedScreen
                 () -> stats.knockbackResistance.displayStringValueFunction.apply(stats.knockbackResistance.getValue()),
                 () -> createModifiableFloatAttributeTooltip(stats.knockbackResistance, ChatFormatting.YELLOW), false));
 
-        EnumeratingControl gatherStats = new EnumeratingStatControl(new BlocklingsTranslatableComponent("stats.gathering.name"));
+        EnumeratingControl gatherStats = new EnumeratingStatControl(Blocklings.translate("stats.gathering.name"));
         gatherStats.setParent(rightStatsControl);
         gatherStats.setHorizontalAlignment(1.0);
         gatherStats.setVerticalAlignment(0.22);
@@ -175,7 +171,7 @@ public class StatsScreen extends TabbedScreen
                 () -> stats.farmingSpeed.displayStringValueFunction.apply(stats.farmingSpeed.getValue()),
                 () -> createModifiableFloatAttributeTooltip(stats.farmingSpeed, ChatFormatting.YELLOW), true));
 
-        EnumeratingControl movementStats = new EnumeratingStatControl(new BlocklingsTranslatableComponent("stats.movement.name"));
+        EnumeratingControl movementStats = new EnumeratingStatControl(Blocklings.translate("stats.movement.name"));
         movementStats.setParent(rightStatsControl);
         movementStats.setHorizontalAlignment(1.0);
         movementStats.setVerticalAlignment(0.72);
@@ -187,43 +183,43 @@ public class StatsScreen extends TabbedScreen
         EntityControl entityControl = new EntityControl()
         {
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 List<FormattedCharSequence> tooltip = new ArrayList<>();
 
-                tooltip.add(new TextComponent(ChatFormatting.GOLD + blockling.getCustomName().getString()).getVisualOrderText());
-                tooltip.add(new TextComponent(ChatFormatting.GRAY + new BlocklingsTranslatableComponent("type.natural.name").getString() + ChatFormatting.WHITE + blockling.getNaturalBlocklingType().name.getString()).getVisualOrderText());
+                tooltip.add(Component.literal(ChatFormatting.GOLD + blockling.getCustomName().getString()).getVisualOrderText());
+                tooltip.add(Component.literal(ChatFormatting.GRAY + Blocklings.translate("type.natural.name").getString() + ChatFormatting.WHITE + blockling.getNaturalBlocklingType().name.getString()).getVisualOrderText());
 
                 List<String> splitText;
 
                 if (GuiUtil.get().isCrouchKeyDown())
                 {
-                    splitText = GuiUtil.get().split(new BlocklingsTranslatableComponent("type.natural.desc").getString(), 200);
-                    splitText.stream().map(s -> new TextComponent(ChatFormatting.DARK_GRAY + s).getVisualOrderText()).forEach(tooltip::add);
+                    splitText = GuiUtil.get().split(Blocklings.translate("type.natural.desc").getString(), 200);
+                    splitText.stream().map(s -> Component.literal(ChatFormatting.DARK_GRAY + s).getVisualOrderText()).forEach(tooltip::add);
                 }
 
-                splitText = GuiUtil.get().split(new BlocklingsTranslatableComponent("type." + blockling.getNaturalBlocklingType().key + ".passive").getString(), 200);
-                splitText.stream().map(s -> new TextComponent(ChatFormatting.AQUA + s).getVisualOrderText()).forEach(tooltip::add);
+                splitText = GuiUtil.get().split(Blocklings.translate("type." + blockling.getNaturalBlocklingType().key + ".passive").getString(), 200);
+                splitText.stream().map(s -> Component.literal(ChatFormatting.AQUA + s).getVisualOrderText()).forEach(tooltip::add);
 
-                tooltip.add(new TextComponent(ChatFormatting.GRAY + new BlocklingsTranslatableComponent("type.name").getString() + ChatFormatting.WHITE + blockling.getBlocklingType().name.getString()).getVisualOrderText());
+                tooltip.add(Component.literal(ChatFormatting.GRAY + Blocklings.translate("type.name").getString() + ChatFormatting.WHITE + blockling.getBlocklingType().name.getString()).getVisualOrderText());
 
                 if (GuiUtil.get().isCrouchKeyDown())
                 {
-                    splitText = GuiUtil.get().split(new BlocklingsTranslatableComponent("type.desc").getString(), 200);
-                    splitText.stream().map(s -> new TextComponent(ChatFormatting.DARK_GRAY + s).getVisualOrderText()).forEach(tooltip::add);
+                    splitText = GuiUtil.get().split(Blocklings.translate("type.desc").getString(), 200);
+                    splitText.stream().map(s -> Component.literal(ChatFormatting.DARK_GRAY + s).getVisualOrderText()).forEach(tooltip::add);
                 }
 
-                splitText = GuiUtil.get().split(new BlocklingsTranslatableComponent("type." + blockling.getBlocklingType().key + ".passive").getString(), 200);
-                splitText.stream().map(s -> new TextComponent(ChatFormatting.AQUA + s).getVisualOrderText()).forEach(tooltip::add);
+                splitText = GuiUtil.get().split(Blocklings.translate("type." + blockling.getBlocklingType().key + ".passive").getString(), 200);
+                splitText.stream().map(s -> Component.literal(ChatFormatting.AQUA + s).getVisualOrderText()).forEach(tooltip::add);
 
-                String foodsString = ChatFormatting.GRAY + new BlocklingsTranslatableComponent("type.foods").getString() + ChatFormatting.WHITE + new BlocklingsTranslatableComponent("type.foods.flowers").getString() + ", ";
-                foodsString += blockling.getBlocklingType().foods.stream().map(food -> food.getDescription().getString()).collect(joining(", "));
+                String foodsString = ChatFormatting.GRAY + Blocklings.translate("type.foods").getString() + ChatFormatting.WHITE + Blocklings.translate("type.foods.flowers").getString() + ", ";
+                foodsString += blockling.getBlocklingType().foods.stream().map(food -> food.getDefaultInstance().getHoverName().getString()).collect(joining(", "));
                 splitText = GuiUtil.get().split(foodsString, 200);
-                splitText.stream().map(s -> new TextComponent(s).getVisualOrderText()).forEach(tooltip::add);
+                splitText.stream().map(s -> Component.literal(s).getVisualOrderText()).forEach(tooltip::add);
 
                 if (!GuiUtil.get().isCrouchKeyDown())
                 {
-                    tooltip.add(new TextComponent(ChatFormatting.DARK_GRAY + "" + ChatFormatting.ITALIC + new BlocklingsTranslatableComponent("gui.more_info", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().getString()).getString()).getVisualOrderText());
+                    tooltip.add(Component.literal(ChatFormatting.DARK_GRAY + "" + ChatFormatting.ITALIC + Blocklings.translate("gui.more_info", Minecraft.getInstance().options.keyShift.getTranslatedKeyMessage().getString()).getString()).getVisualOrderText());
                 }
 
                 renderTooltip(poseStack, mouseX, mouseY, getPixelScaleX(), getPixelScaleY(), tooltip);
@@ -269,12 +265,11 @@ public class StatsScreen extends TabbedScreen
      * @param colour the colour for the attribute's value.
      * @return the tooltip.
      */
-    @Nonnull
-    public static List<TextComponent> createModifiableFloatAttributeTooltip(@Nonnull IModifiable<Float> attribute, @Nonnull ChatFormatting colour)
+    public static List<MutableComponent> createModifiableFloatAttributeTooltip(IModifiable<Float> attribute, ChatFormatting colour)
     {
-        List<TextComponent> tooltip = new ArrayList<>();
+        List<MutableComponent> tooltip = new ArrayList<>();
 
-        tooltip.add(new TextComponent(colour + attribute.getDisplayStringValueFunction().apply(attribute.getValue()) + " " + ChatFormatting.GRAY + attribute.createTranslation("name").getString()));
+        tooltip.add(Component.literal(colour + attribute.getDisplayStringValueFunction().apply(attribute.getValue()) + " " + ChatFormatting.GRAY + attribute.createTranslation("name").getString()));
 
         appendModifiableFloatAttributeToTooltip(tooltip, attribute, 1);
 
@@ -288,7 +283,7 @@ public class StatsScreen extends TabbedScreen
      * @param attribute the modifiable attribute.
      * @param depth the current depth in terms of modifiers on modifiers.
      */
-    public static void appendModifiableFloatAttributeToTooltip(@Nonnull List<TextComponent> tooltip, @Nonnull IModifiable<Float> attribute, int depth)
+    public static void appendModifiableFloatAttributeToTooltip(List<MutableComponent> tooltip, IModifiable<Float> attribute, int depth)
     {
         for (IModifier<Float> modifier : attribute.getModifiers())
         {
@@ -298,7 +293,7 @@ public class StatsScreen extends TabbedScreen
             }
 
             String sign = modifier.getValue() < 0.0f && modifier.getOperation() == Operation.ADD ? "" : modifier.getValue() < 1.0f && modifier.getOperation() != Operation.ADD ? "" : "+";
-            tooltip.add(new TextComponent(ChatFormatting.GRAY + generate(() -> " ").limit(depth).collect(joining()) + sign + modifier.getDisplayStringValueFunction().apply(modifier.getValue()) + " " + ChatFormatting.DARK_GRAY + modifier.getDisplayStringNameSupplier().get()));
+            tooltip.add(Component.literal(ChatFormatting.GRAY + generate(() -> " ").limit(depth).collect(joining()) + sign + modifier.getDisplayStringValueFunction().apply(modifier.getValue()) + " " + ChatFormatting.DARK_GRAY + modifier.getDisplayStringNameSupplier().get()));
 
             if (modifier instanceof IModifiable<?>)
             {

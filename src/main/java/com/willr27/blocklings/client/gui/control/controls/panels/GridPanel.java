@@ -4,32 +4,23 @@ import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.properties.GridDefinition;
 import com.willr27.blocklings.client.gui.properties.Visibility;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 /**
  * A panel that arranges its children in a grid.
  */
-@OnlyIn(Dist.CLIENT)
 public class GridPanel extends Control
 {
-    @Nonnull
     private final List<Definition> rowDefinitions = new ArrayList<>();
 
-    @Nonnull
     private final List<Definition> columnDefinitions = new ArrayList<>();
 
-    @Nonnull
     private final Map<BaseControl, GridCell> cells = new HashMap<>();
 
-    @Nonnull
     private double[] rowHeights = new double[0];
 
-    @Nonnull
     private double[] columnWidths = new double[0];
 
     @Override
@@ -415,7 +406,6 @@ public class GridPanel extends Control
         }
     }
 
-    @Nonnull
     private List<BaseControl> getCellControls(int row, int column)
     {
         List<BaseControl> controls = new ArrayList<>();
@@ -432,7 +422,6 @@ public class GridPanel extends Control
         return controls;
     }
 
-    @Nonnull
     private List<BaseControl> getRowControls(int row)
     {
         List<BaseControl> controls = new ArrayList<>();
@@ -449,7 +438,6 @@ public class GridPanel extends Control
         return controls;
     }
 
-    @Nonnull
     private List<BaseControl> getColumnControls(int column)
     {
         List<BaseControl> controls = new ArrayList<>();
@@ -466,7 +454,6 @@ public class GridPanel extends Control
         return controls;
     }
 
-    @Nonnull
     private GridDefinition getRowDefinition(int row)
     {
         int i = 0;
@@ -483,7 +470,6 @@ public class GridPanel extends Control
         return GridDefinition.AUTO;
     }
 
-    @Nonnull
     private GridDefinition getColumnDefinition(int column)
     {
         int i = 0;
@@ -501,14 +487,14 @@ public class GridPanel extends Control
     }
 
     @Override
-    public void addChild(@Nonnull BaseControl child)
+    public void addChild(BaseControl child)
     {
         cells.put(child, new GridCell(0, 0));
 
         super.addChild(child);
     }
 
-    public void addChild(@Nonnull BaseControl child, int row, int column)
+    public void addChild(BaseControl child, int row, int column)
     {
         cells.put(child, new GridCell(row, column));
 
@@ -522,7 +508,7 @@ public class GridPanel extends Control
     }
 
     @Override
-    public void removeChild(@Nonnull BaseControl child, boolean preserveEventSubscribers)
+    public void removeChild(BaseControl child, boolean preserveEventSubscribers)
     {
         cells.remove(child);
 

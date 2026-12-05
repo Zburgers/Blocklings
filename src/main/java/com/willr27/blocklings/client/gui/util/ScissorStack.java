@@ -1,25 +1,29 @@
 package com.willr27.blocklings.client.gui.util;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.*;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /**
  * Represents a stack of scissor bounds.
  */
-@OnlyIn(Dist.CLIENT)
 public class ScissorStack extends Stack<ScissorBounds>
 {
     /**
      * The bounds calculated from the current stack.
      */
-    @Nonnull
+    private final GuiGraphicsExtractor graphics;
+    private boolean enabled;
+
+    public ScissorStack(GuiGraphicsExtractor graphics)
+    {
+        this.graphics = graphics;
+    }
+
     private ScissorBounds calculatedBounds = new ScissorBounds(0, 0, 0, 0);
 
     @Override
-    public ScissorBounds push(@Nonnull ScissorBounds item)
+    public ScissorBounds push(ScissorBounds item)
     {
         ScissorBounds bounds = super.push(item);
 
@@ -29,7 +33,6 @@ public class ScissorStack extends Stack<ScissorBounds>
     }
 
     @Override
-    @Nonnull
     public synchronized ScissorBounds pop()
     {
         ScissorBounds bounds = super.pop();
@@ -65,7 +68,14 @@ public class ScissorStack extends Stack<ScissorBounds>
      */
     public void enable()
     {
-        GuiUtil.scissor(calculatedBounds.pixelX, calculatedBounds.pixelY, calculatedBounds.pixelWidth, calculatedBounds.pixelHeight);
+        disable();
+        if (!isEmpty())
+        {
+            graphics.enableScissor(calculatedBounds.pixelX, calculatedBounds.pixelY,
+                    calculatedBounds.pixelX + Math.max(0, calculatedBounds.pixelWidth),
+                    calculatedBounds.pixelY + Math.max(0, calculatedBounds.pixelHeight));
+            enabled = true;
+        }
     }
 
     /**
@@ -73,13 +83,16 @@ public class ScissorStack extends Stack<ScissorBounds>
      */
     public void disable()
     {
-        GuiUtil.disableScissor();
+        if (enabled)
+        {
+            graphics.disableScissor();
+            enabled = false;
+        }
     }
 
     /**
      * @return the calculated bounds based on the current stack.
      */
-    @Nonnull
     public ScissorBounds getCalculatedBounds()
     {
         return calculatedBounds;

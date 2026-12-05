@@ -5,8 +5,7 @@ import com.willr27.blocklings.entity.blockling.action.actions.AttackAction;
 import com.willr27.blocklings.entity.blockling.action.actions.KnownTargetAction;
 import com.willr27.blocklings.entity.blockling.action.actions.UnknownTargetAction;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
@@ -19,79 +18,67 @@ public class BlocklingActions
     /**
      * The action used as a timer that occurs every second.
      */
-    @Nonnull
     public final KnownTargetAction ticks20;
 
     /**
      * The action used when a blockling attacks.
      */
-    @Nonnull
     public final AttackAction attack;
 
     /**
      * The action used when a blockling gathers a block.
      */
-    @Nonnull
     public final KnownTargetAction gather;
 
     /**
      * The action used to track the regeneration cooldown.
      */
-    @Nonnull
     public final KnownTargetAction regenerationCooldown;
 
     /**
      * The action used to track the combat momentum skill.
      */
-    @Nonnull
     public final KnownTargetAction attacksCooldown;
 
     /**
      * The action used to track the mining momentum skill.
      */
-    @Nonnull
     public final KnownTargetAction oresMinedCooldown;
 
     /**
      * The action used to track the woodcutting momentum skill.
      */
-    @Nonnull
     public final KnownTargetAction logsChoppedCooldown;
 
     /**
      * The action used to track the farming momentum skill.
      */
-    @Nonnull
     public final KnownTargetAction cropsHarvestedCooldown;
 
     /**
      * The action used to track a log blockling's regeneration.
      */
-    @Nonnull
     public final KnownTargetAction logRegenerationCooldown;
 
     /**
      * The list of all actions.
      */
-    @Nonnull
     private final List<Action> actions = new ArrayList<>();
 
     /**
      * The list of actions that are automatically ticked.
      */
-    @Nonnull
     private final List<Action> actionsToAutoTick = new ArrayList<>();
 
     /**
      * The blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * @param blockling the blockling.
      */
-    public BlocklingActions(@Nonnull BlocklingEntity blockling)
+    public BlocklingActions(BlocklingEntity blockling)
     {
         this.blockling = blockling;
 
@@ -121,8 +108,7 @@ public class BlocklingActions
      * @param autoTick whether to automatically tick the action.
      * @return the unknown target action.
      */
-    public @Nonnull
-    UnknownTargetAction createAction(@Nonnull String key, @Nonnull Action.Authority authority, boolean autoTick)
+    public     UnknownTargetAction createAction(String key, Action.Authority authority, boolean autoTick)
     {
         UnknownTargetAction action = new UnknownTargetAction(blockling, key, authority);
         actions.add(action);
@@ -144,7 +130,7 @@ public class BlocklingActions
      * @param autoTick whether to automatically tick the action.
      * @return the known target action.
      */
-    public @Nonnull KnownTargetAction createAction(@Nonnull String key, @Nonnull Action.Authority authority, @Nonnull Supplier<Float> targetCountSupplier, boolean autoTick)
+    public KnownTargetAction createAction(String key, Action.Authority authority, Supplier<Float> targetCountSupplier, boolean autoTick)
     {
         KnownTargetAction action = new KnownTargetAction(blockling, key, authority, targetCountSupplier);
         actions.add(action);
@@ -167,7 +153,7 @@ public class BlocklingActions
      * @param autoTick whether to automatically tick the action.
      * @return the unknown target action.
      */
-    public @Nonnull AttackAction createAction(@Nonnull String key, @Nonnull Action.Authority authority, @Nonnull Supplier<Float> targetCountSupplier, @Nonnull Supplier<Float> handTargetCountSupplier, boolean autoTick)
+    public AttackAction createAction(String key, Action.Authority authority, Supplier<Float> targetCountSupplier, Supplier<Float> handTargetCountSupplier, boolean autoTick)
     {
         AttackAction action = new AttackAction(this, blockling, key, targetCountSupplier, handTargetCountSupplier);
         actions.add(action);
@@ -184,7 +170,7 @@ public class BlocklingActions
      * @return finds the action with the given key, null if not found.
      */
     @Nullable
-    public Action find(@Nonnull String key)
+    public Action find(String key)
     {
         return actions.stream().filter(action -> action.key.equals(key)).findFirst().orElse(null);
     }
@@ -196,6 +182,6 @@ public class BlocklingActions
     {
         // Auto tick the actions on their preferred side.
         // In the case of BOTH, only tick server side to prevent double ticking.
-        actionsToAutoTick.stream().filter(action -> action.isCorrectSide() && (action.authority != Action.Authority.BOTH || !blockling.level.isClientSide)).forEach(Action::tick);
+        actionsToAutoTick.stream().filter(action -> action.isCorrectSide() && (action.authority != Action.Authority.BOTH || !blockling.level().isClientSide())).forEach(Action::tick);
     }
 }

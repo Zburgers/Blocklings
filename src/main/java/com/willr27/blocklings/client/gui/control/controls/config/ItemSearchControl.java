@@ -1,6 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls.config;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import com.willr27.blocklings.Blocklings;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.ItemControl;
@@ -15,15 +16,12 @@ import com.willr27.blocklings.client.gui.control.event.events.input.MouseRelease
 import com.willr27.blocklings.client.gui.properties.GridDefinition;
 import com.willr27.blocklings.client.gui.properties.Visibility;
 import com.willr27.blocklings.client.gui.texture.Textures;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
@@ -32,25 +30,21 @@ import java.util.stream.Collectors;
 /**
  * A control used to search for and select an item.
  */
-@OnlyIn(Dist.CLIENT)
 class ItemSearchControl extends GridPanel
 {
     /**
      * The panel containing the list of items.
      */
-    @Nonnull
     private final FlowPanel itemsContainer;
 
     /**
      * The search field.
      */
-    @Nonnull
     private final TextFieldControl searchField;
 
     /**
      * The too many results message.
      */
-    @Nonnull
     private final TextBlockControl tooManyResultsMessage;
 
     /**
@@ -62,7 +56,6 @@ class ItemSearchControl extends GridPanel
     /**
      * The filter used to filter the items searchable items.
      */
-    @Nonnull
     private Predicate<Item> filter = item -> true;
 
     /**
@@ -122,12 +115,12 @@ class ItemSearchControl extends GridPanel
 
         tooManyResultsMessage = new TextBlockControl();
         tooManyResultsMessage.setWidthPercentage(1.0);
-        tooManyResultsMessage.setText(new BlocklingsTranslatableComponent("config.search.too_many_results"));
+        tooManyResultsMessage.setText(Blocklings.translate("config.search.too_many_results"));
         tooManyResultsMessage.setShouldRenderShadow(false);
         tooManyResultsMessage.setPadding(2.0, 1.0 ,2.0 ,1.0);
         tooManyResultsMessage.setVerticalContentAlignment(0.5);
 
-        searchField.eventBus.subscribe((BaseControl c, TextChangedEvent e) ->
+        searchField.eventBus.subscribe(TextChangedEvent.class, (BaseControl c, TextChangedEvent e) ->
         {
             updateItems(e.newText);
         });
@@ -140,7 +133,7 @@ class ItemSearchControl extends GridPanel
     }
 
     @Override
-    public void setVisibility(@Nonnull Visibility visibility)
+    public void setVisibility(Visibility visibility)
     {
         super.setVisibility(visibility);
 
@@ -150,7 +143,7 @@ class ItemSearchControl extends GridPanel
     /**
      * Updates the list of items.
      */
-    private void updateItems(@Nonnull String searchText)
+    private void updateItems(String searchText)
     {
         itemsContainer.clearChildren();
         tooManyResultsMessage.setParent(null);
@@ -158,7 +151,7 @@ class ItemSearchControl extends GridPanel
         int itemCount = 0;
         int missingItems = 0;
 
-        Iterable<Item> items = searchableItems == null ? Registry.ITEM : searchableItems;
+        Iterable<Item> items = searchableItems == null ? BuiltInRegistries.ITEM : searchableItems;
         List<Item> itemsToAdd = new ArrayList<>();
 
         for (Item item : items)
@@ -201,7 +194,7 @@ class ItemSearchControl extends GridPanel
             ItemControl itemControl = new ItemControl()
             {
                 @Override
-                public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                 {
                     renderTooltip(poseStack, mouseX, mouseY, getItemStack().getHoverName());
                 }
@@ -219,7 +212,7 @@ class ItemSearchControl extends GridPanel
                 }
 
                 @Override
-                protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                protected void onMouseReleased(MouseReleasedEvent e)
                 {
                     if (isPressed())
                     {
@@ -264,7 +257,6 @@ class ItemSearchControl extends GridPanel
     /**
      * @return the filter used to filter the items searchable items.
      */
-    @Nonnull
     public Predicate<Item> getFilter()
     {
         return filter;
@@ -275,7 +267,7 @@ class ItemSearchControl extends GridPanel
      *
      * @param filter the filter used to filter the items searchable items.
      */
-    public void setFilter(@Nonnull Predicate<Item> filter)
+    public void setFilter(Predicate<Item> filter)
     {
         this.filter = filter;
     }

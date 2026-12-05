@@ -10,9 +10,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraftforge.items.IItemHandler;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+import net.fabricmc.fabric.api.transfer.v1.transaction.Transaction;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 /**
@@ -25,13 +26,13 @@ public class BlocklingDepositContainerGoal extends BlocklingContainerGoal
      * @param blockling the blockling.
      * @param tasks     the blockling tasks.
      */
-    public BlocklingDepositContainerGoal(@Nonnull UUID taskId, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingDepositContainerGoal(UUID taskId, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(taskId, blockling, tasks);
     }
 
     @Override
-    protected boolean tryTransferItems(@Nonnull ContainerInfo containerInfo, boolean simulate)
+    protected boolean tryTransferItems(ContainerInfo containerInfo, boolean simulate)
     {
         BlockEntity tileEntity = containerAsTileEntity(containerInfo);
 
@@ -68,7 +69,7 @@ public class BlocklingDepositContainerGoal extends BlocklingContainerGoal
             // Loop through each selected side of the container (in priority order) and try to deposit the item in it.
             for (Direction direction : containerInfo.getSides())
             {
-                IItemHandler itemHandler = getItemHandler(tileEntity, direction);
+                Storage<ItemVariant> itemHandler = getItemStorage(tileEntity, direction);
 
                 // Something has probably gone wrong if the item handler is null, but we have to check.
                 if (itemHandler == null)
@@ -76,14 +77,10 @@ public class BlocklingDepositContainerGoal extends BlocklingContainerGoal
                     return false;
                 }
 
-                ItemStack remainingStack = new ItemStack(item, remainingDepositAmount);
-                int amountOfSpaceInContainerForItem = 0;
-
-                for (int i = 0; i < itemHandler.getSlots() && !remainingStack.isEmpty(); i++)
+                int amountOfSpaceInContainerForItem;
+                try (Transaction transaction = Transaction.openOuter())
                 {
-                    ItemStack remainderStack = itemHandler.insertItem(i, remainingStack, true);
-                    amountOfSpaceInContainerForItem += remainingStack.getCount() - remainderStack.getCount();
-                    remainingStack = remainderStack;
+                    amountOfSpaceInContainerForItem = (int) itemHandler.insert(ItemVariant.of(item), remainingDepositAmount, transaction);
                 }
 
                 // If there is no space in the container for the item then continue to the next direction.
@@ -127,30 +124,22 @@ public class BlocklingDepositContainerGoal extends BlocklingContainerGoal
                 int amountToDeposit = Math.min(remainingDepositAmount, amountOfSpaceInContainerForItem);
                 ItemStack stackLeftToDeposit = new ItemStack(item, amountToDeposit);
 
-                // Try take as many items as possible from the blockling's inventory.
-                ItemStack stackDeposited = inv.takeItem(stackLeftToDeposit, simulate);
-
-                // Calculate the amount of items we have taken.
-                int amountTaken = stackDeposited.getCount();
-
-                // If we have not taken any items then continue to the next direction.
-                if (amountTaken == 0)
+                ItemStack available = inv.takeItem(stackLeftToDeposit, true);
+                if (available.isEmpty()) continue;
+                int amountTaken;
+                try (Transaction transaction = Transaction.openOuter())
                 {
-                    continue;
-                }
-
-                // If we are not simulating then add the items to the container's inventory.
-                if (!simulate)
-                {
-                    for (int i = 0; i < itemHandler.getSlots() && !stackDeposited.isEmpty(); i++)
+                    amountTaken = (int) itemHandler.insert(ItemVariant.of(available), available.getCount(), transaction);
+                    if (amountTaken == 0)
                     {
-                        stackDeposited = itemHandler.insertItem(i, stackDeposited, false);
+                        continue;
                     }
-                }
-                else
-                {
-                    // If we are here then we are simulating and have deposited an item so can return true.
-                    return true;
+                    if (simulate)
+                    {
+                        return true;
+                    }
+                    inv.takeItem(available.copyWithCount(amountTaken), false);
+                    transaction.commit();
                 }
 
                 // Update the amount of items we have taken.

@@ -1,5 +1,6 @@
 package com.willr27.blocklings.entity.blockling.attribute.attributes.numbers;
 
+import net.minecraft.core.Holder;
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.attribute.Attribute;
@@ -7,8 +8,7 @@ import com.willr27.blocklings.entity.blockling.attribute.IModifier;
 import com.willr27.blocklings.entity.blockling.attribute.Operation;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -21,7 +21,7 @@ public abstract class NumberAttribute<T extends Number> extends Attribute<T>
      * The vanilla attribute to update when the number attribute changes.
      */
     @Nullable
-    protected net.minecraft.world.entity.ai.attributes.Attribute vanillaAttribute;
+    protected Holder<net.minecraft.world.entity.ai.attributes.Attribute> vanillaAttribute;
 
     /**
      * @param id the id of the attribute.
@@ -32,7 +32,7 @@ public abstract class NumberAttribute<T extends Number> extends Attribute<T>
      * @param displayStringNameSupplier the supplier used to provide the string representation of display name.
      * @param isEnabled whether the attribute is currently enabled.
      */
-    public NumberAttribute(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, T initialValue, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
+    public NumberAttribute(String id, String key, BlocklingEntity blockling, T initialValue, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
     {
         super(id, key, blockling, displayStringValueFunction, displayStringNameSupplier, isEnabled);
         this.value = initialValue;
@@ -42,7 +42,7 @@ public abstract class NumberAttribute<T extends Number> extends Attribute<T>
      * @return the vanilla attribute to update when the number attribute changes.
      */
     @Nullable
-    public net.minecraft.world.entity.ai.attributes.Attribute getVanillaAttribute()
+    public Holder<net.minecraft.world.entity.ai.attributes.Attribute> getVanillaAttribute()
     {
         return vanillaAttribute;
     }
@@ -50,7 +50,7 @@ public abstract class NumberAttribute<T extends Number> extends Attribute<T>
     /**
      * Sets the vanilla attribute to update when the number attribute changes.
      */
-    public void setVanillaAttribute(@Nullable net.minecraft.world.entity.ai.attributes.Attribute vanillaAttribute)
+    public void setVanillaAttribute(@Nullable Holder<net.minecraft.world.entity.ai.attributes.Attribute> vanillaAttribute)
     {
         removeFromVanillaAttribute();
 
@@ -70,7 +70,7 @@ public abstract class NumberAttribute<T extends Number> extends Attribute<T>
 
             if (this instanceof IModifier)
             {
-                vanillaAttributeInstance.removeModifier(id);
+                vanillaAttributeInstance.removeModifier(Blocklings.id(id.toString()));
             }
             else
             {
@@ -106,13 +106,13 @@ public abstract class NumberAttribute<T extends Number> extends Attribute<T>
             }
 
             // Remove the modifier it exists as you can't just set the value again.
-            vanillaAttributeInstance.removeModifier(id);
+            vanillaAttributeInstance.removeModifier(Blocklings.id(id.toString()));
 
             // Do not apply the modifier if it is not enabled.
             if (isEnabled())
             {
                 // Add the attribute modifier with the current value.
-                vanillaAttributeInstance.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(id, getDisplayStringNameSupplier().get(), getValue().doubleValue(), Operation.vanillaOperation(modifier.getOperation())));
+                vanillaAttributeInstance.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(Blocklings.id(id.toString()), getValue().doubleValue(), Operation.vanillaOperation(modifier.getOperation())));
             }
         }
         // If this is just a regular attribute, use it to set the base value for the vanilla attribute.

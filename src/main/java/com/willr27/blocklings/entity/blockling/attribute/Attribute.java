@@ -1,18 +1,18 @@
 package com.willr27.blocklings.entity.blockling.attribute;
 
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.network.BlocklingMessage;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.IReadWriteNBT;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -31,43 +31,36 @@ public abstract class Attribute<T> implements IReadWriteNBT
     /**
      * The id of the attribute.
      */
-    @Nonnull
     public final UUID id;
 
     /**
      * The key used to identify the attribute (for things like translation text components).
      */
-    @Nonnull
     public final String key;
 
     /**
      * The blockling the attribute applies to.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * The world the associated blockling is in.
      */
-    @Nonnull
     public final Level world;
 
     /**
      * The function used to provide the string representation of the value.
      */
-    @Nonnull
     public final Function<T, String> displayStringValueFunction;
 
     /**
      * The supplier used to provide the string representation of display name.
      */
-    @Nonnull
     public final Supplier<String> displayStringNameSupplier;
 
     /**
      * The list of callbacks that are called when the value changes.
      */
-    @Nonnull
     protected final List<Consumer<T>> updateCallbacks = new ArrayList<>();
 
     /**
@@ -86,7 +79,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
      * @param blockling the blockling.
      * @param isEnabled whether the attribute is currently enabled.
      */
-    public Attribute(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, boolean isEnabled)
+    public Attribute(String id, String key, BlocklingEntity blockling, boolean isEnabled)
     {
         this(id, key, blockling, null, null, isEnabled);
     }
@@ -99,19 +92,19 @@ public abstract class Attribute<T> implements IReadWriteNBT
      * @param displayStringNameSupplier the supplier used to provide the string representation of display name.
      * @param isEnabled whether the attribute is currently enabled.
      */
-    public Attribute(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
+    public Attribute(String id, String key, BlocklingEntity blockling, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
     {
         this.id = UUID.fromString(id);
         this.key = key;
         this.blockling = blockling;
-        this.world = blockling.level;
+        this.world = blockling.level();
         this.displayStringValueFunction = displayStringValueFunction == null ? (v) -> formatValue("%.1f") : displayStringValueFunction;
         this.displayStringNameSupplier = displayStringNameSupplier == null ? () -> createTranslation("name").getString() : displayStringNameSupplier;
         this.isEnabled = isEnabled;
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag attributeTag)
+    public CompoundTag writeToNBT(CompoundTag attributeTag)
     {
         attributeTag.putBoolean("is_enabled", isEnabled);
 
@@ -119,9 +112,9 @@ public abstract class Attribute<T> implements IReadWriteNBT
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag attributeTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag attributeTag, Version tagVersion)
     {
-        isEnabled = attributeTag.getBoolean("is_enabled");
+        isEnabled = attributeTag.getBooleanOr("is_enabled", false);
     }
 
     /**
@@ -129,7 +122,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
      *
      * @param buf the buffer to write to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         buf.writeBoolean(isEnabled);
     }
@@ -139,7 +132,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
      *
      * @param buf the buffer to read from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         isEnabled = buf.readBoolean();
     }
@@ -186,7 +179,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
      *
      * @param callback the callback to add.
      */
-    public void addUpdateCallback(@Nonnull Consumer<T> callback)
+    public void addUpdateCallback(Consumer<T> callback)
     {
         updateCallbacks.add(callback);
     }
@@ -195,8 +188,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
      * @param format the format string.
      * @return the attribute value formatted into the given string.
      */
-    @Nonnull
-    public String formatValue(@Nonnull String format)
+    public String formatValue(String format)
     {
         return String.format(format, getValue());
     }
@@ -242,7 +234,6 @@ public abstract class Attribute<T> implements IReadWriteNBT
     /**
      * @return the function used to provide the string representation of the value.
      */
-    @Nonnull
     public Function<T, String> getDisplayStringValueFunction()
     {
         return displayStringValueFunction;
@@ -251,7 +242,6 @@ public abstract class Attribute<T> implements IReadWriteNBT
     /**
      * @return the supplier used to provide the string representation of display name.
      */
-    @Nonnull
     public Supplier<String> getDisplayStringNameSupplier()
     {
         return displayStringNameSupplier;
@@ -262,22 +252,15 @@ public abstract class Attribute<T> implements IReadWriteNBT
      * @param objects the objects to be passed on to the string format.
      * @return a translation text component for the attribute.
      */
-    @Nonnull
-    public TranslatableComponent createTranslation(@Nonnull String key, @Nonnull Object... objects)
+    public MutableComponent createTranslation(String key, Object... objects)
     {
-        return new AttributeTranslatableComponent(this.key + "." + key, objects);
+        return Blocklings.translate("attribute." + this.key + "." + key, objects);
     }
 
     /**
      * Represents a translation text component for an attribute.
      */
-    public static class AttributeTranslatableComponent extends BlocklingsTranslatableComponent
-    {
-        public AttributeTranslatableComponent(String key, Object... objects)
-        {
-            super("attribute." + key, objects);
-        }
-    }
+
 
     /**
      * The message used to sync whether an attribute is enabled.
@@ -307,7 +290,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
          * @param index the index of the attribute.
          * @param isEnabled whether the attribute is enabled.
          */
-        public IsEnabledMessage(@Nonnull BlocklingEntity blockling, int index, boolean isEnabled)
+        public IsEnabledMessage(BlocklingEntity blockling, int index, boolean isEnabled)
         {
             super(blockling);
             this.index = index;
@@ -315,7 +298,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -324,7 +307,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -333,7 +316,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+        protected void handle(Player player, BlocklingEntity blockling)
         {
             blockling.getStats().attributes.get(index).setIsEnabled(isEnabled, false);
         }
@@ -367,7 +350,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
          * @param index the index of the attribute.
          * @param value the value of the attribute.
          */
-        public ValueMessage(@Nonnull BlocklingEntity blockling, int index, T value)
+        public ValueMessage(BlocklingEntity blockling, int index, T value)
         {
             super(blockling);
             this.index = index;
@@ -375,7 +358,7 @@ public abstract class Attribute<T> implements IReadWriteNBT
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -389,10 +372,10 @@ public abstract class Attribute<T> implements IReadWriteNBT
          *
          * @param buf the buffer to write to.
          */
-        protected abstract void encodeValue(@Nonnull FriendlyByteBuf buf);
+        protected abstract void encodeValue(FriendlyByteBuf buf);
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -406,10 +389,10 @@ public abstract class Attribute<T> implements IReadWriteNBT
          *
          * @param buf the buffer to read from.
          */
-        protected abstract void decodeValue(@Nonnull FriendlyByteBuf buf);
+        protected abstract void decodeValue(FriendlyByteBuf buf);
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+        protected void handle(Player player, BlocklingEntity blockling)
         {
             ((Attribute<T>) blockling.getStats().attributes.get(index)).setValue(value, false);
         }

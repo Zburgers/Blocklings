@@ -1,6 +1,6 @@
 package com.willr27.blocklings.client.gui.control;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.event.events.*;
 import com.willr27.blocklings.client.gui.properties.*;
 import com.willr27.blocklings.client.gui.control.controls.ScreenControl;
@@ -9,35 +9,27 @@ import com.willr27.blocklings.client.gui.util.Colour;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
 import com.willr27.blocklings.util.DoubleUtil;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 /**
  * A base class for {@link Control}. Used to reduce the size of {@link Control}.
  */
-@OnlyIn(Dist.CLIENT)
 public abstract class BaseControl extends GuiControl
 {
-    @Nonnull
     public static final Random random = new Random();
 
-    @Nonnull
     public final ControlEventBus eventBus = new ControlEventBus();
 
     /**
      * The event bus that events fired on the screen are forwarded to.
      */
-    @Nonnull
     public final ControlEventBus screenEventBus = new ControlEventBus();
 
     /**
      * A string used as a debug name for this control.
      */
-    @Nonnull
     private String debugName = "Control";
 
     private boolean isMeasuring = false;
@@ -47,21 +39,15 @@ public abstract class BaseControl extends GuiControl
     @Nullable
     private BaseControl parent = null;
 
-    @Nonnull
     private final LinkedList<BaseControl> children = new LinkedList<>();
 
-    @Nonnull
     private final Scale innerScale = new Scale(1.0, 1.0);
 
-    @Nonnull
     private final Size desiredSize = new Size(0.0, 0.0);
 
-    @Nonnull
     private final Size minSize = new Size(0.0, 0.0);
-    @Nonnull
     private final Size maxSize = new Size(Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY);
 
-    @Nonnull
     private final Size size = new Size(desiredSize.width, desiredSize.height);
 
     private boolean shouldFitWidthToContent = false;
@@ -74,19 +60,15 @@ public abstract class BaseControl extends GuiControl
     @Nullable
     private Double heightPercentage = null;
 
-    @Nonnull
     private final Margin margin = new Margin(0.0, 0.0, 0.0, 0.0);
 
-    @Nonnull
     private final Padding padding = new Padding(0.0, 0.0, 0.0, 0.0);
 
-    @Nonnull
     private final Position position = new Position(0.0, 0.0);
 
     /**
      * The position of the control before it was dragged.
      */
-    @Nonnull
     private final Position preDragPosition = new Position(0.0, 0.0);
 
     private boolean shouldSnapToScreenCoords = false;
@@ -103,20 +85,16 @@ public abstract class BaseControl extends GuiControl
     @Nullable
     private Double verticalContentAlignment = null;
 
-    @Nonnull
     private final Offset scroll = new Offset(0.0, 0.0);
 
-    @Nonnull
     private final Offset minScroll = new Offset(0.0, 0.0);
 
-    @Nonnull
     private final Offset maxScroll = new Offset(0.0, 0.0);
 
     private boolean canScrollHorizontally = false;
 
     private boolean canScrollVertically = false;
 
-    @Nonnull
     private Visibility visibility = Visibility.VISIBLE;
 
     private boolean isHoverable = true;
@@ -164,10 +142,8 @@ public abstract class BaseControl extends GuiControl
 
     private double renderZ = 0.0;
 
-    @Nonnull
     private Colour foregroundColour = new Colour(0xffffffff);
 
-    @Nonnull
     private Colour backgroundColour = new Colour(0x00000000);
 
     /**
@@ -216,12 +192,12 @@ public abstract class BaseControl extends GuiControl
     public abstract void forwardTick();
     public abstract void onTick();
 
-    public abstract void forwardRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks);
-    protected abstract void onRenderUpdate(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks);
-    protected abstract void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks);
-    public abstract void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks);
+    public abstract void forwardRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks);
+    protected abstract void onRenderUpdate(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks);
+    protected abstract void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks);
+    public abstract void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks);
 
-    public abstract void forwardHover(@Nonnull TryHoverEvent e);
+    public abstract void forwardHover(TryHoverEvent e);
     public abstract void onHoverEnter();
     public abstract void onHoverExit();
 
@@ -231,47 +207,47 @@ public abstract class BaseControl extends GuiControl
     public abstract void onFocused();
     public abstract void onUnfocused();
 
-    public abstract void forwardTryDrag(@Nonnull TryDragEvent e);
+    public abstract void forwardTryDrag(TryDragEvent e);
     public abstract void onDragStart(double mouseX, double mouseY);
     public abstract void onDrag(double mouseX, double mouseY, float partialTicks);
     public abstract void onDragEnd();
 
-    abstract public void forwardGlobalMouseClicked(@Nonnull MouseClickedEvent e);
-    abstract protected void onGlobalMouseClicked(@Nonnull MouseClickedEvent e);
-    abstract public void forwardMouseClicked(@Nonnull MouseClickedEvent e);
-    abstract protected void onMouseClicked(@Nonnull MouseClickedEvent e);
+    abstract public void forwardGlobalMouseClicked(MouseClickedEvent e);
+    abstract protected void onGlobalMouseClicked(MouseClickedEvent e);
+    abstract public void forwardMouseClicked(MouseClickedEvent e);
+    abstract protected void onMouseClicked(MouseClickedEvent e);
 
-    abstract public void forwardGlobalMouseReleased(@Nonnull MouseReleasedEvent e);
-    abstract protected void onGlobalMouseReleased(@Nonnull MouseReleasedEvent e);
-    abstract public void forwardMouseReleased(@Nonnull MouseReleasedEvent e);
-    abstract protected void onMouseReleased(@Nonnull MouseReleasedEvent e);
+    abstract public void forwardGlobalMouseReleased(MouseReleasedEvent e);
+    abstract protected void onGlobalMouseReleased(MouseReleasedEvent e);
+    abstract public void forwardMouseReleased(MouseReleasedEvent e);
+    abstract protected void onMouseReleased(MouseReleasedEvent e);
 
-    abstract public void forwardGlobalMouseScrolled(@Nonnull MouseScrolledEvent e);
-    abstract protected void onGlobalMouseScrolled(@Nonnull MouseScrolledEvent e);
-    abstract public void forwardMouseScrolled(@Nonnull MouseScrolledEvent e);
-    abstract public void onMouseScrolled(@Nonnull MouseScrolledEvent e);
+    abstract public void forwardGlobalMouseScrolled(MouseScrolledEvent e);
+    abstract protected void onGlobalMouseScrolled(MouseScrolledEvent e);
+    abstract public void forwardMouseScrolled(MouseScrolledEvent e);
+    abstract public void onMouseScrolled(MouseScrolledEvent e);
 
-    abstract public void forwardGlobalKeyPressed(@Nonnull KeyPressedEvent e);
-    abstract protected void onGlobalKeyPressed(@Nonnull KeyPressedEvent e);
-    abstract public void forwardKeyPressed(@Nonnull KeyPressedEvent e);
-    abstract protected void onKeyPressed(@Nonnull KeyPressedEvent e);
+    abstract public void forwardGlobalKeyPressed(KeyPressedEvent e);
+    abstract protected void onGlobalKeyPressed(KeyPressedEvent e);
+    abstract public void forwardKeyPressed(KeyPressedEvent e);
+    abstract protected void onKeyPressed(KeyPressedEvent e);
 
-    abstract public void forwardGlobalKeyReleased(@Nonnull KeyReleasedEvent e);
-    abstract protected void onGlobalKeyReleased(@Nonnull KeyReleasedEvent e);
-    abstract public void forwardKeyReleased(@Nonnull KeyReleasedEvent e);
-    abstract protected void onKeyReleased(@Nonnull KeyReleasedEvent e);
+    abstract public void forwardGlobalKeyReleased(KeyReleasedEvent e);
+    abstract protected void onGlobalKeyReleased(KeyReleasedEvent e);
+    abstract public void forwardKeyReleased(KeyReleasedEvent e);
+    abstract protected void onKeyReleased(KeyReleasedEvent e);
 
-    abstract public void forwardGlobalCharTyped(@Nonnull CharTypedEvent e);
-    abstract protected void onGlobalCharTyped(@Nonnull CharTypedEvent e);
-    abstract public void forwardCharTyped(@Nonnull CharTypedEvent e);
-    abstract protected void onCharTyped(@Nonnull CharTypedEvent e);
+    abstract public void forwardGlobalCharTyped(CharTypedEvent e);
+    abstract protected void onGlobalCharTyped(CharTypedEvent e);
+    abstract public void forwardCharTyped(CharTypedEvent e);
+    abstract protected void onCharTyped(CharTypedEvent e);
 
-    abstract protected void onChildDesiredSizeChanged(@Nonnull BaseControl child);
-    abstract protected void onChildSizeChanged(@Nonnull BaseControl child);
-    abstract protected void onChildMarginChanged(@Nonnull BaseControl child);
-    abstract protected void onChildPositionSizeChanged(@Nonnull BaseControl child);
-    abstract protected void onChildAlignmentChanged(@Nonnull BaseControl child);
-    abstract protected void onChildVisiblityChanged(@Nonnull BaseControl child);
+    abstract protected void onChildDesiredSizeChanged(BaseControl child);
+    abstract protected void onChildSizeChanged(BaseControl child);
+    abstract protected void onChildMarginChanged(BaseControl child);
+    abstract protected void onChildPositionSizeChanged(BaseControl child);
+    abstract protected void onChildAlignmentChanged(BaseControl child);
+    abstract protected void onChildVisiblityChanged(BaseControl child);
 
     abstract public boolean contains(double pixelX, double pixelY);
 
@@ -415,7 +391,6 @@ public abstract class BaseControl extends GuiControl
     /**
      * @return the children list.
      */
-    @Nonnull
     public List<BaseControl> getChildren()
     {
         return children;
@@ -424,7 +399,6 @@ public abstract class BaseControl extends GuiControl
     /**
      * @return a copy of the children list.
      */
-    @Nonnull
     public List<BaseControl> getChildrenCopy()
     {
         return new ArrayList<>(children);
@@ -433,7 +407,6 @@ public abstract class BaseControl extends GuiControl
     /**
      * @return a copy of the children list, but in reverse order.
      */
-    @Nonnull
     public List<BaseControl> getReverseChildrenCopy()
     {
         List<BaseControl> reverseChildren = new ArrayList<>(children);
@@ -446,7 +419,7 @@ public abstract class BaseControl extends GuiControl
      * @param child the child to check.
      * @return true if the given control is a child of this control.
      */
-    public boolean isChild(@Nonnull BaseControl child)
+    public boolean isChild(BaseControl child)
     {
         return getChildren().contains(child);
     }
@@ -457,7 +430,7 @@ public abstract class BaseControl extends GuiControl
      *
      * @param child the control to add.
      */
-    public void addChild(@Nonnull BaseControl child)
+    public void addChild(BaseControl child)
     {
         if (getChildren().contains(child))
         {
@@ -489,7 +462,7 @@ public abstract class BaseControl extends GuiControl
      * @param controlToInsert the control to insert.
      * @param controlToInsertBefore the control to insert before.
      */
-    public void insertChildBefore(@Nonnull BaseControl controlToInsert, @Nonnull BaseControl controlToInsertBefore)
+    public void insertChildBefore(BaseControl controlToInsert, BaseControl controlToInsertBefore)
     {
         int beforeIndex = children.indexOf(controlToInsertBefore);
 
@@ -520,7 +493,7 @@ public abstract class BaseControl extends GuiControl
      * @param controlToInsert the control to insert
      * @param controlToInsertAfter the control to insert after.
      */
-    public void insertChildAfter(@Nonnull BaseControl controlToInsert, @Nonnull BaseControl controlToInsertAfter)
+    public void insertChildAfter(BaseControl controlToInsert, BaseControl controlToInsertAfter)
     {
         int afterIndex = children.indexOf(controlToInsertAfter);
 
@@ -560,7 +533,7 @@ public abstract class BaseControl extends GuiControl
      * @param controlToInsert the control to insert.
      * @param index the index to insert the control at.
      */
-    public void insertChildAt(@Nonnull BaseControl controlToInsert, int index)
+    public void insertChildAt(BaseControl controlToInsert, int index)
     {
         if (index < 0 || index > children.size())
         {
@@ -605,7 +578,7 @@ public abstract class BaseControl extends GuiControl
      *
      * @param controlToInsert the control to insert.
      */
-    public void insertChildFirst(@Nonnull BaseControl controlToInsert)
+    public void insertChildFirst(BaseControl controlToInsert)
     {
         insertChildAt(controlToInsert, 0);
     }
@@ -617,7 +590,7 @@ public abstract class BaseControl extends GuiControl
      *
      * @param controlToInsert the control to insert.
      */
-    public void insertChildLast(@Nonnull BaseControl controlToInsert)
+    public void insertChildLast(BaseControl controlToInsert)
     {
         insertChildAt(controlToInsert, children.contains(controlToInsert) ? children.size() - 1 : children.size());
     }
@@ -789,7 +762,6 @@ public abstract class BaseControl extends GuiControl
         return getParent() != null ? getParent().getScreen() : null;
     }
 
-    @Nonnull
     public Scale getInnerScale()
     {
         return new Scale(innerScale);
@@ -819,7 +791,6 @@ public abstract class BaseControl extends GuiControl
         markArrangeDirty(true);
     }
 
-    @Nonnull
     public Size getDesiredSize()
     {
         return new Size(desiredSize);
@@ -854,7 +825,7 @@ public abstract class BaseControl extends GuiControl
         }
     }
 
-    public void setDesiredSize(@Nonnull Size desiredSize)
+    public void setDesiredSize(Size desiredSize)
     {
         setDesiredSize(desiredSize.width, desiredSize.height);
     }
@@ -879,7 +850,6 @@ public abstract class BaseControl extends GuiControl
         setDesiredSize(desiredSize.width, desiredHeight);
     }
 
-    @Nonnull
     public Size getMinSize()
     {
         return new Size(minSize);
@@ -901,7 +871,7 @@ public abstract class BaseControl extends GuiControl
         markMeasureDirty(true);
     }
 
-    public void setMinSize(@Nonnull Size minSize)
+    public void setMinSize(Size minSize)
     {
         setMinSize(minSize.width, minSize.height);
     }
@@ -926,7 +896,6 @@ public abstract class BaseControl extends GuiControl
         setMinSize(minSize.width, minHeight);
     }
 
-    @Nonnull
     public Size getMaxSize()
     {
         return new Size(maxSize);
@@ -948,7 +917,7 @@ public abstract class BaseControl extends GuiControl
         markMeasureDirty(true);
     }
 
-    public void setMaxSize(@Nonnull Size maxSize)
+    public void setMaxSize(Size maxSize)
     {
         setMaxSize(maxSize.width, maxSize.height);
     }
@@ -973,13 +942,11 @@ public abstract class BaseControl extends GuiControl
         setMaxSize(maxSize.width, maxHeight);
     }
 
-    @Nonnull
     public Size getSize()
     {
         return new Size(size);
     }
 
-    @Nonnull
     public Size getPixelSize()
     {
         return new Size(getPixelWidth(), getPixelHeight());
@@ -1019,7 +986,7 @@ public abstract class BaseControl extends GuiControl
         eventBus.post(this, new SizeChangedEvent(oldWidth, oldHeight));
     }
 
-    public void setSize(@Nonnull Size size)
+    public void setSize(Size size)
     {
         setSize(size.width, size.height);
     }
@@ -1165,13 +1132,11 @@ public abstract class BaseControl extends GuiControl
         }
     }
 
-    @Nonnull
     public Margin getMargin()
     {
         return new Margin(margin);
     }
 
-    @Nonnull
     public Margin getPixelMargin()
     {
         return new Margin(margin.left * getPixelScaleX(), margin.top * getPixelScaleY(), margin.right * getPixelScaleX(), margin.bottom * getPixelScaleY());
@@ -1215,7 +1180,7 @@ public abstract class BaseControl extends GuiControl
         setMargins(margin, margin, margin, margin);
     }
 
-    public void setMargins(@Nonnull Margin margin)
+    public void setMargins(Margin margin)
     {
         setMargins(margin.left, margin.top, margin.right, margin.bottom);
     }
@@ -1240,13 +1205,11 @@ public abstract class BaseControl extends GuiControl
         setMargins(margin.left, margin.top, margin.right, bottom);
     }
 
-    @Nonnull
     public Padding getPadding()
     {
         return padding;
     }
 
-    @Nonnull
     public Padding getPixelPadding()
     {
         return new Padding(padding.left * getPixelScaleX(), padding.top * getPixelScaleY(), padding.right * getPixelScaleX(), padding.bottom * getPixelScaleY());
@@ -1303,7 +1266,7 @@ public abstract class BaseControl extends GuiControl
         setPadding(padding, padding, padding, padding);
     }
 
-    public void setPadding(@Nonnull Padding padding)
+    public void setPadding(Padding padding)
     {
         setPadding(padding.left, padding.top, padding.right, padding.bottom);
     }
@@ -1328,7 +1291,6 @@ public abstract class BaseControl extends GuiControl
         setPadding(getPadding().left, getPadding().top, getPadding().right, padding);
     }
 
-    @Nonnull
     public Position getPosition()
     {
         return new Position(position);
@@ -1355,7 +1317,7 @@ public abstract class BaseControl extends GuiControl
         eventBus.post(this, new PositionChangedEvent(oldX, oldY));
     }
 
-    public void setPosition(@Nonnull Position position)
+    public void setPosition(Position position)
     {
         setPosition(position.x, position.y);
     }
@@ -1662,7 +1624,7 @@ public abstract class BaseControl extends GuiControl
         markArrangeDirty(true);
     }
 
-    public double getHorizontalAlignmentFor(@Nonnull BaseControl control)
+    public double getHorizontalAlignmentFor(BaseControl control)
     {
         if (isChild(control))
         {
@@ -1679,7 +1641,7 @@ public abstract class BaseControl extends GuiControl
         return 0.0;
     }
 
-    public double getVerticalAlignmentFor(@Nonnull BaseControl control)
+    public double getVerticalAlignmentFor(BaseControl control)
     {
         if (isChild(control))
         {
@@ -1696,7 +1658,6 @@ public abstract class BaseControl extends GuiControl
         return 0.0;
     }
 
-    @Nonnull
     public Offset getScroll()
     {
         return new Offset(scroll);
@@ -1716,7 +1677,7 @@ public abstract class BaseControl extends GuiControl
         scroll.y = y;
     }
 
-    public void setScroll(@Nonnull Offset offset)
+    public void setScroll(Offset offset)
     {
         setScroll(offset.x, offset.y);
     }
@@ -1841,7 +1802,6 @@ public abstract class BaseControl extends GuiControl
         setScrollY(getScrollY() + (getMaxScrollY() - getMinScrollY()) * percent);
     }
 
-    @Nonnull
     public Offset getMinScroll()
     {
         return new Offset(minScroll);
@@ -1860,7 +1820,7 @@ public abstract class BaseControl extends GuiControl
         setScroll(getScroll());
     }
 
-    public void setMinScroll(@Nonnull Offset offset)
+    public void setMinScroll(Offset offset)
     {
         setMinScroll(offset.x, offset.y);
     }
@@ -1885,7 +1845,6 @@ public abstract class BaseControl extends GuiControl
         setMinScroll(getMinScrollX(), y);
     }
 
-    @Nonnull
     public Offset getMaxScroll()
     {
         return new Offset(maxScroll);
@@ -1904,7 +1863,7 @@ public abstract class BaseControl extends GuiControl
         setScroll(getScroll());
     }
 
-    public void setMaxScroll(@Nonnull Offset offset)
+    public void setMaxScroll(Offset offset)
     {
         setMaxScroll(offset.x, offset.y);
     }
@@ -2251,13 +2210,12 @@ public abstract class BaseControl extends GuiControl
         return getParent().isCollapsedOrAncestor();
     }
 
-    @Nonnull
     public Visibility getVisibility()
     {
         return visibility;
     }
 
-    public void setVisibility(@Nonnull Visibility visibility)
+    public void setVisibility(Visibility visibility)
     {
         if (this.visibility == visibility)
         {
@@ -2389,7 +2347,6 @@ public abstract class BaseControl extends GuiControl
         this.renderZ = renderZ;
     }
 
-    @Nonnull
     public Colour getForegroundColour()
     {
         return foregroundColour;
@@ -2400,7 +2357,7 @@ public abstract class BaseControl extends GuiControl
         return foregroundColour.argb();
     }
 
-    public void setForegroundColour(@Nonnull Colour foregroundColour)
+    public void setForegroundColour(Colour foregroundColour)
     {
         this.foregroundColour = foregroundColour;
     }
@@ -2410,7 +2367,6 @@ public abstract class BaseControl extends GuiControl
         setForegroundColour(new Colour(foregroundColour));
     }
 
-    @Nonnull
     public Colour getBackgroundColour()
     {
         return backgroundColour;
@@ -2421,7 +2377,7 @@ public abstract class BaseControl extends GuiControl
         return backgroundColour.argb();
     }
 
-    public void setBackgroundColour(@Nonnull Colour backgroundColour)
+    public void setBackgroundColour(Colour backgroundColour)
     {
         this.backgroundColour = backgroundColour;
     }
@@ -2517,13 +2473,12 @@ public abstract class BaseControl extends GuiControl
     	return random.nextInt(max);
     }
 
-    @Nonnull
     public String getDebugName()
     {
         return debugName + "   " + getClass().getSimpleName();
     }
 
-    public void setDebugName(@Nonnull String debugName)
+    public void setDebugName(String debugName)
     {
         this.debugName = debugName;
     }

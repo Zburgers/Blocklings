@@ -1,15 +1,16 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.combat;
 
+import net.minecraft.world.entity.EntityTypes;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.BlocklingHand;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 /**
@@ -22,11 +23,11 @@ public class BlocklingMeleeAttackHuntGoal extends BlocklingMeleeAttackGoal
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingMeleeAttackHuntGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingMeleeAttackHuntGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
-        whitelists.get(0).setEntry(Registry.ENTITY_TYPE.getKey(EntityType.VILLAGER), false, false);
+        whitelists.get(0).setEntry(BuiltInRegistries.ENTITY_TYPE.getKey(EntityTypes.VILLAGER), false, false);
     }
 
     @Override
@@ -63,7 +64,7 @@ public class BlocklingMeleeAttackHuntGoal extends BlocklingMeleeAttackGoal
     }
 
     @Override
-    protected void attack(@Nonnull LivingEntity target, @Nonnull BlocklingHand attackingHand)
+    protected void attack(LivingEntity target, BlocklingHand attackingHand)
     {
         blockling.wasLastAttackHunt = true;
 

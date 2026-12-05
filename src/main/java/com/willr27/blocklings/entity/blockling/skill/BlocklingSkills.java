@@ -10,7 +10,6 @@ import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -23,11 +22,11 @@ public class BlocklingSkills implements IReadWriteNBT
 {
     public static class Groups
     {
-        @Nonnull public static final SkillGroupInfo GENERAL = new SkillGroupInfo("cf5f4d12-03c1-475c-a4a6-fee8484e8ec4", "general", Textures.Skills.General.TILES);
-        @Nonnull public static final SkillGroupInfo COMBAT = new SkillGroupInfo("adfab53d-03e7-47e1-8dbe-cf40ee597045", "combat", Textures.Skills.Combat.TILES);
-        @Nonnull public static final SkillGroupInfo MINING = new SkillGroupInfo("c28f70f5-e775-489f-ba08-5d53d1e4200f", "mining", Textures.Skills.Mining.TILES);
-        @Nonnull public static final SkillGroupInfo WOODCUTTING = new SkillGroupInfo("2297bd04-0ea9-401f-a690-9774a9785f75", "woodcutting", Textures.Skills.Woodcutting.TILES);
-        @Nonnull public static final SkillGroupInfo FARMING = new SkillGroupInfo("e71f5788-1a88-41df-8311-c397d5174d51", "farming", Textures.Skills.Farming.TILES);
+        public static final SkillGroupInfo GENERAL = new SkillGroupInfo("cf5f4d12-03c1-475c-a4a6-fee8484e8ec4", "general", Textures.Skills.General.TILES);
+        public static final SkillGroupInfo COMBAT = new SkillGroupInfo("adfab53d-03e7-47e1-8dbe-cf40ee597045", "combat", Textures.Skills.Combat.TILES);
+        public static final SkillGroupInfo MINING = new SkillGroupInfo("c28f70f5-e775-489f-ba08-5d53d1e4200f", "mining", Textures.Skills.Mining.TILES);
+        public static final SkillGroupInfo WOODCUTTING = new SkillGroupInfo("2297bd04-0ea9-401f-a690-9774a9785f75", "woodcutting", Textures.Skills.Woodcutting.TILES);
+        public static final SkillGroupInfo FARMING = new SkillGroupInfo("e71f5788-1a88-41df-8311-c397d5174d51", "farming", Textures.Skills.Farming.TILES);
     }
 
     /**
@@ -36,7 +35,7 @@ public class BlocklingSkills implements IReadWriteNBT
      * @param skill the skill that has been unlocked.
      * @param whitelistId the whitelist id to unlock.
      */
-    public static void unlockExistingWhitelists(@Nonnull Skill skill, @Nonnull String whitelistId)
+    public static void unlockExistingWhitelists(Skill skill, String whitelistId)
     {
         skill.blockling.getTasks().getPrioritisedTasks().forEach(task ->
         {
@@ -56,19 +55,17 @@ public class BlocklingSkills implements IReadWriteNBT
     /**
      * The blockling.
      */
-    @Nonnull
     private final BlocklingEntity blockling;
 
     /**
      * The list of skill groups.
      */
-    @Nonnull
     private final List<SkillGroup> skillGroups = new ArrayList<>();
 
     /**
      * @param blockling the blockling.
      */
-    public BlocklingSkills(@Nonnull BlocklingEntity blockling)
+    public BlocklingSkills(BlocklingEntity blockling)
     {
         this.blockling = blockling;
 
@@ -104,7 +101,7 @@ public class BlocklingSkills implements IReadWriteNBT
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag skillsTag)
+    public CompoundTag writeToNBT(CompoundTag skillsTag)
     {
         for (SkillGroup skillGroup : skillGroups)
         {
@@ -126,7 +123,7 @@ public class BlocklingSkills implements IReadWriteNBT
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag skillsTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag skillsTag, Version tagVersion)
     {
         for (SkillGroup skillGroup : skillGroups)
         {
@@ -146,7 +143,7 @@ public class BlocklingSkills implements IReadWriteNBT
                     continue;
                 }
 
-                skill.setState(Skill.State.values()[skillTag.getInt("state")], false);
+                skill.setState(Skill.State.values()[skillTag.getIntOr("state", 0)], false);
             }
         }
     }
@@ -156,7 +153,7 @@ public class BlocklingSkills implements IReadWriteNBT
      *
      * @param buf the buffer to write to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         for (SkillGroup skillGroup : skillGroups)
         {
@@ -172,7 +169,7 @@ public class BlocklingSkills implements IReadWriteNBT
      *
      * @param buf the buffer to read from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         for (SkillGroup skillGroup : skillGroups)
         {
@@ -197,8 +194,7 @@ public class BlocklingSkills implements IReadWriteNBT
     /**
      * @return the instance of the skill group containing the given skill info.
      */
-    @Nonnull
-    public SkillGroup findGroup(@Nonnull SkillInfo skillInfo)
+    public SkillGroup findGroup(SkillInfo skillInfo)
     {
         return skillGroups.stream().filter(group -> group.getSkills().stream().filter(skill -> skill.info == skillInfo).findFirst().orElse(null) != null).findFirst().get();
     }
@@ -207,8 +203,7 @@ public class BlocklingSkills implements IReadWriteNBT
      *
      * @return the instance of the group for the given group info.
      */
-    @Nonnull
-    public SkillGroup getGroup(@Nonnull SkillGroupInfo groupInfo)
+    public SkillGroup getGroup(SkillGroupInfo groupInfo)
     {
         return getGroup(groupInfo.id);
     }
@@ -216,8 +211,7 @@ public class BlocklingSkills implements IReadWriteNBT
     /**
      * @return the instance of the group for the given group info id.
      */
-    @Nonnull
-    public SkillGroup getGroup(@Nonnull UUID groupId)
+    public SkillGroup getGroup(UUID groupId)
     {
         return skillGroups.stream().filter(group -> group.info.id.equals(groupId)).findFirst().get();
     }
@@ -225,8 +219,7 @@ public class BlocklingSkills implements IReadWriteNBT
     /**
      * @return the instance of the skill for the given skill info.
      */
-    @Nonnull
-    public Skill getSkill(@Nonnull SkillInfo skillInfo)
+    public Skill getSkill(SkillInfo skillInfo)
     {
         return findGroup(skillInfo).getSkill(skillInfo);
     }

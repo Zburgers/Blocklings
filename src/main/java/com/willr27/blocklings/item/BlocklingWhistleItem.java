@@ -2,292 +2,128 @@ package com.willr27.blocklings.item;
 
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.sound.BlocklingsSounds;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraft.network.chat.TranslatableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.entity.TransientEntitySectionManager;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
+import org.jspecify.annotations.Nullable;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
-import java.util.*;
-import java.util.List;
+import java.util.Collections;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
 
-/**
- * An item used to return a blockling back to the owner.
- */
+/** Returns a bound, loaded Blockling to its owner. */
 public class BlocklingWhistleItem extends Item
 {
-    /**
-     * The key used by a blockling whistle stack to reference a blockling uuid.
-     */
-    @Nonnull
-    public static final String BLOCKLING_UUID_KEY = "blockling_uuid";
+    private static final String BLOCKLING_UUID_KEY = "blockling_uuid";
+    private static final String BLOCKLING_NAME_KEY = "blockling_name";
+    private static final Map<BlocklingEntity, Set<ItemStack>> WHISTLES = new WeakHashMap<>();
 
-    /**
-     * The key used by a blockling whistle stack to store the blockling's name.
-     */
-    @Nonnull
-    public static final String BLOCKLING_NAME_KEY = "blockling_name";
-
-    /**
-     * Maps the instances of blocklings to their respective blockling whistles.
-     */
-    @Nonnull
-    public static final Map<BlocklingEntity, Set<ItemStack>> BLOCKLINGS_TO_WHISTLES = new HashMap<>();
-
-    /**
-     * Default constructor.
-     */
-    public BlocklingWhistleItem()
+    public BlocklingWhistleItem(Properties properties)
     {
-        super(new Properties()
-                .tab(CreativeModeTab.TAB_MISC)
-                .stacksTo(1)
-                .durability(64)
-                .setNoRepair());
+        super(properties.durability(64));
     }
 
-    /**
-     * Sets the blockling the whistle points to.
-     *
-     * @param stack the stack to set the blockling on.
-     * @param blockling the blockling to apply to the whistle.
-     */
-    public static void setBlockling(@Nonnull ItemStack stack, @Nonnull BlocklingEntity blockling)
+    public static void setBlockling(ItemStack stack, BlocklingEntity blockling)
     {
-        CompoundTag tag = stack.getOrCreateTag();
-        tag.putUUID(BLOCKLING_UUID_KEY, blockling.getUUID());
-
-        addStackToMap(blockling, stack);
+        if (!blockling.level().isClientSide())
+        {
+            CustomData.update(DataComponents.CUSTOM_DATA, stack, data ->
+            {
+                data.store(BLOCKLING_UUID_KEY, UUIDUtil.CODEC, blockling.getUUID());
+                data.putString(BLOCKLING_NAME_KEY, blockling.getName().getString());
+            });
+            remember(blockling, stack);
+        }
     }
 
-    /**
-     * Adds the given whistle to the set of blockling whistles associated with the given blockling.
-     *
-     * @param blockling the blockling to associate the whistle with.
-     * @param stack the stack to be associated with the given blockling.
-     */
-    public static void addStackToMap(@Nonnull BlocklingEntity blockling, @Nonnull ItemStack stack)
+    private static void remember(BlocklingEntity blockling, ItemStack stack)
     {
-        Set<ItemStack> stacks = BLOCKLINGS_TO_WHISTLES.getOrDefault(blockling, new HashSet<>());
-        stacks.add(stack);
-        BLOCKLINGS_TO_WHISTLES.put(blockling, stacks);
+        WHISTLES.computeIfAbsent(blockling, key -> Collections.newSetFromMap(new WeakHashMap<>())).add(stack);
     }
 
-    /**
-     * Called when the blockling is destroyed from the world.
-     * This should not be called every time the blockling is removed.
-     * Only when the blockling is permanently removed from the world (e.g. death, packling).
-     */
-    public static void onBlocklingDestroyed(@Nonnull BlocklingEntity blockling)
+    public static void onBlocklingDestroyed(BlocklingEntity blockling)
     {
-        Set<ItemStack> stacks = BLOCKLINGS_TO_WHISTLES.get(blockling);
-
+        Set<ItemStack> stacks = WHISTLES.remove(blockling);
         if (stacks != null)
         {
             for (ItemStack stack : stacks)
             {
-                CompoundTag stackTag = stack.getTag();
-
-                if (stackTag != null)
+                if (data(stack).read(BLOCKLING_UUID_KEY, UUIDUtil.CODEC).filter(blockling.getUUID()::equals).isPresent())
                 {
-                    stackTag.remove(BLOCKLING_UUID_KEY);
-                    stackTag.remove(BLOCKLING_NAME_KEY);
+                    CustomData.update(DataComponents.CUSTOM_DATA, stack, tag ->
+                    {
+                        tag.remove(BLOCKLING_UUID_KEY);
+                        tag.remove(BLOCKLING_NAME_KEY);
+                    });
                 }
             }
         }
-
-        BLOCKLINGS_TO_WHISTLES.remove(blockling);
     }
 
-    @Nonnull
+    private static CompoundTag data(ItemStack stack)
+    {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+    }
+
+    public static @Nullable BlocklingEntity findBlockling(ItemStack stack, Level level)
+    {
+        return data(stack).read(BLOCKLING_UUID_KEY, UUIDUtil.CODEC).map(level::getEntity)
+                .filter(BlocklingEntity.class::isInstance).map(BlocklingEntity.class::cast).orElse(null);
+    }
+
     @Override
-    public InteractionResultHolder<ItemStack> use(@Nonnull Level world, Player player, @Nonnull InteractionHand hand)
+    public InteractionResult use(Level world, Player player, InteractionHand hand)
     {
         ItemStack stack = player.getItemInHand(hand);
-
-        if (world instanceof ServerLevel)
+        if (world instanceof ServerLevel level)
         {
-            ServerLevel serverWorld = (ServerLevel) world;
-
-            if (stack.hasTag())
+            BlocklingEntity blockling = findBlockling(stack, level);
+            if (blockling != null && blockling.isOwnedBy(player))
             {
-                CompoundTag stackTag = stack.getTag();
-
-                if (stackTag.hasUUID(BLOCKLING_UUID_KEY))
-                {
-                    UUID blocklingId = stackTag.getUUID(BLOCKLING_UUID_KEY);
-                    Entity entity = serverWorld.getEntity(blocklingId);
-
-                    if (entity instanceof BlocklingEntity)
-                    {
-                        BlocklingEntity blockling = (BlocklingEntity) entity;
-
-                        if (player == blockling.getOwner())
-                        {
-                            blockling.teleportTo(player.getX(), player.getY(), player.getZ());
-
-                            stack.hurtAndBreak(1, player, playerEntity -> playerEntity.broadcastBreakEvent(hand));
-
-                            serverWorld.playSound(null, player.blockPosition(), BlocklingsSounds.BLOCKLING_WHISTLE.get(), SoundSource.PLAYERS, 1.0f, 1.5f);
-                        }
-                    }
-                }
+                blockling.teleportTo(player.getX(), player.getY(), player.getZ());
+                stack.hurtAndBreak(1, player, hand);
+                level.playSound(null, player.blockPosition(), BlocklingsSounds.BLOCKLING_WHISTLE, SoundSource.PLAYERS, 1.0F, 1.5F);
+                return InteractionResult.SUCCESS;
             }
+            return InteractionResult.FAIL;
         }
-
-        return InteractionResultHolder.fail(stack);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public void inventoryTick(@Nonnull ItemStack stack, @Nonnull Level world, @Nonnull Entity entity, int something, boolean somethingElse)
-    {
-        super.inventoryTick(stack, world, entity, something, somethingElse);
-
-        if (stack.hasTag() && stack.getTag().contains(BLOCKLING_UUID_KEY))
-        {
-            if (world.isClientSide)
-            {
-                BlocklingEntity blockling = findBlockling(stack, (ClientLevel) world);
-
-                if (blockling != null)
-                {
-                    addStackToMap(blockling, stack);
-                }
-
-                String name = findBlocklingName(stack, (ClientLevel) world);
-
-                if (name != null)
-                {
-                    stack.getTag().putString(BLOCKLING_NAME_KEY, name);
-                }
-            }
-            else
-            {
-                BlocklingEntity blockling = (BlocklingEntity) ((ServerLevel) world).getEntity(stack.getTag().getUUID(BLOCKLING_UUID_KEY));
-
-                if (blockling != null)
-                {
-                    addStackToMap(blockling, stack);
-
-                    stack.getTag().putString(BLOCKLING_NAME_KEY, blockling.getCustomName().getString());
-                }
-            }
-        }
-    }
-
-    /**
-     * Finds the blockling in the world.
-     *
-     * @param stack the stack to find the blockling for.
-     * @param world the client world.
-     * @return the blockling.
-     */
-    @OnlyIn(Dist.CLIENT)
-    @Nullable
-    private BlocklingEntity findBlockling(@Nonnull ItemStack stack, @Nonnull ClientLevel world)
-    {
-        if (stack.hasTag() && stack.getTag().contains(BLOCKLING_UUID_KEY))
-        {
-            TransientEntitySectionManager<Entity> entitiesById = ObfuscationReflectionHelper.getPrivateValue(ClientLevel.class, world, "f_171631_");
-            Entity blockling = entitiesById.getEntityGetter().get(stack.getTag().getUUID(BLOCKLING_UUID_KEY));
-
-            return (BlocklingEntity) blockling;
-        }
-
-        return null;
-    }
-
-    /**
-     * Finds the blockling's name on the client.
-     *
-     * @param stack the stack to find the name for.
-     * @param world the client world.
-     * @return the blockling's name.
-     */
-    @OnlyIn(Dist.CLIENT)
-    @Nullable
-    private String findBlocklingName(@Nonnull ItemStack stack, @Nonnull ClientLevel world)
+    public void inventoryTick(ItemStack stack, ServerLevel world, Entity entity, @Nullable EquipmentSlot slot)
     {
         BlocklingEntity blockling = findBlockling(stack, world);
-
         if (blockling != null)
         {
-            Component customName = blockling.getCustomName();
-
-            if (customName != null)
+            remember(blockling, stack);
+            String name = blockling.getName().getString();
+            if (!name.equals(data(stack).getStringOr(BLOCKLING_NAME_KEY, "")))
             {
-                return customName.getString();
+                CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(BLOCKLING_NAME_KEY, name));
             }
         }
-
-        return null;
-    }
-
-    /**
-     * Finds the blockling's location on the client.
-     *
-     * @param stack the stack to find the location for.
-     * @param world the client world.
-     * @return the blockling's location string.
-     */
-    @OnlyIn(Dist.CLIENT)
-    @Nullable
-    private String findBlocklingLocation(@Nonnull ItemStack stack, @Nonnull ClientLevel world)
-    {
-        BlocklingEntity blockling = findBlockling(stack, world);
-
-        if (blockling != null)
-        {
-            return String.format("%d %d %d", (int) blockling.getX(), (int) blockling.getY(), (int) blockling.getZ());
-        }
-
-        return null;
-    }
-
-    @Nonnull
-    @Override
-    public Component getName(@Nonnull ItemStack stack)
-    {
-        if (stack.hasTag() && stack.getTag().contains(BLOCKLING_NAME_KEY))
-        {
-            return new TextComponent(ChatFormatting.LIGHT_PURPLE + super.getName(stack).getString() + " (" + stack.getTag().getString(BLOCKLING_NAME_KEY) + ")");
-        }
-
-        return super.getName(stack);
     }
 
     @Override
-    public void appendHoverText(@Nonnull ItemStack stack, @Nullable Level world, @Nonnull List<Component> tooltip, @Nonnull TooltipFlag flag)
+    public Component getName(ItemStack stack)
     {
-        if (world != null)
-        {
-            String location = findBlocklingLocation(stack, (ClientLevel) world);
-
-            if (location != null)
-            {
-                tooltip.add(new TextComponent(ChatFormatting.GRAY + new TranslatableComponent(getDescriptionId() + ".location").getString() + location));
-            }
-        }
-
-        super.appendHoverText(stack, world, tooltip, flag);
+        return data(stack).getString(BLOCKLING_NAME_KEY).<Component>map(name ->
+                super.getName(stack).copy().append(" (" + name + ")").withStyle(ChatFormatting.LIGHT_PURPLE))
+                .orElseGet(() -> super.getName(stack));
     }
 }

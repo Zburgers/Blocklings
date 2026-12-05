@@ -4,7 +4,6 @@ import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import net.minecraft.world.entity.LivingEntity;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 /**
@@ -17,7 +16,7 @@ public class BlocklingMeleeAttackOwnerHurtByGoal extends BlocklingMeleeAttackGoa
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingMeleeAttackOwnerHurtByGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingMeleeAttackOwnerHurtByGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
     }

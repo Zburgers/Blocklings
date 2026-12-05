@@ -1,6 +1,5 @@
 package com.willr27.blocklings.util.event;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,7 +16,7 @@ public class EventHandler<T extends IEvent>
     /**
      * Forwards the event to all subscribed event handlers until it is handled.
      */
-    public T handle(@Nonnull T event)
+    public T handle(T event)
     {
         for (Handler<T> handler : handlers)
         {
@@ -38,7 +37,7 @@ public class EventHandler<T extends IEvent>
     /**
      * Subscribes an event handler.
      */
-    public void subscribe(@Nonnull Handler<T> handler)
+    public void subscribe(Handler<T> handler)
     {
         this.handlers.add(handler);
     }
@@ -46,7 +45,7 @@ public class EventHandler<T extends IEvent>
     /**
      * Subscribes an event handler and assigns it the highest priority.
      */
-    public void subscribeFirst(@Nonnull Handler<T> handler)
+    public void subscribeFirst(Handler<T> handler)
     {
         this.handlers.add(0, handler);
     }
@@ -54,7 +53,7 @@ public class EventHandler<T extends IEvent>
     /**
      * Unsubscribes an event handler.
      */
-    public void unsubscribe(@Nonnull Handler<T> handler)
+    public void unsubscribe(Handler<T> handler)
     {
         this.handlers.remove(handler);
     }
@@ -67,6 +66,6 @@ public class EventHandler<T extends IEvent>
     @FunctionalInterface
     public interface Handler<T extends IEvent>
     {
-        void handle(@Nonnull T event);
+        void handle(T event);
     }
 }

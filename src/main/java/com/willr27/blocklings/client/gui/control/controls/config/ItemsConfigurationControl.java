@@ -1,7 +1,8 @@
 package com.willr27.blocklings.client.gui.control.controls.config;
 
+import com.willr27.blocklings.Blocklings;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.NullableIntFieldControl;
@@ -22,17 +23,13 @@ import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.entity.blockling.goal.config.iteminfo.*;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.event.ValueChangedEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -40,13 +37,11 @@ import java.util.List;
 /**
  * A control used to select items.
  */
-@OnlyIn(Dist.CLIENT)
 public abstract class ItemsConfigurationControl extends Control
 {
     /**
      * The associated item info set.
      */
-    @Nonnull
     public final OrderedItemInfoSet itemInfoSet;
 
     /**
@@ -63,7 +58,7 @@ public abstract class ItemsConfigurationControl extends Control
      * @param itemInfoSet the associated item info set.
      * @param isTakeItems whether the configuration is for taking items or depositing items.
      */
-    public ItemsConfigurationControl(@Nonnull OrderedItemInfoSet itemInfoSet, boolean isTakeItems)
+    public ItemsConfigurationControl(OrderedItemInfoSet itemInfoSet, boolean isTakeItems)
     {
         super();
         this.itemInfoSet = itemInfoSet;
@@ -72,17 +67,17 @@ public abstract class ItemsConfigurationControl extends Control
         setWidthPercentage(1.0);
         setFitHeightToContent(true);
 
-        itemInfoSet.eventBus.subscribe((OrderedItemInfoSet s, ItemInfoAddedEvent e) ->
+        itemInfoSet.eventBus.subscribe(ItemInfoAddedEvent.class, (OrderedItemInfoSet s, ItemInfoAddedEvent e) ->
         {
             addItemInfo(e.itemInfo);
         });
 
-        itemInfoSet.eventBus.subscribe((OrderedItemInfoSet s, ItemInfoRemovedEvent e) ->
+        itemInfoSet.eventBus.subscribe(ItemInfoRemovedEvent.class, (OrderedItemInfoSet s, ItemInfoRemovedEvent e) ->
         {
             removeItemInfo(e.itemInfo);
         });
 
-        itemInfoSet.eventBus.subscribe((OrderedItemInfoSet s, ItemInfoMovedEvent e) ->
+        itemInfoSet.eventBus.subscribe(ItemInfoMovedEvent.class, (OrderedItemInfoSet s, ItemInfoMovedEvent e) ->
         {
             moveItemInfo(e.movedItemInfo, e.closestItemInfo, e.insertBefore);
         });
@@ -93,21 +88,21 @@ public abstract class ItemsConfigurationControl extends Control
      * @return the control for the item info.
      */
     @Nullable
-    protected abstract ItemInfoControl getItemInfoControl(@Nonnull ItemInfo itemInfo);
+    protected abstract ItemInfoControl getItemInfoControl(ItemInfo itemInfo);
 
     /**
      * Adds an item info to the list.
      *
      * @param itemInfo the item info to add.
      */
-    protected abstract void addItemInfo(@Nonnull ItemInfo itemInfo);
+    protected abstract void addItemInfo(ItemInfo itemInfo);
 
     /**
      * Removes an item info from the list.
      *
      * @param itemInfo the item info to remove.
      */
-    protected abstract void removeItemInfo(@Nonnull ItemInfo itemInfo);
+    protected abstract void removeItemInfo(ItemInfo itemInfo);
 
     /**
      * Moves an item info in the list.
@@ -116,7 +111,7 @@ public abstract class ItemsConfigurationControl extends Control
      * @param closestItemInfo the item info to move the moved item info relative to.
      * @param insertBefore whether to insert the moved item info before the closest item info.
      */
-    protected abstract void moveItemInfo(@Nonnull ItemInfo movedItemInfo, @Nonnull ItemInfo closestItemInfo, boolean insertBefore);
+    protected abstract void moveItemInfo(ItemInfo movedItemInfo, ItemInfo closestItemInfo, boolean insertBefore);
 
     /**
      * @return the max amount of items.
@@ -144,13 +139,12 @@ public abstract class ItemsConfigurationControl extends Control
         /**
          * The item info to display.
          */
-        @Nonnull
         public final ItemInfo itemInfo;
 
         /**
          * @param itemInfo the item info to display.
          */
-        public ItemInfoControl(@Nonnull ItemInfo itemInfo)
+        public ItemInfoControl(ItemInfo itemInfo)
         {
             super();
             this.itemInfo = itemInfo;
@@ -165,26 +159,23 @@ public abstract class ItemsConfigurationControl extends Control
         /**
          * The control used to search for items.
          */
-        @Nonnull
         private final ItemSearchControl itemSearchControl;
 
         /**
          * The panel containing the items.
          */
-        @Nonnull
         private final FlowPanel itemsPanel;
 
         /**
          * The background used to add items.
          */
-        @Nonnull
         private final TexturedControl addBackground;
 
         /**
          * @param itemInfoSet the associated item info set.
          * @param isTakeItems whether the configuration is for taking items or depositing items.
          */
-        public SimpleItemsConfigurationControl(@Nonnull OrderedItemInfoSet itemInfoSet, boolean isTakeItems)
+        public SimpleItemsConfigurationControl(OrderedItemInfoSet itemInfoSet, boolean isTakeItems)
         {
             super(itemInfoSet, isTakeItems);
 
@@ -200,7 +191,7 @@ public abstract class ItemsConfigurationControl extends Control
             itemsPanel.setHorizontalSpacing(2.0);
             itemsPanel.setVerticalSpacing(2.0);
             itemsPanel.setClipContentsToBounds(false);
-            itemsPanel.eventBus.subscribe((BaseControl c, ReorderEvent e) ->
+            itemsPanel.eventBus.subscribe(ReorderEvent.class, (BaseControl c, ReorderEvent e) ->
             {
                 ItemInfoControl itemInfoControl = (ItemInfoControl) e.draggedControl;
                 ItemInfoControl closestItemInfoControl = (ItemInfoControl) e.closestControl;
@@ -218,7 +209,7 @@ public abstract class ItemsConfigurationControl extends Control
             addBackground = new TexturedControl(Textures.Tasks.TASK_ICON_BACKGROUND_RAISED, Textures.Tasks.TASK_ICON_BACKGROUND_PRESSED)
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     if (itemsPanel.getChildren().size() - 1 > getMaxItems())
                     {
@@ -231,16 +222,16 @@ public abstract class ItemsConfigurationControl extends Control
                 }
 
                 @Override
-                public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                 {
                     List<FormattedCharSequence> tooltip = new ArrayList<>();
-                    tooltip.add(new BlocklingsTranslatableComponent("config.item.add").withStyle(itemsPanel.getChildren().size() - 1 > getMaxItems() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
-                    tooltip.add(new BlocklingsTranslatableComponent("config.item.amount", itemsPanel.getChildren().size() - 2, getMaxItems()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                    tooltip.add(Blocklings.translate("config.item.add").withStyle(itemsPanel.getChildren().size() - 1 > getMaxItems() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
+                    tooltip.add(Blocklings.translate("config.item.amount", itemsPanel.getChildren().size() - 2, getMaxItems()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
                     renderTooltip(poseStack, mouseX, mouseY, tooltip);
                 }
 
                 @Override
-                protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                protected void onMouseReleased(MouseReleasedEvent e)
                 {
                     if (isPressed() && itemsPanel.getChildren().size() - 1 <= getMaxItems())
                     {
@@ -259,7 +250,7 @@ public abstract class ItemsConfigurationControl extends Control
             TexturedControl addIcon = new TexturedControl(Textures.Common.PLUS_ICON)
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     if (itemsPanel.getChildren().size() - 1 > getMaxItems())
                     {
@@ -278,7 +269,7 @@ public abstract class ItemsConfigurationControl extends Control
             itemSearchControl = new ItemSearchControl()
             {
                 @Override
-                public void onKeyPressed(@Nonnull KeyPressedEvent e)
+                public void onKeyPressed(KeyPressedEvent e)
                 {
                     openItemSearch();
 
@@ -288,7 +279,7 @@ public abstract class ItemsConfigurationControl extends Control
             itemsPanel.insertChildFirst(itemSearchControl);
             itemSearchControl.setVisibility(Visibility.COLLAPSED);
             itemSearchControl.setFilter((Item item) -> itemsPanel.getChildren().stream().noneMatch(c -> c instanceof SimpleItemInfoControl && ((SimpleItemInfoControl)c).itemInfo.getItem() == item));
-            itemSearchControl.eventBus.subscribe((BaseControl c, ItemAddedEvent e) ->
+            itemSearchControl.eventBus.subscribe(ItemAddedEvent.class, (BaseControl c, ItemAddedEvent e) ->
             {
                 ItemInfo itemInfo = new ItemInfo(e.item);
 
@@ -298,7 +289,7 @@ public abstract class ItemsConfigurationControl extends Control
                 itemInfoSet.add(itemInfo, true);
             });
 
-            screenEventBus.subscribe((BaseControl c, FocusChangedEvent e) ->
+            screenEventBus.subscribe(FocusChangedEvent.class, (BaseControl c, FocusChangedEvent e) ->
             {
                 if (!c.isFocused() && itemSearchControl.isThisOrDescendant(c) && !itemSearchControl.isThisOrDescendant(getFocusedControl()))
                 {
@@ -317,7 +308,7 @@ public abstract class ItemsConfigurationControl extends Control
 
         @Nullable
         @Override
-        protected ItemInfoControl getItemInfoControl(@Nonnull ItemInfo itemInfo)
+        protected ItemInfoControl getItemInfoControl(ItemInfo itemInfo)
         {
             for (BaseControl child : itemsPanel.getChildren())
             {
@@ -331,7 +322,7 @@ public abstract class ItemsConfigurationControl extends Control
         }
 
         @Override
-        protected void addItemInfo(@Nonnull ItemInfo itemInfo)
+        protected void addItemInfo(ItemInfo itemInfo)
         {
             if (getItemInfoControl(itemInfo) != null)
             {
@@ -342,7 +333,7 @@ public abstract class ItemsConfigurationControl extends Control
         }
 
         @Override
-        protected void removeItemInfo(@Nonnull ItemInfo itemInfo)
+        protected void removeItemInfo(ItemInfo itemInfo)
         {
             ItemInfoControl itemInfoControl = getItemInfoControl(itemInfo);
 
@@ -355,7 +346,7 @@ public abstract class ItemsConfigurationControl extends Control
         }
 
         @Override
-        protected void moveItemInfo(@Nonnull ItemInfo movedItemInfo, @Nonnull ItemInfo closestItemInfo, boolean insertBefore)
+        protected void moveItemInfo(ItemInfo movedItemInfo, ItemInfo closestItemInfo, boolean insertBefore)
         {
             ItemInfoControl closestItemInfoControl = getItemInfoControl(closestItemInfo);
 
@@ -408,19 +399,17 @@ public abstract class ItemsConfigurationControl extends Control
             /**
              * The item overlay.
              */
-            @Nonnull
             private final Control itemOverlay;
 
             /**
              * The cross icon.
              */
-            @Nonnull
             private final TexturedControl crossIcon;
 
             /**
              * @param itemInfo the item info to display.
              */
-            public SimpleItemInfoControl(@Nonnull ItemInfo itemInfo)
+            public SimpleItemInfoControl(ItemInfo itemInfo)
             {
                 super(itemInfo);
 
@@ -433,14 +422,14 @@ public abstract class ItemsConfigurationControl extends Control
                 TexturedControl itemBackground = new TexturedControl(Textures.Tasks.TASK_ICON_BACKGROUND_RAISED, Textures.Tasks.TASK_ICON_BACKGROUND_PRESSED)
                 {
                     @Override
-                    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                     {
                         super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
                     }
                     @Override
-                    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                     {
-                        renderTooltip(poseStack, mouseX, mouseY, new BlocklingsTranslatableComponent("config.item.remove", new ItemStack(itemInfo.getItem()).getHoverName().getString()));
+                        renderTooltip(poseStack, mouseX, mouseY, Blocklings.translate("config.item.remove", new ItemStack(itemInfo.getItem()).getHoverName().getString()));
                     }
 
                     @Override
@@ -462,7 +451,7 @@ public abstract class ItemsConfigurationControl extends Control
                     }
 
                     @Override
-                    protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                    protected void onMouseReleased(MouseReleasedEvent e)
                     {
                         if (isPressed())
                         {
@@ -508,26 +497,23 @@ public abstract class ItemsConfigurationControl extends Control
         /**
          * The items panel.
          */
-        @Nonnull
         private final StackPanel itemsPanel;
 
         /**
          * The add item container.
          */
-        @Nonnull
         private final Control addItemContainer;
 
         /**
          * The item search control.
          */
-        @Nonnull
         private final ItemSearchControl itemSearchControl;
 
         /**
          * @param itemInfoSet the item info set.
          * @param isTakeItems whether the configuration is taking or depositing items.
          */
-        public AdvancedItemsConfigurationControl(@Nonnull OrderedItemInfoSet itemInfoSet, boolean isTakeItems)
+        public AdvancedItemsConfigurationControl(OrderedItemInfoSet itemInfoSet, boolean isTakeItems)
         {
             super(itemInfoSet, isTakeItems);
 
@@ -541,7 +527,7 @@ public abstract class ItemsConfigurationControl extends Control
             itemsPanel.setFitHeightToContent(true);
             itemsPanel.setSpacing(4.0);
             itemsPanel.setClipContentsToBounds(false);
-            itemsPanel.eventBus.subscribe((BaseControl c, ReorderEvent e) ->
+            itemsPanel.eventBus.subscribe(ReorderEvent.class, (BaseControl c, ReorderEvent e) ->
             {
                 ItemInfoControl itemInfoControl = (ItemInfoControl) e.draggedControl;
                 ItemInfoControl closestItemInfoControl = (ItemInfoControl) e.closestControl;
@@ -564,7 +550,7 @@ public abstract class ItemsConfigurationControl extends Control
             TexturedControl addItemButton = new TexturedControl(Textures.Common.PLUS_ICON)
             {
                 @Override
-                protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     if (itemsPanel.getChildren().size() - 1 > getMaxItems())
                     {
@@ -577,16 +563,16 @@ public abstract class ItemsConfigurationControl extends Control
                 }
 
                 @Override
-                public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                 {
                     List<FormattedCharSequence> tooltip = new ArrayList<>();
-                    tooltip.add(new BlocklingsTranslatableComponent("config.item.add").withStyle(itemsPanel.getChildren().size() - 1 > getMaxItems() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
-                    tooltip.add(new BlocklingsTranslatableComponent("config.item.amount", itemsPanel.getChildren().size() - 2, getMaxItems()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
+                    tooltip.add(Blocklings.translate("config.item.add").withStyle(itemsPanel.getChildren().size() - 1 > getMaxItems() ? ChatFormatting.GRAY : ChatFormatting.WHITE).getVisualOrderText());
+                    tooltip.add(Blocklings.translate("config.item.amount", itemsPanel.getChildren().size() - 2, getMaxItems()).withStyle(ChatFormatting.GRAY).getVisualOrderText());
                     renderTooltip(poseStack, mouseX, mouseY, tooltip);
                 }
 
                 @Override
-                protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                protected void onMouseReleased(MouseReleasedEvent e)
                 {
                     if (isPressed() && itemsPanel.getChildren().size() - 1 <= getMaxItems())
                     {
@@ -603,7 +589,7 @@ public abstract class ItemsConfigurationControl extends Control
             itemSearchControl = new ItemSearchControl()
             {
                 @Override
-                public void onKeyPressed(@Nonnull KeyPressedEvent e)
+                public void onKeyPressed(KeyPressedEvent e)
                 {
                     openItemSearch();
 
@@ -614,7 +600,7 @@ public abstract class ItemsConfigurationControl extends Control
             itemSearchControl.setParent(itemsPanel);
             itemSearchControl.setReorderable(false);
             itemSearchControl.setFilter((Item item) -> itemsPanel.getChildren().stream().noneMatch(c -> c instanceof AdvancedItemInfoControl && ((AdvancedItemInfoControl)c).itemInfo.getItem() == item));
-            itemSearchControl.eventBus.subscribe((BaseControl c, ItemAddedEvent e) ->
+            itemSearchControl.eventBus.subscribe(ItemAddedEvent.class, (BaseControl c, ItemAddedEvent e) ->
             {
                 ItemInfo itemInfo = new ItemInfo(e.item);
 
@@ -624,7 +610,7 @@ public abstract class ItemsConfigurationControl extends Control
                 itemInfoSet.add(itemInfo, false);
             });
 
-            screenEventBus.subscribe((BaseControl c, FocusChangedEvent e) ->
+            screenEventBus.subscribe(FocusChangedEvent.class, (BaseControl c, FocusChangedEvent e) ->
             {
                 if (!c.isFocused() && itemSearchControl.isThisOrDescendant(c) && !itemSearchControl.isThisOrDescendant(getFocusedControl()))
                 {
@@ -645,7 +631,7 @@ public abstract class ItemsConfigurationControl extends Control
 
         @Nullable
         @Override
-        protected ItemInfoControl getItemInfoControl(@Nonnull ItemInfo itemInfo)
+        protected ItemInfoControl getItemInfoControl(ItemInfo itemInfo)
         {
             for (BaseControl child : itemsPanel.getChildren())
             {
@@ -659,7 +645,7 @@ public abstract class ItemsConfigurationControl extends Control
         }
 
         @Override
-        protected void addItemInfo(@Nonnull ItemInfo itemInfo)
+        protected void addItemInfo(ItemInfo itemInfo)
         {
             if (getItemInfoControl(itemInfo) != null)
             {
@@ -670,7 +656,7 @@ public abstract class ItemsConfigurationControl extends Control
         }
 
         @Override
-        protected void removeItemInfo(@Nonnull ItemInfo itemInfo)
+        protected void removeItemInfo(ItemInfo itemInfo)
         {
             ItemInfoControl itemInfoControl = getItemInfoControl(itemInfo);
 
@@ -683,7 +669,7 @@ public abstract class ItemsConfigurationControl extends Control
         }
 
         @Override
-        protected void moveItemInfo(@Nonnull ItemInfo movedItemInfo, @Nonnull ItemInfo closestItemInfo, boolean insertBefore)
+        protected void moveItemInfo(ItemInfo movedItemInfo, ItemInfo closestItemInfo, boolean insertBefore)
         {
             ItemInfoControl closestItemInfoControl = getItemInfoControl(closestItemInfo);
 
@@ -735,7 +721,7 @@ public abstract class ItemsConfigurationControl extends Control
             /**
              * @param itemInfo the item info to display.
              */
-            public AdvancedItemInfoControl(@Nonnull ItemInfo itemInfo)
+            public AdvancedItemInfoControl(ItemInfo itemInfo)
             {
                 super(itemInfo);
 
@@ -764,9 +750,9 @@ public abstract class ItemsConfigurationControl extends Control
                 TexturedControl iconBackground = new TexturedControl(Textures.Tasks.TASK_ICON_BACKGROUND_RAISED, Textures.Tasks.TASK_ICON_BACKGROUND_PRESSED)
                 {
                     @Override
-                    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                     {
-                        renderTooltip(poseStack, mouseX, mouseY, new BlocklingsTranslatableComponent("config.item.remove", new ItemStack(itemInfo.getItem()).getHoverName().getString()));
+                        renderTooltip(poseStack, mouseX, mouseY, Blocklings.translate("config.item.remove", new ItemStack(itemInfo.getItem()).getHoverName().getString()));
                     }
 
                     @Override
@@ -782,7 +768,7 @@ public abstract class ItemsConfigurationControl extends Control
                     }
 
                     @Override
-                    protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                    protected void onMouseReleased(MouseReleasedEvent e)
                     {
                         if (isPressed())
                         {
@@ -819,7 +805,7 @@ public abstract class ItemsConfigurationControl extends Control
                 GridPanel dropdownGrid = new GridPanel()
                 {
                     @Override
-                    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                     {
                         Texture texture = Textures.Common.BAR_FLAT.dy(1).dHeight(-2).width((int) getWidth());
                         Texture endTexture = Textures.Common.BAR_FLAT.dy(1).dHeight(-2).width(2).x(Textures.Common.BAR_FLAT.width - 2);
@@ -842,11 +828,11 @@ public abstract class ItemsConfigurationControl extends Control
                 TexturedControl nameBackground = new TexturedControl(Textures.Common.BAR_RAISED)
                 {
                     @Override
-                    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                     {
                         if (isHovered() && getDraggedControl() == null)
                         {
-                            RenderSystem.setShaderColor(0.7f, 0.9f, 1.0f, 1.0f);
+                            setTextureTint(0.7f, 0.9f, 1.0f, 1.0f);
                         }
 
                         Texture texture = getBackgroundTexture();
@@ -856,19 +842,19 @@ public abstract class ItemsConfigurationControl extends Control
                     }
 
                     @Override
-                    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                     {
                         renderTooltip(poseStack, mouseX, mouseY, name.getText());
                     }
 
                     @Override
-                    public void forwardTryDrag(@Nonnull TryDragEvent e)
+                    public void forwardTryDrag(TryDragEvent e)
                     {
                         super.forwardTryDrag(e);
                     }
 
                     @Override
-                    protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                    protected void onMouseReleased(MouseReleasedEvent e)
                     {
                         if (isPressed())
                         {
@@ -923,7 +909,7 @@ public abstract class ItemsConfigurationControl extends Control
                 TextBlockControl startText = new TextBlockControl();
                 dropdownGrid.addChild(startText, 0, 0);
                 startText.setWidthPercentage(1.0);
-                startText.setText(new BlocklingsTranslatableComponent("config.item.start_at"));
+                startText.setText(Blocklings.translate("config.item.start_at"));
                 startText.setMarginLeft(4.0);
                 startText.setMarginRight(4.0);
                 startText.setMarginTop(4.0);
@@ -951,11 +937,11 @@ public abstract class ItemsConfigurationControl extends Control
                 NullableIntFieldControl startInventoryField = new NullableIntFieldControl()
                 {
                     @Override
-                    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                     {
                         List<FormattedCharSequence> tooltip = new ArrayList<>();
-                        tooltip.add(new BlocklingsTranslatableComponent("config.item.inventory_start_amount.name").getVisualOrderText());
-                        tooltip.addAll(GuiUtil.get().split(new BlocklingsTranslatableComponent("config.item.inventory_start_amount.desc").withStyle(ChatFormatting.GRAY), 200));
+                        tooltip.add(Blocklings.translate("config.item.inventory_start_amount.name").getVisualOrderText());
+                        tooltip.addAll(GuiUtil.get().split(Blocklings.translate("config.item.inventory_start_amount.desc").withStyle(ChatFormatting.GRAY), 200));
 
                         renderTooltip(poseStack, mouseX, mouseY, tooltip);
                     }
@@ -968,7 +954,7 @@ public abstract class ItemsConfigurationControl extends Control
                 startInventoryField.setValue(itemInfo.getStartInventoryAmount());
                 startInventoryField.setMinVal(0);
                 startInventoryField.setMaxVal(99999);
-                startInventoryField.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+                startInventoryField.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
                 {
                     int index = itemInfoSet.getItemInfos().indexOf(itemInfo);
                     itemInfo.setStartInventoryAmount(e.newValue);
@@ -987,11 +973,11 @@ public abstract class ItemsConfigurationControl extends Control
                 NullableIntFieldControl startContainerField = new NullableIntFieldControl()
                 {
                     @Override
-                    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                     {
                         List<FormattedCharSequence> tooltip = new ArrayList<>();
-                        tooltip.add(new BlocklingsTranslatableComponent("config.item.container_start_amount.name").getVisualOrderText());
-                        tooltip.addAll(GuiUtil.get().split(new BlocklingsTranslatableComponent("config.item.container_start_amount.desc").withStyle(ChatFormatting.GRAY), 200));
+                        tooltip.add(Blocklings.translate("config.item.container_start_amount.name").getVisualOrderText());
+                        tooltip.addAll(GuiUtil.get().split(Blocklings.translate("config.item.container_start_amount.desc").withStyle(ChatFormatting.GRAY), 200));
 
                         renderTooltip(poseStack, mouseX, mouseY, tooltip);
                     }
@@ -1004,7 +990,7 @@ public abstract class ItemsConfigurationControl extends Control
                 startContainerField.setValue(itemInfo.getStartContainerAmount());
                 startContainerField.setMinVal(0);
                 startContainerField.setMaxVal(99999);
-                startContainerField.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+                startContainerField.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
                 {
                     int index = itemInfoSet.getItemInfos().indexOf(itemInfo);
                     itemInfo.setStartContainerAmount(e.newValue);
@@ -1014,7 +1000,7 @@ public abstract class ItemsConfigurationControl extends Control
                 TextBlockControl stopText = new TextBlockControl();
                 dropdownGrid.addChild(stopText, 2, 0);
                 stopText.setWidthPercentage(1.0);
-                stopText.setText(new BlocklingsTranslatableComponent("config.item.stop_at"));
+                stopText.setText(Blocklings.translate("config.item.stop_at"));
                 stopText.setMarginLeft(4.0);
                 stopText.setMarginRight(4.0);
                 stopText.setMarginTop(6.0);
@@ -1042,11 +1028,11 @@ public abstract class ItemsConfigurationControl extends Control
                 NullableIntFieldControl stopInventoryField = new NullableIntFieldControl()
                 {
                     @Override
-                    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                     {
                         List<FormattedCharSequence> tooltip = new ArrayList<>();
-                        tooltip.add(new BlocklingsTranslatableComponent("config.item.inventory_stop_amount.name").getVisualOrderText());
-                        tooltip.addAll(GuiUtil.get().split(new BlocklingsTranslatableComponent("config.item.inventory_stop_amount.desc").withStyle(ChatFormatting.GRAY), 200));
+                        tooltip.add(Blocklings.translate("config.item.inventory_stop_amount.name").getVisualOrderText());
+                        tooltip.addAll(GuiUtil.get().split(Blocklings.translate("config.item.inventory_stop_amount.desc").withStyle(ChatFormatting.GRAY), 200));
 
                         renderTooltip(poseStack, mouseX, mouseY, tooltip);
                     }
@@ -1059,7 +1045,7 @@ public abstract class ItemsConfigurationControl extends Control
                 stopInventoryField.setValue(itemInfo.getStopInventoryAmount());
                 stopInventoryField.setMinVal(0);
                 stopInventoryField.setMaxVal(99999);
-                stopInventoryField.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+                stopInventoryField.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
                 {
                     int index = itemInfoSet.getItemInfos().indexOf(itemInfo);
                     itemInfo.setStopInventoryAmount(e.newValue);
@@ -1078,11 +1064,11 @@ public abstract class ItemsConfigurationControl extends Control
                 NullableIntFieldControl stopContainerField = new NullableIntFieldControl()
                 {
                     @Override
-                    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+                    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
                     {
                         List<FormattedCharSequence> tooltip = new ArrayList<>();
-                        tooltip.add(new BlocklingsTranslatableComponent("config.item.container_stop_amount.name").getVisualOrderText());
-                        tooltip.addAll(GuiUtil.get().split(new BlocklingsTranslatableComponent("config.item.container_stop_amount.desc").withStyle(ChatFormatting.GRAY), 200));
+                        tooltip.add(Blocklings.translate("config.item.container_stop_amount.name").getVisualOrderText());
+                        tooltip.addAll(GuiUtil.get().split(Blocklings.translate("config.item.container_stop_amount.desc").withStyle(ChatFormatting.GRAY), 200));
 
                         renderTooltip(poseStack, mouseX, mouseY, tooltip);
                     }
@@ -1095,7 +1081,7 @@ public abstract class ItemsConfigurationControl extends Control
                 stopContainerField.setValue(itemInfo.getStopContainerAmount());
                 stopContainerField.setMinVal(0);
                 stopContainerField.setMaxVal(99999);
-                stopContainerField.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+                stopContainerField.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
                 {
                     int index = itemInfoSet.getItemInfos().indexOf(itemInfo);
                     itemInfo.setStopContainerAmount(e.newValue);

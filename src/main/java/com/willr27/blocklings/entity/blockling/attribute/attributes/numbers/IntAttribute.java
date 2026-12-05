@@ -6,8 +6,7 @@ import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -25,13 +24,13 @@ public class IntAttribute extends NumberAttribute<Integer>
      * @param displayStringNameSupplier the supplier used to provide the string representation of display name.
      * @param isEnabled whether the attribute is currently enabled.
      */
-    public IntAttribute(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, int initialValue, @Nullable Function<Integer, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
+    public IntAttribute(String id, String key, BlocklingEntity blockling, int initialValue, @Nullable Function<Integer, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
     {
         super(id, key, blockling, initialValue, displayStringValueFunction, displayStringNameSupplier, isEnabled);
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag attributeTag)
+    public CompoundTag writeToNBT(CompoundTag attributeTag)
     {
         attributeTag.putInt("value", value);
 
@@ -39,15 +38,15 @@ public class IntAttribute extends NumberAttribute<Integer>
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag attributeTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag attributeTag, Version tagVersion)
     {
         super.readFromNBT(attributeTag, tagVersion);
 
-        value = attributeTag.getInt("value");
+        value = attributeTag.getIntOr("value", 0);
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -55,7 +54,7 @@ public class IntAttribute extends NumberAttribute<Integer>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -128,19 +127,19 @@ public class IntAttribute extends NumberAttribute<Integer>
          * @param index the index of the attribute.
          * @param value the value of the attribute.
          */
-        public ValueMessage(@Nonnull BlocklingEntity blockling, int index, int value)
+        public ValueMessage(BlocklingEntity blockling, int index, int value)
         {
             super(blockling, index, value);
         }
 
         @Override
-        protected void encodeValue(@Nonnull FriendlyByteBuf buf)
+        protected void encodeValue(FriendlyByteBuf buf)
         {
             buf.writeInt(value);
         }
 
         @Override
-        protected void decodeValue(@Nonnull FriendlyByteBuf buf)
+        protected void decodeValue(FriendlyByteBuf buf)
         {
             value = buf.readInt();
         }

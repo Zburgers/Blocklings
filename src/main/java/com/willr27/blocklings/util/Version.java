@@ -1,6 +1,5 @@
 package com.willr27.blocklings.util;
 
-import javax.annotation.Nonnull;
 
 /**
  * Represents a version string in the format X.X.X.X with added functionality.
@@ -10,13 +9,12 @@ public class Version
     /**
      * The version string.
      */
-    @Nonnull
     private String versionString;
 
     /**
      * @param versionString the version string.
      */
-    public Version(@Nonnull String versionString)
+    public Version(String versionString)
     {
         this.versionString = versionString;
     }
@@ -25,7 +23,7 @@ public class Version
      * @param versionString the string to test.
      * @return true if the string is a valid version string.
      */
-    public boolean isValidVersion(@Nonnull String versionString)
+    public boolean isValidVersion(String versionString)
     {
         String[] splitVersionString = versionString.split("\\.");
 
@@ -77,7 +75,7 @@ public class Version
      * @param version the version to compare to.
      * @return true if this version is older than the given version.
      */
-    public boolean isOlderThan(@Nonnull Version version)
+    public boolean isOlderThan(Version version)
     {
         if (getMajor() < version.getMajor())
         {
@@ -103,7 +101,7 @@ public class Version
      * @param version the version to compare to.
      * @return true if this version is newer than the given version.
      */
-    public boolean isNewerThan(@Nonnull Version version)
+    public boolean isNewerThan(Version version)
     {
         if (getMajor() > version.getMajor())
         {
@@ -187,7 +185,7 @@ public class Version
     /**
      * Sets the version string to the given string.
      */
-    public void setVersion(@Nonnull String versionString) throws IllegalArgumentException
+    public void setVersion(String versionString) throws IllegalArgumentException
     {
         if (isValidVersion(versionString))
         {

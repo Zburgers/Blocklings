@@ -1,14 +1,10 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * A flow.
  */
-@OnlyIn(Dist.CLIENT)
 public enum Flow
 {
     TOP_LEFT_LEFT_TO_RIGHT(Corner.TOP_LEFT, Direction.LEFT_TO_RIGHT, Direction.TOP_TO_BOTTOM),
@@ -23,19 +19,16 @@ public enum Flow
     /**
      * The corner to start in.
      */
-    @Nonnull
     public final Corner startCorner;
 
     /**
      * The primary flow direction.
      */
-    @Nonnull
     public final Direction direction;
 
     /**
      * The overflow direction.
      */
-    @Nonnull
     public final Direction overflowDirection;
 
     /**
@@ -43,7 +36,7 @@ public enum Flow
      * @param direction the primary flow direction.
      * @param overflowDirection the overflow direction.
      */
-    Flow(@Nonnull Corner startCorner, @Nonnull Direction direction, @Nonnull Direction overflowDirection)
+    Flow(Corner startCorner, Direction direction, Direction overflowDirection)
     {
         this.startCorner = startCorner;
         this.direction = direction;

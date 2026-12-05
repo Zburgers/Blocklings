@@ -7,8 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Represents a point in a patrol path.
@@ -44,9 +43,8 @@ public class PatrolPoint implements IReadWriteNBT, ISyncable
      */
     private int waitTime = 20;
 
-    @Nonnull
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag tag)
+    public CompoundTag writeToNBT(CompoundTag tag)
     {
         if (x != null) tag.putInt("x", x);
         if (y != null) tag.putInt("y", y);
@@ -57,16 +55,16 @@ public class PatrolPoint implements IReadWriteNBT, ISyncable
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag tag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag tag, Version tagVersion)
     {
-        x = tag.contains("x") ? tag.getInt("x") : null;
-        y = tag.contains("y") ? tag.getInt("y") : null;
-        z = tag.contains("z") ? tag.getInt("z") : null;
-        waitTime = tag.getInt("wait_time");
+        x = tag.contains("x") ? tag.getIntOr("x", 0) : null;
+        y = tag.contains("y") ? tag.getIntOr("y", 0) : null;
+        z = tag.contains("z") ? tag.getIntOr("z", 0) : null;
+        waitTime = tag.getIntOr("wait_time", 0);
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         buf.writeBoolean(x != null);
         if (x != null) buf.writeInt(x);
@@ -78,7 +76,7 @@ public class PatrolPoint implements IReadWriteNBT, ISyncable
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         x = buf.readBoolean() ? buf.readInt() : null;
         y = buf.readBoolean() ? buf.readInt() : null;
@@ -91,7 +89,7 @@ public class PatrolPoint implements IReadWriteNBT, ISyncable
      *
      * @param patrolPoint the point to copy.
      */
-    public void set(@Nonnull PatrolPoint patrolPoint)
+    public void set(PatrolPoint patrolPoint)
     {
         patrolPointList = patrolPoint.patrolPointList;
         x = patrolPoint.x;
@@ -111,7 +109,7 @@ public class PatrolPoint implements IReadWriteNBT, ISyncable
     /**
      * @return whether the given {@link BlockPos} matches the coordinates of this point.
      */
-    public boolean equals(@Nonnull BlockPos blockPos)
+    public boolean equals(BlockPos blockPos)
     {
         return x != null && y != null && z != null && x == blockPos.getX() && y == blockPos.getY() && z == blockPos.getZ();
     }

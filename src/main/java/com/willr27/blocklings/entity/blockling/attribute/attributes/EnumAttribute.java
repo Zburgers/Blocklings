@@ -8,8 +8,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -23,7 +22,6 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
     /**
      * The function used to convert from an ordinal back to the enum.
      */
-    @Nonnull
     private final Function<Integer, T> ordinalConverter;
 
     /**
@@ -36,7 +34,7 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
      * @param displayStringNameSupplier the supplier used to provide the string representation of display name.
      * @param isEnabled whether the attribute is currently enabled.
      */
-    public EnumAttribute(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, @Nonnull Class<T> enumClass, @Nonnull T initialValue, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
+    public EnumAttribute(String id, String key, BlocklingEntity blockling, Class<T> enumClass, T initialValue, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled)
     {
         super(id, key, blockling, displayStringValueFunction, displayStringNameSupplier, isEnabled);
         this.value = initialValue;
@@ -44,7 +42,7 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag attributeTag)
+    public CompoundTag writeToNBT(CompoundTag attributeTag)
     {
         attributeTag.putInt("value", value.ordinal());
 
@@ -52,15 +50,15 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag attributeTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag attributeTag, Version tagVersion)
     {
         super.readFromNBT(attributeTag, tagVersion);
 
-        setValue(ordinalConverter.apply(attributeTag.getInt("value")), false);
+        setValue(ordinalConverter.apply(attributeTag.getIntOr("value", 0)), false);
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -68,7 +66,7 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -124,7 +122,7 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
          * @param index the index of the attribute.
          * @param value the enum value.
          */
-        public Message(@Nonnull BlocklingEntity blockling, int index, @Nonnull T value)
+        public Message(BlocklingEntity blockling, int index, T value)
         {
             super(blockling);
             this.index = index;
@@ -132,7 +130,7 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -141,7 +139,7 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -150,7 +148,7 @@ public class EnumAttribute<T extends Enum<?>> extends Attribute<T>
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+        protected void handle(Player player, BlocklingEntity blockling)
         {
             EnumAttribute<T> attribute = (EnumAttribute<T>) blockling.getStats().attributes.get(index);
             attribute.setValue(attribute.ordinalConverter.apply(ordinal), false);

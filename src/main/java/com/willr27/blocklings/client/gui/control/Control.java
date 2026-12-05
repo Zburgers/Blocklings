@@ -1,7 +1,7 @@
 package com.willr27.blocklings.client.gui.control;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.event.events.TryDragEvent;
 import com.willr27.blocklings.client.gui.control.event.events.TryHoverEvent;
 import com.willr27.blocklings.client.gui.control.event.events.input.*;
@@ -15,12 +15,9 @@ import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.util.DoubleUtil;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,7 +25,6 @@ import java.util.stream.Collectors;
 /**
  * A base class for all controls.
  */
-@OnlyIn(Dist.CLIENT)
 public class Control extends BaseControl
 {
     @Override
@@ -320,7 +316,7 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void forwardRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    public void forwardRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         if (getVisibility() != Visibility.VISIBLE)
         {
@@ -328,13 +324,10 @@ public class Control extends BaseControl
         }
 
         Colour colour = getForegroundColour();
-        RenderSystem.setShaderColor(colour.getR(), colour.getG(), colour.getB(), colour.getA());
-        RenderSystem.enableBlend();
-        RenderSystem.defaultBlendFunc();
-        RenderSystem.enableDepthTest();
+        setTextureTint(colour.getR(), colour.getG(), colour.getB(), colour.getA());
 
-        poseStack.pushPose();
-        poseStack.translate(0.0f, 0.0f, isDraggingOrAncestor() ? getDraggedControl().getDragZ() : getRenderZ());
+        poseStack.pose().pushMatrix();
+        
 
         applyScissor(scissorStack);
         onRenderUpdate(poseStack, scissorStack, mouseX, mouseY, partialTicks);
@@ -345,54 +338,54 @@ public class Control extends BaseControl
             child.forwardRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
         }
 
-        poseStack.popPose();
+        poseStack.pose().popMatrix();
 
         undoScissor(scissorStack);
     }
 
     @Override
-    protected void onRenderUpdate(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    protected void onRenderUpdate(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
 
     }
 
     @Override
-    protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
 //        if (!(this instanceof ScreenControl)) renderRectangle(poseStack, getPixelX(), getPixelY(), (int) getPixelWidth(), (int) getPixelHeight(), 0xff000000);
-//        poseStack.pushPose();
-//        poseStack.translate(0.0f, 0.0f, 1.0f);
+//        poseStack.pose().pushMatrix();
+//        
         renderRectangle(poseStack, getPixelX() + getPixelPadding().left, getPixelY() + getPixelPadding().top, (int) getPixelWidthWithoutPadding(), (int) getPixelHeightWithoutPadding(), getBackgroundColourInt());
-//        poseStack.popPose();
+//        poseStack.pose().popMatrix();
     }
 
     @Override
-    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
     {
 
     }
 
-    protected void renderRectangleAsBackground(@Nonnull PoseStack poseStack, int colour)
+    protected void renderRectangleAsBackground(GuiGraphicsExtractor poseStack, int colour)
     {
         renderRectangle(poseStack, (int) getPixelX(), (int) getPixelY(), (int) getPixelWidth(), (int) getPixelHeight(), colour);
     }
 
-    protected void renderRectangleAsBackground(@Nonnull PoseStack poseStack, int colour, double dx, double dy, double width, double height)
+    protected void renderRectangleAsBackground(GuiGraphicsExtractor poseStack, int colour, double dx, double dy, double width, double height)
     {
         renderRectangle(poseStack, (int) getPixelX() + dx * getPixelScaleX(), (int) getPixelY() + dy * getPixelScaleY(), (int) (width * getPixelScaleX()), (int) (height * getPixelScaleY()), colour);
     }
 
-    protected void renderBackgroundColour(@Nonnull PoseStack poseStack)
+    protected void renderBackgroundColour(GuiGraphicsExtractor poseStack)
     {
         renderRectangleAsBackground(poseStack, getBackgroundColourInt());
     }
 
-    protected void renderTextureAsBackground(@Nonnull PoseStack poseStack, @Nonnull Texture texture)
+    protected void renderTextureAsBackground(GuiGraphicsExtractor poseStack, Texture texture)
     {
         renderTexture(poseStack, texture, getPixelX(), getPixelY(), getPixelScaleX(), getPixelScaleY());
     }
 
-    protected void renderTextureAsBackground(@Nonnull PoseStack poseStack, @Nonnull Texture texture, double dx, double dy)
+    protected void renderTextureAsBackground(GuiGraphicsExtractor poseStack, Texture texture, double dx, double dy)
     {
         renderTexture(poseStack, texture, getPixelX() + dx * getPixelScaleX(), getPixelY() + dy * getPixelScaleX(), getPixelScaleX(), getPixelScaleY());
     }
@@ -405,7 +398,7 @@ public class Control extends BaseControl
      * @param mouseY the mouse y position.
      * @param tooltip the tooltip to render.
      */
-    public void renderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, @Nonnull Component tooltip)
+    public void renderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, Component tooltip)
     {
         List<FormattedCharSequence> tooltip2 = new ArrayList<>();
         tooltip2.add(tooltip.getVisualOrderText());
@@ -420,9 +413,9 @@ public class Control extends BaseControl
      * @param mouseX the mouse x position.
      * @param mouseY the mouse y position.
      */
-    public void renderTooltip(@Nonnull PoseStack poseStack, @Nonnull List<? extends Component> tooltip, double mouseX, double mouseY)
+    public void renderTooltip(GuiGraphicsExtractor poseStack, List<? extends Component> tooltip, double mouseX, double mouseY)
     {
-        Minecraft.getInstance().screen.renderTooltip(poseStack, tooltip.stream().map(Component::getVisualOrderText).collect(Collectors.toList()), (int) (mouseX / getPixelScaleX()), (int) (mouseY / getPixelScaleY()));
+        renderTooltip(poseStack, mouseX, mouseY, tooltip.stream().map(Component::getVisualOrderText).toList());
     }
 
     /**
@@ -433,15 +426,15 @@ public class Control extends BaseControl
      * @param mouseY the mouse y position.
      * @param tooltip the tooltip to render.
      */
-    public void renderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, @Nonnull List<FormattedCharSequence> tooltip)
+    public void renderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, List<FormattedCharSequence> tooltip)
     {
-        Minecraft.getInstance().screen.renderTooltip(poseStack, tooltip, (int) (mouseX / getPixelScaleX()), (int) (mouseY / getPixelScaleY()));
+        poseStack.setTooltipForNextFrame(tooltip, (int) (mouseX / GuiUtil.get().getGuiScale()), (int) (mouseY / GuiUtil.get().getGuiScale()));
     }
 
     /**
      * Applies any scissoring to the control before rendering.
      */
-    protected void applyScissor(@Nonnull ScissorStack scissorStack)
+    protected void applyScissor(ScissorStack scissorStack)
     {
         if (shouldClipContentsToBounds())
         {
@@ -457,7 +450,7 @@ public class Control extends BaseControl
     /**
      * Undoes any scissoring to the control after rendering.
      */
-    protected void undoScissor(@Nonnull ScissorStack scissorStack)
+    protected void undoScissor(ScissorStack scissorStack)
     {
         if (shouldClipContentsToBounds())
         {
@@ -467,7 +460,7 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void forwardHover(@Nonnull TryHoverEvent e)
+    public void forwardHover(TryHoverEvent e)
     {
         if (!isInteractive())
         {
@@ -544,7 +537,7 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void forwardTryDrag(@Nonnull TryDragEvent e)
+    public void forwardTryDrag(TryDragEvent e)
     {
         if (!isInteractive())
         {
@@ -692,8 +685,7 @@ public class Control extends BaseControl
     /**
      * @return the sides of the given control this control is currently at or exceeding, null if not.
      */
-    @Nonnull
-    public List<Side> getBoundsAt(@Nonnull BaseControl control)
+    public List<Side> getBoundsAt(BaseControl control)
     {
         List<Side> sides = new ArrayList<>();
 
@@ -730,7 +722,7 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void forwardGlobalMouseClicked(@Nonnull MouseClickedEvent e)
+    public void forwardGlobalMouseClicked(MouseClickedEvent e)
     {
         if (!contains(e.mouseX, e.mouseY))
         {
@@ -746,13 +738,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onGlobalMouseClicked(@Nonnull MouseClickedEvent e)
+    protected void onGlobalMouseClicked(MouseClickedEvent e)
     {
 
     }
 
     @Override
-    public void forwardMouseClicked(@Nonnull MouseClickedEvent e)
+    public void forwardMouseClicked(MouseClickedEvent e)
     {
         if (!isInteractive())
         {
@@ -793,13 +785,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+    protected void onMouseClicked(MouseClickedEvent e)
     {
         e.setIsHandled(true);
     }
 
     @Override
-    public void forwardGlobalMouseReleased(@Nonnull MouseReleasedEvent e)
+    public void forwardGlobalMouseReleased(MouseReleasedEvent e)
     {
         if (!contains(e.mouseX, e.mouseY))
         {
@@ -815,13 +807,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onGlobalMouseReleased(@Nonnull MouseReleasedEvent e)
+    protected void onGlobalMouseReleased(MouseReleasedEvent e)
     {
 
     }
 
     @Override
-    public void forwardMouseReleased(@Nonnull MouseReleasedEvent e)
+    public void forwardMouseReleased(MouseReleasedEvent e)
     {
         if (!isInteractive())
         {
@@ -861,13 +853,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+    protected void onMouseReleased(MouseReleasedEvent e)
     {
         e.setIsHandled(true);
     }
 
     @Override
-    public void forwardGlobalMouseScrolled(@Nonnull MouseScrolledEvent e)
+    public void forwardGlobalMouseScrolled(MouseScrolledEvent e)
     {
         if (!contains(e.mouseX, e.mouseY))
         {
@@ -883,13 +875,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onGlobalMouseScrolled(@Nonnull MouseScrolledEvent e)
+    protected void onGlobalMouseScrolled(MouseScrolledEvent e)
     {
 
     }
 
     @Override
-    public void forwardMouseScrolled(@Nonnull MouseScrolledEvent e)
+    public void forwardMouseScrolled(MouseScrolledEvent e)
     {
         if (!isInteractive())
         {
@@ -929,7 +921,7 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void onMouseScrolled(@Nonnull MouseScrolledEvent e)
+    public void onMouseScrolled(MouseScrolledEvent e)
     {
         double amountScrolled = 0.0;
         double amountToScroll = -10.0 * e.amount;
@@ -954,7 +946,7 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void forwardGlobalKeyPressed(@Nonnull KeyPressedEvent e)
+    public void forwardGlobalKeyPressed(KeyPressedEvent e)
     {
         for (BaseControl child : getReverseChildrenCopy())
         {
@@ -965,13 +957,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onGlobalKeyPressed(@Nonnull KeyPressedEvent e)
+    protected void onGlobalKeyPressed(KeyPressedEvent e)
     {
 
     }
 
     @Override
-    public void forwardKeyPressed(@Nonnull KeyPressedEvent e)
+    public void forwardKeyPressed(KeyPressedEvent e)
     {
         if (e.isHandled())
         {
@@ -995,13 +987,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void onKeyPressed(@Nonnull KeyPressedEvent e)
+    public void onKeyPressed(KeyPressedEvent e)
     {
 
     }
 
     @Override
-    public void forwardGlobalKeyReleased(@Nonnull KeyReleasedEvent e)
+    public void forwardGlobalKeyReleased(KeyReleasedEvent e)
     {
         for (BaseControl child : getReverseChildrenCopy())
         {
@@ -1012,13 +1004,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onGlobalKeyReleased(@Nonnull KeyReleasedEvent e)
+    protected void onGlobalKeyReleased(KeyReleasedEvent e)
     {
 
     }
 
     @Override
-    public void forwardKeyReleased(@Nonnull KeyReleasedEvent e)
+    public void forwardKeyReleased(KeyReleasedEvent e)
     {
         if (e.isHandled())
         {
@@ -1042,13 +1034,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void onKeyReleased(@Nonnull KeyReleasedEvent e)
+    public void onKeyReleased(KeyReleasedEvent e)
     {
 
     }
 
     @Override
-    public void forwardGlobalCharTyped(@Nonnull CharTypedEvent e)
+    public void forwardGlobalCharTyped(CharTypedEvent e)
     {
         for (BaseControl child : getReverseChildrenCopy())
         {
@@ -1059,13 +1051,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onGlobalCharTyped(@Nonnull CharTypedEvent e)
+    protected void onGlobalCharTyped(CharTypedEvent e)
     {
 
     }
 
     @Override
-    public void forwardCharTyped(@Nonnull CharTypedEvent e)
+    public void forwardCharTyped(CharTypedEvent e)
     {
         if (e.isHandled())
         {
@@ -1089,27 +1081,13 @@ public class Control extends BaseControl
     }
 
     @Override
-    public void onCharTyped(@Nonnull CharTypedEvent e)
+    public void onCharTyped(CharTypedEvent e)
     {
 
     }
 
     @Override
-    protected void onChildDesiredSizeChanged(@Nonnull BaseControl child)
-    {
-        if (shouldFitToContent())
-        {
-            markMeasureDirty(true);
-        }
-
-        if (!isArranging())
-        {
-            markArrangeDirty(true);
-        }
-    }
-
-    @Override
-    protected void onChildSizeChanged(@Nonnull BaseControl child)
+    protected void onChildDesiredSizeChanged(BaseControl child)
     {
         if (shouldFitToContent())
         {
@@ -1123,16 +1101,7 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onChildMarginChanged(@Nonnull BaseControl child)
-    {
-        if (!isArranging())
-        {
-            markArrangeDirty(true);
-        }
-    }
-
-    @Override
-    protected void onChildPositionSizeChanged(@Nonnull BaseControl child)
+    protected void onChildSizeChanged(BaseControl child)
     {
         if (shouldFitToContent())
         {
@@ -1146,13 +1115,36 @@ public class Control extends BaseControl
     }
 
     @Override
-    protected void onChildAlignmentChanged(@Nonnull BaseControl child)
+    protected void onChildMarginChanged(BaseControl child)
+    {
+        if (!isArranging())
+        {
+            markArrangeDirty(true);
+        }
+    }
+
+    @Override
+    protected void onChildPositionSizeChanged(BaseControl child)
+    {
+        if (shouldFitToContent())
+        {
+            markMeasureDirty(true);
+        }
+
+        if (!isArranging())
+        {
+            markArrangeDirty(true);
+        }
+    }
+
+    @Override
+    protected void onChildAlignmentChanged(BaseControl child)
     {
         markArrangeDirty(true);
     }
 
     @Override
-    protected void onChildVisiblityChanged(@Nonnull BaseControl child)
+    protected void onChildVisiblityChanged(BaseControl child)
     {
         if (shouldFitToContent())
         {

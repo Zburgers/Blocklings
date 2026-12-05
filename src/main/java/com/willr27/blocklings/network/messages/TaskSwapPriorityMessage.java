@@ -6,7 +6,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class TaskSwapPriorityMessage extends BlocklingMessage<TaskSwapPriorityMessage>
@@ -34,7 +33,7 @@ public class TaskSwapPriorityMessage extends BlocklingMessage<TaskSwapPriorityMe
      * @param taskId1 the first task id.
      * @param taskId2 the second task id.
      */
-    public TaskSwapPriorityMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId1, @Nonnull UUID taskId2)
+    public TaskSwapPriorityMessage(BlocklingEntity blockling, UUID taskId1, UUID taskId2)
     {
         super(blockling);
         this.taskId1 = taskId1;
@@ -42,7 +41,7 @@ public class TaskSwapPriorityMessage extends BlocklingMessage<TaskSwapPriorityMe
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -51,7 +50,7 @@ public class TaskSwapPriorityMessage extends BlocklingMessage<TaskSwapPriorityMe
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -60,7 +59,7 @@ public class TaskSwapPriorityMessage extends BlocklingMessage<TaskSwapPriorityMe
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         Task task1 = blockling.getTasks().getTask(taskId1);
         Task task2 = blockling.getTasks().getTask(taskId2);

@@ -1,7 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.panels.GridPanel;
 import com.willr27.blocklings.client.gui.control.event.events.SelectionChangedEvent;
@@ -10,24 +10,20 @@ import com.willr27.blocklings.client.gui.properties.GridDefinition;
 import com.willr27.blocklings.client.gui.texture.Texture;
 import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * A control that allows the user to select a single option from a set.
  */
-@OnlyIn(Dist.CLIENT)
 public class SingleSelectorStrip<O> extends Control
 {
     /**
      * The options that the user can select from.
      */
-    @Nonnull
     private List<O> options = new ArrayList<>();
 
     /**
@@ -72,7 +68,6 @@ public class SingleSelectorStrip<O> extends Control
     /**
      * @return the options that the user can select from.
      */
-    @Nonnull
     public List<O> getOptions()
     {
         return options;
@@ -83,7 +78,7 @@ public class SingleSelectorStrip<O> extends Control
      *
      * @param options the options that the user can select from.
      */
-    public void setOptions(@Nonnull List<O> options)
+    public void setOptions(List<O> options)
     {
         this.options = options;
 
@@ -103,7 +98,7 @@ public class SingleSelectorStrip<O> extends Control
      *
      * @param option the currently selected option.
      */
-    public void setSelectedOption(@Nonnull O option)
+    public void setSelectedOption(O option)
     {
         for (int i = 0; i < getOptions().size(); i++)
         {
@@ -143,13 +138,12 @@ public class SingleSelectorStrip<O> extends Control
         /**
          * The option that this control represents.
          */
-        @Nonnull
         public final O option;
 
         /**
          * @param option the option that this control represents.
          */
-        public OptionControl(@Nonnull O option)
+        public OptionControl(O option)
         {
             super(Textures.Common.BAR_RAISED, Textures.Common.BAR_FLAT);
             this.option = option;
@@ -164,13 +158,13 @@ public class SingleSelectorStrip<O> extends Control
         }
 
         @Override
-        protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+        protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
         {
             Texture texture = isSelected() ? getPressedBackgroundTexture() : getBackgroundTexture();
 
             if (isHovered())
             {
-                RenderSystem.setShaderColor(0.7f, 0.9f, 1.0f, 1.0f);
+                setTextureTint(0.7f, 0.9f, 1.0f, 1.0f);
             }
 
             renderTextureAsBackground(poseStack, texture);
@@ -186,13 +180,13 @@ public class SingleSelectorStrip<O> extends Control
         }
 
         @Override
-        public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+        public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
         {
-            renderTooltip(poseStack, mouseX, mouseY, new TextComponent(option.toString()));
+            renderTooltip(poseStack, mouseX, mouseY, Component.literal(option.toString()));
         }
 
         @Override
-        protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+        protected void onMouseReleased(MouseReleasedEvent e)
         {
             if (isPressed() && !isSelected())
             {

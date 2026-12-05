@@ -1,7 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.panels.GridPanel;
@@ -16,38 +16,31 @@ import com.willr27.blocklings.client.gui.texture.Texture;
 import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * A control that allows the user to select an item from a list.
  */
-@OnlyIn(Dist.CLIENT)
 public class ComboBoxControl extends StackPanel
 {
     /**
      * The ordered list of items in the combo box.
      */
-    @Nonnull
     private final List<Item> items = new ArrayList<>();
 
     /**
      * The currently selected item control.
      */
-    @Nonnull
     private ItemControl selectedItemControl;
 
     /**
      * The dropdown part of the combo box.
      */
-    @Nonnull
     private final StackPanel itemsStackPanel;
 
     /**
@@ -75,7 +68,7 @@ public class ComboBoxControl extends StackPanel
      *
      * @param item the item to add.
      */
-    public void addItem(@Nonnull Item item)
+    public void addItem(Item item)
     {
         if (items.contains(item))
         {
@@ -97,7 +90,7 @@ public class ComboBoxControl extends StackPanel
      * @return the control for the given item.
      */
     @Nullable
-    public ItemControl getItemControl(@Nonnull Item item)
+    public ItemControl getItemControl(Item item)
     {
         for (BaseControl control : itemsStackPanel.getChildren())
         {
@@ -151,7 +144,6 @@ public class ComboBoxControl extends StackPanel
     /**
      * @return the currently selected item control.
      */
-    @Nonnull
     public ItemControl getSelectedItemControl()
     {
         return selectedItemControl;
@@ -162,7 +154,7 @@ public class ComboBoxControl extends StackPanel
      *
      * @param control the item control to select.
      */
-    public void setSelectedItemControl(@Nonnull ItemControl control, boolean postEvent)
+    public void setSelectedItemControl(ItemControl control, boolean postEvent)
     {
         ItemControl previousItemControl = selectedItemControl;
         previousItemControl.onUnselected();
@@ -217,7 +209,7 @@ public class ComboBoxControl extends StackPanel
      *
      * @param item the item to select.
      */
-    public void setSelectedItem(@Nonnull Item item)
+    public void setSelectedItem(Item item)
     {
         ItemControl itemControl = getItemControl(item);
 
@@ -243,19 +235,16 @@ public class ComboBoxControl extends StackPanel
         /**
          * The background control.
          */
-        @Nonnull
         private final TexturedControl backgroundControl;
 
         /**
          * The grid containing the icon, name and arrow.
          */
-        @Nonnull
         private final GridPanel gridPanel;
 
         /**
          * The arrow control.
          */
-        @Nonnull
         private final TexturedControl arrowControl;
 
         /**
@@ -272,28 +261,28 @@ public class ComboBoxControl extends StackPanel
             backgroundControl = new TexturedControl(Textures.Common.ComboBox.UNSELECTED_BACKGROUND)
             {
                 @Override
-                public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     if (getParent() == getHoveredControl())
                     {
-                        RenderSystem.setShaderColor(0.7f, 0.9f, 1.0f, 1.0f);
+                        setTextureTint(0.7f, 0.9f, 1.0f, 1.0f);
                     }
 
                     int borderSize = Textures.Common.ComboBox.BORDER_SIZE;
                     renderTextureAsBackground(poseStack, getBackgroundTexture().width((int) (getWidth() - borderSize)));
                     renderTextureAsBackground(poseStack, getBackgroundTexture().width(borderSize).dx(getBackgroundTexture().width - borderSize), getWidth() - borderSize, 0);
 
-                    RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+                    setTextureTint(1.0f, 1.0f, 1.0f, 1.0f);
                 }
 
                 @Override
-                protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+                protected void onMouseClicked(MouseClickedEvent e)
                 {
 
                 }
 
                 @Override
-                protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+                protected void onMouseReleased(MouseReleasedEvent e)
                 {
 
                 }
@@ -337,7 +326,7 @@ public class ComboBoxControl extends StackPanel
         }
 
         @Override
-        public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+        public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
         {
             if (item.tooltip != null)
             {
@@ -346,7 +335,7 @@ public class ComboBoxControl extends StackPanel
         }
 
         @Override
-        protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+        protected void onMouseReleased(MouseReleasedEvent e)
         {
             if (isPressed())
             {
@@ -424,13 +413,11 @@ public class ComboBoxControl extends StackPanel
         /**
          * The name of the item.
          */
-        @Nonnull
         public final Component name;
 
         /**
          * The value of the item.
          */
-        @Nonnull
         public final Object value;
 
         /**
@@ -449,7 +436,7 @@ public class ComboBoxControl extends StackPanel
          * @param name the name of the item.
          * @param value the value of the item.
          */
-        public Item(@Nonnull TextComponent name, @Nonnull Object value)
+        public Item(MutableComponent name, Object value)
         {
             this(name, value, null, null);
         }
@@ -459,7 +446,7 @@ public class ComboBoxControl extends StackPanel
          * @param value the value of the item.
          * @param iconTexture the optional icon texture of the item.
          */
-        public Item(@Nonnull Component name, @Nonnull Object value, @Nullable Texture iconTexture)
+        public Item(Component name, Object value, @Nullable Texture iconTexture)
         {
             this(name, value, iconTexture, null);
         }
@@ -469,7 +456,7 @@ public class ComboBoxControl extends StackPanel
          * @param value the value of the item.
          * @param tooltip the optional tooltip of the item.
          */
-        public Item(@Nonnull Component name, @Nonnull Object value, @Nullable List<FormattedCharSequence> tooltip)
+        public Item(Component name, Object value, @Nullable List<FormattedCharSequence> tooltip)
         {
             this(name, value, null, tooltip);
         }
@@ -480,7 +467,7 @@ public class ComboBoxControl extends StackPanel
          * @param iconTexture the optional icon texture of the item.
          * @param tooltip the optional tooltip of the item.
          */
-        public Item(@Nonnull Component name, @Nonnull Object value, @Nullable Texture iconTexture, @Nullable List<FormattedCharSequence> tooltip)
+        public Item(Component name, Object value, @Nullable Texture iconTexture, @Nullable List<FormattedCharSequence> tooltip)
         {
             this.name = name;
             this.value = value;

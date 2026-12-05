@@ -6,7 +6,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class SkillStateMessage extends BlocklingMessage<SkillStateMessage>
@@ -38,7 +37,7 @@ public class SkillStateMessage extends BlocklingMessage<SkillStateMessage>
      * @param blockling the blockling.
      * @param skill the skill.
      */
-    public SkillStateMessage(@Nonnull BlocklingEntity blockling, @Nonnull Skill skill)
+    public SkillStateMessage(BlocklingEntity blockling, Skill skill)
     {
         super(blockling);
         this.skillId = skill.info.id;
@@ -47,7 +46,7 @@ public class SkillStateMessage extends BlocklingMessage<SkillStateMessage>
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -57,7 +56,7 @@ public class SkillStateMessage extends BlocklingMessage<SkillStateMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -67,7 +66,7 @@ public class SkillStateMessage extends BlocklingMessage<SkillStateMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getSkills().getGroup(groupId).getSkill(skillId).setState(state, false);
     }

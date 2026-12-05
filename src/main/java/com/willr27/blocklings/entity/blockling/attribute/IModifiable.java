@@ -1,8 +1,8 @@
 package com.willr27.blocklings.entity.blockling.attribute;
 
-import net.minecraft.network.chat.TranslatableComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -28,8 +28,7 @@ public interface IModifiable<T>
      * @param format the format string.
      * @return the attribute value formatted into the given string.
      */
-    @Nonnull
-    String formatValue(@Nonnull String format);
+    String formatValue(String format);
 
     /**
      * @return the underlying attribute base value.
@@ -80,8 +79,7 @@ public interface IModifiable<T>
      * @param format the format string.
      * @return the attribute base value formatted into the given string.
      */
-    @Nonnull
-    default String formatBaseValue(@Nonnull String format)
+    default String formatBaseValue(String format)
     {
         return String.format(format, getBaseValue());
     }
@@ -89,59 +87,54 @@ public interface IModifiable<T>
     /**
      * @return the list of modifiers applied to the attribute.
      */
-    @Nonnull
     List<IModifier<T>> getModifiers();
 
     /**
      * @return the list of enabled modifiers applied to the attribute.
      */
-    @Nonnull
     List<IModifier<T>> getEnabledModifiers();
 
     /**
      * @param index the index to retrieve from.
      * @return the modifier at the given index of the modifiers list.
      */
-    @Nonnull
     IModifier<T> getModifier(int index);
 
     /**
      * @param modifier the modifier to find the index of.
      * @return the index of the modifier in the modifiers list.
      */
-    int indexOf(@Nonnull IModifier<T> modifier);
+    int indexOf(IModifier<T> modifier);
 
     /**
      * Adds the given modifier to the list of modifiers on the attribute.
      *
      * @param modifier the modifier to add.
      */
-    void addModifier(@Nonnull IModifier<T> modifier);
+    void addModifier(IModifier<T> modifier);
 
     /**
      * Adds the given modifiers to the list of modifiers on the attribute.
      *
      * @param modifiers the modifiers to add.
      */
-    void addModifiers(@Nonnull IModifier<T>... modifiers);
+    void addModifiers(IModifier<T>... modifiers);
 
     /**
      * Removes the given modifier from the list of modifiers on the attribute if it exists.
      *
      * @param modifier the modifier to remove.
      */
-    void removeModifier(@Nonnull IModifier<T> modifier);
+    void removeModifier(IModifier<T> modifier);
 
     /**
      * @return the function used to provide the string representation of the value.
      */
-    @Nonnull
     Function<T, String> getDisplayStringValueFunction();
 
     /**
      * @return the supplier used to provide the string representation of display name.
      */
-    @Nonnull
     Supplier<String> getDisplayStringNameSupplier();
 
     /**
@@ -149,6 +142,5 @@ public interface IModifiable<T>
      * @param objects the objects to be passed on to the string format.
      * @return a translation text component for the attribute.
      */
-    @Nonnull
-    TranslatableComponent createTranslation(@Nonnull String key, @Nonnull Object... objects);
+    MutableComponent createTranslation(String key, Object... objects);
 }

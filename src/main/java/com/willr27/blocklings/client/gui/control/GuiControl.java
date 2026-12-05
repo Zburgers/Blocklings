@@ -1,28 +1,29 @@
 package com.willr27.blocklings.client.gui.control;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.*;
-import com.mojang.math.Matrix4f;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.texture.Texture;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiComponent;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A facade for the underlying {@link GuiComponent}. This makes using {@link Control} easier.
+ * Drawing operations used by the Blocklings controls.
  */
-@OnlyIn(Dist.CLIENT)
-public abstract class GuiControl extends GuiComponent
+public abstract class GuiControl
 {
+    private int textureTint = 0xffffffff;
+
+    protected void setTextureTint(float red, float green, float blue, float alpha)
+    {
+        textureTint = net.minecraft.util.ARGB.colorFromFloat(alpha, red, green, blue);
+    }
+
     /**
      * Renders a rectangle with a solid colour at the given position with the size.
      *
@@ -33,10 +34,9 @@ public abstract class GuiControl extends GuiComponent
      * @param height the height of the rectangle.
      * @param colour the colour of the rectangle.
      */
-    public void renderRectangle(@Nonnull PoseStack poseStack, double x, double y, int width, int height, int colour)
+    public void renderRectangle(GuiGraphicsExtractor poseStack, double x, double y, int width, int height, int colour)
     {
-        fill(poseStack, (int) Math.round(x), (int) Math.round(y), (int) Math.round(x + width), (int) Math.round(y + height), colour);
-        RenderSystem.enableBlend();
+        poseStack.fill((int) Math.round(x), (int) Math.round(y), (int) Math.round(x + width), (int) Math.round(y + height), colour);
     }
 
     /**
@@ -49,33 +49,10 @@ public abstract class GuiControl extends GuiComponent
      * @param height the height of the rectangle.
      * @param colour the colour of the rectangle.
      */
-    public void renderCenteredRectangle(@Nonnull PoseStack poseStack, double x, double y, double width, double height, int colour)
+    public void renderCenteredRectangle(GuiGraphicsExtractor poseStack, double x, double y, double width, double height, int colour)
     {
-        Matrix4f matrix = poseStack.last().pose();
-
-        float x1 = (float) (x - width / 2.0);
-        float y1 = (float) (y - height / 2.0);
-        float x2 = (float) (x + width / 2.0);
-        float y2 = (float) (y + height / 2.0);
-
-        float f3 = (float)(colour >> 24 & 255) / 255.0F;
-        float f = (float)(colour >> 16 & 255) / 255.0F;
-        float f1 = (float)(colour >> 8 & 255) / 255.0F;
-        float f2 = (float)(colour & 255) / 255.0F;
-
-        BufferBuilder bufferbuilder = Tesselator.getInstance().getBuilder();
-        RenderSystem.enableBlend();
-        RenderSystem.disableTexture();
-        RenderSystem.defaultBlendFunc();
-        bufferbuilder.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
-        bufferbuilder.vertex(matrix, x1, y2, 0.0F).color(f, f1, f2, f3).endVertex();
-        bufferbuilder.vertex(matrix, x2, y2, 0.0F).color(f, f1, f2, f3).endVertex();
-        bufferbuilder.vertex(matrix, x2, y1, 0.0F).color(f, f1, f2, f3).endVertex();
-        bufferbuilder.vertex(matrix, x1, y1, 0.0F).color(f, f1, f2, f3).endVertex();
-        bufferbuilder.end();
-        BufferUploader.end(bufferbuilder);
-        RenderSystem.enableTexture();
-        RenderSystem.disableBlend();
+        poseStack.fill((int) Math.round(x - width / 2), (int) Math.round(y - height / 2),
+                (int) Math.round(x + width / 2), (int) Math.round(y + height / 2), colour);
     }
 
     /**
@@ -84,10 +61,12 @@ public abstract class GuiControl extends GuiComponent
      * @param poseStack the matrix stack.
      * @param texture the texture to render.
      */
-    protected void renderTexture(@Nonnull PoseStack poseStack, @Nonnull Texture texture)
+    protected void renderTexture(GuiGraphicsExtractor poseStack, Texture texture)
     {
-        GuiUtil.get().bindTexture(texture.resourceLocation);
-        blit(poseStack, 0, 0, texture.x, texture.y, texture.width, texture.height);
+        poseStack.blit(RenderPipelines.GUI_TEXTURED, texture.resourceLocation,
+                0, 0, texture.x, texture.y, texture.width, texture.height,
+                texture.resourceLocation.getPath().startsWith("textures/gui/sprites/widget/") ? 200 : 256,
+                texture.resourceLocation.getPath().startsWith("textures/gui/sprites/widget/") ? 20 : 256, textureTint);
     }
 
     /**
@@ -100,13 +79,13 @@ public abstract class GuiControl extends GuiComponent
      * @param scaleX the x scale to render at.
      * @param scaleY the y scale to render at.
      */
-    protected void renderTexture(@Nonnull PoseStack poseStack, @Nonnull Texture texture, double x, double y, double scaleX, double scaleY)
+    protected void renderTexture(GuiGraphicsExtractor poseStack, Texture texture, double x, double y, double scaleX, double scaleY)
     {
-        poseStack.pushPose();
-        poseStack.translate((int) Math.round(x), (int) Math.round(y), 0.0);
-        poseStack.scale((float) scaleX, (float) scaleY, 1.0f);
+        poseStack.pose().pushMatrix();
+        poseStack.pose().translate((float) ((int) Math.round(x)), (float) ((int) Math.round(y)));
+        poseStack.pose().scale((float) scaleX, (float) scaleY);
         renderTexture(poseStack, texture);
-        poseStack.popPose();
+        poseStack.pose().popMatrix();
     }
 
     /**
@@ -116,7 +95,7 @@ public abstract class GuiControl extends GuiComponent
      * @param text the text to render.
      * @param colour the colour of the text.
      */
-    protected void renderShadowedText(@Nonnull PoseStack poseStack, @Nonnull FormattedCharSequence text, int colour)
+    protected void renderShadowedText(GuiGraphicsExtractor poseStack, FormattedCharSequence text, int colour)
     {
         GuiUtil.get().renderShadowedText(poseStack, text, 0, 0, colour);
         //RenderSystem.enableAlphaTest();
@@ -129,7 +108,7 @@ public abstract class GuiControl extends GuiComponent
      * @param text the text to render.
      * @param colour the colour of the text.
      */
-    protected void renderShadowedText(@Nonnull PoseStack poseStack, @Nonnull FormattedCharSequence text, int x, int y, int colour)
+    protected void renderShadowedText(GuiGraphicsExtractor poseStack, FormattedCharSequence text, int x, int y, int colour)
     {
         GuiUtil.get().renderShadowedText(poseStack, text, x, y, colour);
         //RenderSystem.enableAlphaTest();
@@ -142,7 +121,7 @@ public abstract class GuiControl extends GuiComponent
      * @param text the text to render.
      * @param colour the colour of the text.
      */
-    protected void renderText(@Nonnull PoseStack poseStack, @Nonnull FormattedCharSequence text, int colour)
+    protected void renderText(GuiGraphicsExtractor poseStack, FormattedCharSequence text, int colour)
     {
         GuiUtil.get().renderText(poseStack, text, 0, 0, colour);
         //RenderSystem.enableAlphaTest();
@@ -158,7 +137,7 @@ public abstract class GuiControl extends GuiComponent
      * @param pixelScaleY the y pixel scale.
      * @param tooltip the tooltip to render.
      */
-    public void renderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, double pixelScaleX, double pixelScaleY, @Nonnull Component tooltip)
+    public void renderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, double pixelScaleX, double pixelScaleY, Component tooltip)
     {
         List<FormattedCharSequence> tooltip2 = new ArrayList<>();
         tooltip2.add(tooltip.getVisualOrderText());
@@ -175,8 +154,8 @@ public abstract class GuiControl extends GuiComponent
      * @param pixelScaleY the y pixel scale.
      * @param tooltip the tooltip to render.
      */
-    public void renderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, double pixelScaleX, double pixelScaleY, @Nonnull List<FormattedCharSequence> tooltip)
+    public void renderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, double pixelScaleX, double pixelScaleY, List<FormattedCharSequence> tooltip)
     {
-        Minecraft.getInstance().screen.renderTooltip(poseStack, tooltip, (int) (mouseX / pixelScaleX), (int) (mouseY / pixelScaleY));
+        poseStack.setTooltipForNextFrame(tooltip, (int) (mouseX / GuiUtil.get().getGuiScale()), (int) (mouseY / GuiUtil.get().getGuiScale()));
     }
 }

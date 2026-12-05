@@ -1,14 +1,10 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * A margin.
  */
-@OnlyIn(Dist.CLIENT)
 public class Margin
 {
     /**
@@ -56,7 +52,7 @@ public class Margin
         this.bottom = all;
     }
 
-    public Margin(@Nonnull Margin margin)
+    public Margin(Margin margin)
     {
         this(margin.left, margin.right, margin.top, margin.bottom);
     }

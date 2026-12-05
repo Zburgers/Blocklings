@@ -5,8 +5,7 @@ import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -24,7 +23,6 @@ public abstract class ModifiableAttribute<T> extends Attribute<T> implements IMo
     /**
      * The list of modifiers applied to the attribute.
      */
-    @Nonnull
     protected final List<IModifier<T>> modifiers = new ArrayList<>();
 
     /**
@@ -42,7 +40,7 @@ public abstract class ModifiableAttribute<T> extends Attribute<T> implements IMo
      * @param isEnabled whether the attribute is currently enabled.
      * @param modifiers the initial list of modifiers associated with the attribute.
      */
-    public ModifiableAttribute(@Nonnull String id, @Nonnull String key, @Nonnull BlocklingEntity blockling, T initialBaseValue, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled, @Nonnull IModifier<T>... modifiers)
+    public ModifiableAttribute(String id, String key, BlocklingEntity blockling, T initialBaseValue, @Nullable Function<T, String> displayStringValueFunction, @Nullable Supplier<String> displayStringNameSupplier, boolean isEnabled, IModifier<T>... modifiers)
     {
         super(id, key, blockling, displayStringValueFunction, displayStringNameSupplier, isEnabled);
         this.baseValue = initialBaseValue;
@@ -58,34 +56,31 @@ public abstract class ModifiableAttribute<T> extends Attribute<T> implements IMo
     }
 
     @Override
-    @Nonnull
     public List<IModifier<T>> getModifiers()
     {
         return new ArrayList<>(modifiers);
     }
 
     @Override
-    @Nonnull
     public List<IModifier<T>> getEnabledModifiers()
     {
         return modifiers.stream().filter(IModifier::isEnabled).collect(Collectors.toList());
     }
 
     @Override
-    @Nonnull
     public IModifier<T> getModifier(int index)
     {
         return modifiers.get(index);
     }
 
     @Override
-    public int indexOf(@Nonnull IModifier<T> modifier)
+    public int indexOf(IModifier<T> modifier)
     {
         return modifiers.indexOf(modifier);
     }
 
     @Override
-    public void addModifier(@Nonnull IModifier<T> modifier)
+    public void addModifier(IModifier<T> modifier)
     {
         // Don't add if modifier is already applied.
         if (modifiers.contains(modifier))
@@ -129,13 +124,13 @@ public abstract class ModifiableAttribute<T> extends Attribute<T> implements IMo
     }
 
     @Override
-    public void addModifiers(@Nonnull IModifier<T>... modifiers)
+    public void addModifiers(IModifier<T>... modifiers)
     {
         Arrays.stream(modifiers).forEach(this::addModifier);
     }
 
     @Override
-    public void removeModifier(@Nonnull IModifier<T> modifier)
+    public void removeModifier(IModifier<T> modifier)
     {
         modifiers.remove(modifier);
         modifier.getAttributes().remove(this);
@@ -145,14 +140,12 @@ public abstract class ModifiableAttribute<T> extends Attribute<T> implements IMo
     }
 
     @Override
-    @Nonnull
     public Function<T, String> getDisplayStringValueFunction()
     {
         return displayStringValueFunction;
     }
 
     @Override
-    @Nonnull
     public Supplier<String> getDisplayStringNameSupplier()
     {
         return displayStringNameSupplier;
@@ -176,13 +169,13 @@ public abstract class ModifiableAttribute<T> extends Attribute<T> implements IMo
          * @param index the index of the attribute.
          * @param baseValue the base value of the attribute.
          */
-        public BaseValueMessage(@Nonnull BlocklingEntity blockling, int index, T baseValue)
+        public BaseValueMessage(BlocklingEntity blockling, int index, T baseValue)
         {
             super(blockling, index, baseValue);
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+        protected void handle(Player player, BlocklingEntity blockling)
         {
             ((ModifiableAttribute<T>) blockling.getStats().attributes.get(index)).setBaseValue(value, false);
         }

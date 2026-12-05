@@ -6,7 +6,6 @@ import com.willr27.blocklings.util.PacketBufferUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class TaskCustomNameMessage extends BlocklingMessage<TaskCustomNameMessage>
@@ -34,7 +33,7 @@ public class TaskCustomNameMessage extends BlocklingMessage<TaskCustomNameMessag
      * @param taskId the task id.
      * @param customName the custom task name.
      */
-    public TaskCustomNameMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId, @Nonnull String customName)
+    public TaskCustomNameMessage(BlocklingEntity blockling, UUID taskId, String customName)
     {
         super(blockling);
         this.taskId = taskId;
@@ -42,7 +41,7 @@ public class TaskCustomNameMessage extends BlocklingMessage<TaskCustomNameMessag
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -51,7 +50,7 @@ public class TaskCustomNameMessage extends BlocklingMessage<TaskCustomNameMessag
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -60,7 +59,7 @@ public class TaskCustomNameMessage extends BlocklingMessage<TaskCustomNameMessag
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getTasks().getTask(taskId).setCustomName(customName, false);
     }

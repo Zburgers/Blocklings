@@ -3,13 +3,10 @@ package com.willr27.blocklings.client.gui.control.controls.panels;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.properties.Visibility;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * A panel that lays out its contents absolutely.
  */
-@OnlyIn(Dist.CLIENT)
 public class CanvasPanel extends Control
 {
     /**

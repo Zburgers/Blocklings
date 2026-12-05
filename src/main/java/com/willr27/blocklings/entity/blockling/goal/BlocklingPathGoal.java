@@ -7,8 +7,7 @@ import com.willr27.blocklings.util.PathUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.pathfinder.Path;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 /**
@@ -26,7 +25,6 @@ public abstract class BlocklingPathGoal extends BlocklingGoal
     /**
      * The block positions that caused the blockling to get stuck mapped to their current remaining cooldowns.
      */
-    @Nonnull
     protected final Map<BlockChunk, Integer> badPathTargetChunksToCooldowns = new HashMap<>();
 
     /**
@@ -53,7 +51,7 @@ public abstract class BlocklingPathGoal extends BlocklingGoal
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingPathGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingPathGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
@@ -188,7 +186,7 @@ public abstract class BlocklingPathGoal extends BlocklingGoal
      */
     protected boolean hasMovedSinceLastPathRecalc()
     {
-        return !blockling.isOnGround() || blockling.moveDist - moveDistanceAtLastPathRecalc > (0.001f * getPathRecalcInterval());
+        return !blockling.onGround() || blockling.moveDist - moveDistanceAtLastPathRecalc > (0.001f * getPathRecalcInterval());
     }
 
     /**
@@ -202,7 +200,7 @@ public abstract class BlocklingPathGoal extends BlocklingGoal
     /**
      * @return true if the given {@link BlockPos} is a bad {@link #pathTarget} (i.e. shouldn't be used).
      */
-    public boolean isBadPathTargetPos(@Nonnull BlockPos blockPos)
+    public boolean isBadPathTargetPos(BlockPos blockPos)
     {
         return badPathTargetChunksToCooldowns.get(new BlockChunk(blockPos, world)) != null;
     }
@@ -223,7 +221,7 @@ public abstract class BlocklingPathGoal extends BlocklingGoal
      *
      * @param blockPos the {@link BlockPos} to mark as bad.
      */
-    public void markPathTargetPosBad(@Nonnull BlockPos blockPos)
+    public void markPathTargetPosBad(BlockPos blockPos)
     {
         badPathTargetChunksToCooldowns.put(new BlockChunk(blockPos, world), BAD_PATH_TARGET_COOLDOWN_INTERVAL);
     }
@@ -235,7 +233,7 @@ public abstract class BlocklingPathGoal extends BlocklingGoal
      * @param blockPos the {@link BlockPos} to test.
      * @return true if the {@link BlockPos} is a valid {@link #pathTarget}.
      */
-    protected abstract boolean isValidPathTargetPos(@Nonnull BlockPos blockPos);
+    protected abstract boolean isValidPathTargetPos(BlockPos blockPos);
 
     /**
      * @return true if the blockling is within range of the center of the {@link PathTarget#pos} or if {@link #pathTarget} is null.
@@ -357,17 +355,15 @@ public abstract class BlocklingPathGoal extends BlocklingGoal
      */
     public static class PathTarget
     {
-        @Nonnull
         public final BlockPos pos;
 
-        @Nonnull
         public final Path path;
 
         /**
          * @param pos the target {@link BlockPos}.
          * @param path the {@link Path} to the target {@link BlockPos}.
          */
-        public PathTarget(@Nonnull BlockPos pos, @Nonnull Path path)
+        public PathTarget(BlockPos pos, Path path)
         {
             this.pos = pos;
             this.path = path;

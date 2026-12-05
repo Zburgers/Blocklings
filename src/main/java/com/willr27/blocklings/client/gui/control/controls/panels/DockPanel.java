@@ -4,11 +4,8 @@ import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.properties.Dock;
 import com.willr27.blocklings.client.gui.properties.Visibility;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import javax.print.Doc;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,10 +13,8 @@ import java.util.Map;
 /**
  * A panel that docks its children inside the panel.
  */
-@OnlyIn(Dist.CLIENT)
 public class DockPanel extends Control
 {
-    @Nonnull
     private final Map<BaseControl, Dock> docks = new HashMap<>();
 
     @Override
@@ -114,14 +109,14 @@ public class DockPanel extends Control
     }
 
     @Override
-    public void addChild(@Nonnull BaseControl child)
+    public void addChild(BaseControl child)
     {
         docks.put(child, Dock.FILL);
 
         super.addChild(child);
     }
 
-    public void addChild(@Nonnull BaseControl child, @Nonnull Dock dock)
+    public void addChild(BaseControl child, Dock dock)
     {
         docks.put(child, dock);
 
@@ -129,7 +124,7 @@ public class DockPanel extends Control
     }
 
     @Override
-    public void removeChild(@Nonnull BaseControl child)
+    public void removeChild(BaseControl child)
     {
         removeChild(child, false);
     }

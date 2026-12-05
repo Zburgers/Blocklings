@@ -1,14 +1,10 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * Represents an offset.
  */
-@OnlyIn(Dist.CLIENT)
 public class Offset
 {
     /**
@@ -36,7 +32,7 @@ public class Offset
      *
      * @param offset the offset.
      */
-    public Offset(@Nonnull Offset offset)
+    public Offset(Offset offset)
     {
         this(offset.x, offset.y);
     }

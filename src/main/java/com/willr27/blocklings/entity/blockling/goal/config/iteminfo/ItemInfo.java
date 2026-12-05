@@ -2,14 +2,14 @@ package com.willr27.blocklings.entity.blockling.goal.config.iteminfo;
 
 import com.willr27.blocklings.util.Version;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A class used to store information about an item.
@@ -19,7 +19,6 @@ public class ItemInfo
     /**
      * The item.
      */
-    @Nonnull
     private Item item = Items.AIR;
 
     /**
@@ -55,7 +54,7 @@ public class ItemInfo
     /**
      * @param item the item.
      */
-    public ItemInfo(@Nonnull Item item)
+    public ItemInfo(Item item)
     {
         this(item, null, null, null, null);
     }
@@ -67,7 +66,7 @@ public class ItemInfo
      * @param startContainerAmount the amount of the item needed in the container before the goal will start.
      * @param stopContainerAmount the amount of the item needed in the container before the goal will stop.
      */
-    public ItemInfo(@Nonnull Item item, @Nullable Integer startInventoryAmount, @Nullable Integer stopInventoryAmount, @Nullable Integer startContainerAmount, @Nullable Integer stopContainerAmount)
+    public ItemInfo(Item item, @Nullable Integer startInventoryAmount, @Nullable Integer stopInventoryAmount, @Nullable Integer startContainerAmount, @Nullable Integer stopContainerAmount)
     {
         this.item = item;
         this.startInventoryAmount = startInventoryAmount;
@@ -85,7 +84,7 @@ public class ItemInfo
     {
         CompoundTag tag = new CompoundTag();
 
-        tag.putString("item", item.getRegistryName().toString());
+        tag.putString("item", BuiltInRegistries.ITEM.getKey(item).toString());
         if (startInventoryAmount != null) tag.putInt("min_inventory_amount", startInventoryAmount);
         if (stopInventoryAmount != null) tag.putInt("max_inventory_amount", stopInventoryAmount);
         if (startContainerAmount != null) tag.putInt("min_container_amount", startContainerAmount);
@@ -100,13 +99,13 @@ public class ItemInfo
      * @param tag the tag to read from.
      * @param version the version of the tag.
      */
-    public void readFromNBT(@Nonnull CompoundTag tag, @Nonnull Version version)
+    public void readFromNBT(CompoundTag tag, Version version)
     {
-        item = Registry.ITEM.get(new ResourceLocation(tag.getString("item")));
-        if (tag.contains("min_inventory_amount")) startInventoryAmount = tag.getInt("min_inventory_amount");
-        if (tag.contains("max_inventory_amount")) stopInventoryAmount = tag.getInt("max_inventory_amount");
-        if (tag.contains("min_container_amount")) startContainerAmount = tag.getInt("min_container_amount");
-        if (tag.contains("max_container_amount")) stopContainerAmount = tag.getInt("max_container_amount");
+        item = BuiltInRegistries.ITEM.getValue(Identifier.parse(tag.getStringOr("item", "")));
+        if (tag.contains("min_inventory_amount")) startInventoryAmount = tag.getIntOr("min_inventory_amount", 0);
+        if (tag.contains("max_inventory_amount")) stopInventoryAmount = tag.getIntOr("max_inventory_amount", 0);
+        if (tag.contains("min_container_amount")) startContainerAmount = tag.getIntOr("min_container_amount", 0);
+        if (tag.contains("max_container_amount")) stopContainerAmount = tag.getIntOr("max_container_amount", 0);
     }
 
     /**
@@ -114,9 +113,9 @@ public class ItemInfo
      *
      * @param buffer the packet buffer to write to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buffer)
+    public void encode(FriendlyByteBuf buffer)
     {
-        buffer.writeResourceLocation(item.getRegistryName());
+        buffer.writeIdentifier(BuiltInRegistries.ITEM.getKey(item));
         buffer.writeBoolean(startInventoryAmount != null);
         if (startInventoryAmount != null) buffer.writeInt(startInventoryAmount);
         buffer.writeBoolean(stopInventoryAmount != null);
@@ -132,9 +131,9 @@ public class ItemInfo
      *
      * @param buffer the packet buffer to read from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buffer)
+    public void decode(FriendlyByteBuf buffer)
     {
-        item = Registry.ITEM.get(buffer.readResourceLocation());
+        item = BuiltInRegistries.ITEM.getValue(buffer.readIdentifier());
         if (buffer.readBoolean()) startInventoryAmount = buffer.readInt();
         if (buffer.readBoolean()) stopInventoryAmount = buffer.readInt();
         if (buffer.readBoolean()) startContainerAmount = buffer.readInt();
@@ -144,7 +143,6 @@ public class ItemInfo
     /**
      * @return the item.
      */
-    @Nonnull
     public Item getItem()
     {
         return item;
@@ -155,7 +153,7 @@ public class ItemInfo
      *
      * @param item the item.
      */
-    public void setItem(@Nonnull Item item)
+    public void setItem(Item item)
     {
         this.item = item;
     }

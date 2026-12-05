@@ -29,10 +29,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.ai.goal.*;
-import net.minecraftforge.fml.util.ObfuscationReflectionHelper;
-import net.minecraftforge.registries.tags.ITag;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -103,11 +100,11 @@ public class BlocklingTasks implements IReadWriteNBT
     /**
      * @param blockling the associated blockling.
      */
-    public BlocklingTasks(@Nonnull BlocklingEntity blockling)
+    public BlocklingTasks(BlocklingEntity blockling)
     {
         this.blockling = blockling;
-        this.goalSelector = blockling.goalSelector;
-        this.targetSelector = blockling.targetSelector;
+        this.goalSelector = blockling.getGoalSelector();
+        this.targetSelector = blockling.getTargetGoalSelector();
 
         TASK_TYPES.forEach(type -> taskTypeUnlockedMap.put(type, type.isUnlockedByDefault));
     }
@@ -117,7 +114,7 @@ public class BlocklingTasks implements IReadWriteNBT
      */
     public void initDefaultTasks()
     {
-        if (!blockling.level.isClientSide) // Only do this server side, and let it sync to clients.
+        if (!blockling.level().isClientSide()) // Only do this server side, and let it sync to clients.
         {
             prioritisedTasks = new TaskList(TASK_TYPES.stream().filter(type -> type.isActiveByDefault && taskTypeUnlockedMap.get(type)).map(type -> new Task(UUID.randomUUID(), type, blockling, this)).collect(Collectors.toList()));
 
@@ -130,17 +127,8 @@ public class BlocklingTasks implements IReadWriteNBT
      */
     public void reapplyGoals()
     {
-        Set<WrappedGoal> goals = goalSelector.getAvailableGoals();
-        Set<WrappedGoal> targets = targetSelector.getAvailableGoals();
-        goals.forEach(WrappedGoal::stop);
-        goals.clear();
-        targets.forEach(WrappedGoal::stop);
-        targets.clear();
-
-        Map<Goal.Flag, WrappedGoal> goalLockedFlags  = ObfuscationReflectionHelper.getPrivateValue(GoalSelector.class, goalSelector, "f_25344_");
-        Map<Goal.Flag, WrappedGoal> targetLockedFlags  = ObfuscationReflectionHelper.getPrivateValue(GoalSelector.class, targetSelector, "f_25344_");
-        goalLockedFlags.clear();
-        targetLockedFlags.clear();
+        goalSelector.removeAllGoals(goal -> true);
+        targetSelector.removeAllGoals(goal -> true);
 
         goalSelector.addGoal(0, new FloatGoal(blockling));
 
@@ -164,7 +152,7 @@ public class BlocklingTasks implements IReadWriteNBT
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag tasksTag)
+    public CompoundTag writeToNBT(CompoundTag tasksTag)
     {
         CompoundTag unlockedTypesTag = new CompoundTag();
 
@@ -179,7 +167,7 @@ public class BlocklingTasks implements IReadWriteNBT
         {
             CompoundTag taskTag = new CompoundTag();
 
-            taskTag.putUUID("type_id", task.getType().id);
+            taskTag.store("type_id", net.minecraft.core.UUIDUtil.CODEC, task.getType().id);
             taskTag.putInt("priority", task.getPriority());
             taskTag.putString("custom_name", task.getActualCustomName());
 
@@ -216,15 +204,15 @@ public class BlocklingTasks implements IReadWriteNBT
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag tasksTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag tasksTag, Version tagVersion)
     {
         CompoundTag unlockedTypesTag = (CompoundTag) tasksTag.get("unlocked_task_types");
 
         if (unlockedTypesTag != null)
         {
-            for (String typeIdString : unlockedTypesTag.getAllKeys())
+            for (String typeIdString : unlockedTypesTag.keySet())
             {
-                taskTypeUnlockedMap.put(getTaskType(UUID.fromString(typeIdString)), unlockedTypesTag.getBoolean(typeIdString));
+                taskTypeUnlockedMap.put(getTaskType(UUID.fromString(typeIdString)), unlockedTypesTag.getBooleanOr(typeIdString, false));
             }
         }
 
@@ -237,19 +225,19 @@ public class BlocklingTasks implements IReadWriteNBT
             List<UUID> taskIds = new ArrayList<>();
             List<Integer> taskPriorities = new ArrayList<>();
 
-            for (String taskIdString : taskListTag.getAllKeys())
+            for (String taskIdString : taskListTag.keySet())
             {
                 CompoundTag taskTag = (CompoundTag) taskListTag.get(taskIdString);
 
                 UUID taskId = UUID.fromString(taskIdString);
-                TaskType type = getTaskType(taskTag.getUUID("type_id"));
+                TaskType type = getTaskType(taskTag.read("type_id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow());
                 createTask(type, taskId, false);
 
                 taskIds.add(taskId);
-                taskPriorities.add(taskTag.getInt("priority"));
+                taskPriorities.add(taskTag.getIntOr("priority", 0));
 
                 Task task = getTask(taskId);
-                task.setCustomName(taskTag.getString("custom_name"), false);
+                task.setCustomName(taskTag.getStringOr("custom_name", ""), false);
 
                 if (task.isConfigured())
                 {
@@ -274,13 +262,13 @@ public class BlocklingTasks implements IReadWriteNBT
                             CompoundTag propertyTag = (CompoundTag) tag;
 
                             task.getGoal().properties.stream()
-                                    .filter(property -> property.id.equals(propertyTag.getUUID("id")))
+                                    .filter(property -> property.id.equals(propertyTag.read("id", net.minecraft.core.UUIDUtil.CODEC).orElseThrow()))
                                     .findFirst()
                                     .ifPresent(property -> property.readFromNBT(propertyTag, tagVersion));
                         }
                     }
 
-                    task.getGoal().setState(BlocklingGoal.State.values()[taskTag.getInt("state")], false);
+                    task.getGoal().setState(BlocklingGoal.State.values()[taskTag.getIntOr("state", 0)], false);
 
                     task.getGoal().readFromNBT(taskTag, tagVersion);
                 }
@@ -527,13 +515,12 @@ public class BlocklingTasks implements IReadWriteNBT
         /**
          * The task that was created.
          */
-        @Nonnull
         public final Task task;
 
         /**
          * @param task the task that was created.
          */
-        public CreateTaskEvent(@Nonnull Task task)
+        public CreateTaskEvent(Task task)
         {
             this.task = task;
         }
@@ -547,13 +534,12 @@ public class BlocklingTasks implements IReadWriteNBT
         /**
          * The task that was removed.
          */
-        @Nonnull
         public final Task task;
 
         /**
          * @param task the task that was removed.
          */
-        public RemoveTaskEvent(@Nonnull Task task)
+        public RemoveTaskEvent(Task task)
         {
             this.task = task;
         }

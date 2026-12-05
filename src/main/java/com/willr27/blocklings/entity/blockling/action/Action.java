@@ -7,8 +7,7 @@ import com.willr27.blocklings.util.PacketBufferUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,7 +43,7 @@ public abstract class Action
      * @param key the key used to identify the action.
      * @param authority the side that has authority over the value of the action.
      */
-    public Action(@Nonnull BlocklingEntity blockling, @Nonnull String key, @Nonnull Authority authority)
+    public Action(BlocklingEntity blockling, String key, Authority authority)
     {
         this.blockling = blockling;
         this.key = key;
@@ -54,7 +53,7 @@ public abstract class Action
     /**
      * Adds the given callback to the list of callbacks to call when an action finishes.
      */
-    public void addCallback(@Nonnull Runnable callback)
+    public void addCallback(Runnable callback)
     {
         callbacks.add(callback);
     }
@@ -165,7 +164,7 @@ public abstract class Action
 
         if (sync)
         {
-            NetworkHandler.sync(blockling.level, new CountMessage(blockling, key, count));
+            NetworkHandler.sync(blockling.level(), new CountMessage(blockling, key, count));
         }
     }
 
@@ -183,7 +182,7 @@ public abstract class Action
      */
     public boolean isCorrectSide()
     {
-        return authority == Authority.BOTH || authority == Authority.NONE || (authority == Authority.SERVER && !blockling.level.isClientSide) || (authority == Authority.CLIENT && blockling.level.isClientSide);
+        return authority == Authority.BOTH || authority == Authority.NONE || (authority == Authority.SERVER && !blockling.level().isClientSide()) || (authority == Authority.CLIENT && blockling.level().isClientSide());
     }
 
     /**
@@ -225,7 +224,7 @@ public abstract class Action
          * @param key the key of the action.
          * @param count the count of the action.
          */
-        public CountMessage(@Nullable BlocklingEntity blockling, @Nonnull String key, float count)
+        public CountMessage(@Nullable BlocklingEntity blockling, String key, float count)
         {
             super(blockling);
             this.key = key;
@@ -233,7 +232,7 @@ public abstract class Action
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -242,7 +241,7 @@ public abstract class Action
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -251,7 +250,7 @@ public abstract class Action
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+        protected void handle(Player player, BlocklingEntity blockling)
         {
             Action action = blockling.getActions().find(key);
 

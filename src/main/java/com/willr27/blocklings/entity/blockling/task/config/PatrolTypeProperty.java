@@ -1,21 +1,20 @@
 package com.willr27.blocklings.entity.blockling.task.config;
 
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.controls.SingleSelectorStrip;
 import com.willr27.blocklings.client.gui.control.controls.config.ItemsConfigurationControl;
 import com.willr27.blocklings.client.gui.control.event.events.SelectionChangedEvent;
 import com.willr27.blocklings.entity.blockling.goal.BlocklingGoal;
 import com.willr27.blocklings.entity.blockling.goal.config.iteminfo.OrderedItemInfoSet;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.Version;
 import com.willr27.blocklings.util.event.EventHandler;
 import com.willr27.blocklings.util.event.IEvent;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 
-import javax.annotation.Nonnull;
 import java.util.Arrays;
 
 /**
@@ -26,7 +25,6 @@ public class PatrolTypeProperty extends Property
     /**
      * Invoked when the type of item configuration is changed.
      */
-    @Nonnull
     public final EventHandler<Type> onTypeChanged = new EventHandler<>();
 
     /**
@@ -40,13 +38,13 @@ public class PatrolTypeProperty extends Property
      * @param name the name of the property.
      * @param desc the description of the property.
      */
-    public PatrolTypeProperty(@Nonnull String id, @Nonnull BlocklingGoal goal, @Nonnull Component name, @Nonnull Component desc)
+    public PatrolTypeProperty(String id, BlocklingGoal goal, Component name, Component desc)
     {
         super(id, goal, name, desc);
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag propertyTag)
+    public CompoundTag writeToNBT(CompoundTag propertyTag)
     {
         propertyTag.putInt("type", type.ordinal());
 
@@ -54,15 +52,15 @@ public class PatrolTypeProperty extends Property
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag propertyTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag propertyTag, Version tagVersion)
     {
-        setType(Type.values()[propertyTag.getInt("type")], false);
+        setType(Type.values()[propertyTag.getIntOr("type", 0)], false);
 
         super.readFromNBT(propertyTag, tagVersion);
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -70,14 +68,13 @@ public class PatrolTypeProperty extends Property
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
         setType(Type.values()[buf.readInt()], false);
     }
 
-    @Nonnull
     @Override
     public BaseControl createControl()
     {
@@ -85,7 +82,7 @@ public class PatrolTypeProperty extends Property
         selector.setOptions(Arrays.asList(Type.values()));
         selector.setWidthPercentage(1.0);
         selector.setSelectedOption(getType());
-        selector.eventBus.subscribe((BaseControl c, SelectionChangedEvent<Type> e) ->
+        selector.eventBus.subscribe(SelectionChangedEvent.class, (BaseControl c, SelectionChangedEvent<Type> e) ->
         {
             setType(e.newItem, true);
         });
@@ -96,7 +93,6 @@ public class PatrolTypeProperty extends Property
     /**
      * @return the current type of item configuration.
      */
-    @Nonnull
     public Type getType()
     {
         return type;
@@ -107,7 +103,7 @@ public class PatrolTypeProperty extends Property
      *
      * @param type the new type.
      */
-    public void setType(@Nonnull Type type)
+    public void setType(Type type)
     {
         setType(type, true);
     }
@@ -118,7 +114,7 @@ public class PatrolTypeProperty extends Property
      * @param type the new type.
      * @param sync whether to sync to the client/server.
      */
-    public void setType(@Nonnull Type type, boolean sync)
+    public void setType(Type type, boolean sync)
     {
         if (this.type.equals(type))
         {
@@ -146,7 +142,7 @@ public class PatrolTypeProperty extends Property
         @Override
         public String toString()
         {
-            return new BlocklingsTranslatableComponent("task.property.patrol_type." + name().toLowerCase()).getString();
+            return Blocklings.translate("task.property.patrol_type." + name().toLowerCase()).getString();
         }
     }
 }

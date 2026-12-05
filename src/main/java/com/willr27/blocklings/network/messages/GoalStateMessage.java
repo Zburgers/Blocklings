@@ -6,7 +6,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -35,7 +34,7 @@ public class GoalStateMessage extends BlocklingMessage<GoalStateMessage>
      * @param goalId the id of the goal.
      * @param state the new state of the goal.
      */
-    public GoalStateMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID goalId, @Nonnull BlocklingGoal.State state)
+    public GoalStateMessage(BlocklingEntity blockling, UUID goalId, BlocklingGoal.State state)
     {
         super(blockling);
         this.goalId = goalId;
@@ -43,7 +42,7 @@ public class GoalStateMessage extends BlocklingMessage<GoalStateMessage>
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -52,7 +51,7 @@ public class GoalStateMessage extends BlocklingMessage<GoalStateMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -61,7 +60,7 @@ public class GoalStateMessage extends BlocklingMessage<GoalStateMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         Objects.requireNonNull(goalId);
         Objects.requireNonNull(state);

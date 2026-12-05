@@ -3,8 +3,7 @@ package com.willr27.blocklings.entity.blockling.goal;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -31,7 +30,6 @@ public abstract class BlocklingTargetGoal<T> extends BlocklingPathGoal
     /**
      * The set of targets to ignore as they were recently deemed invalid.
      */
-    @Nonnull
     public final Set<T> badTargets = new HashSet<>();
 
     /**
@@ -44,7 +42,7 @@ public abstract class BlocklingTargetGoal<T> extends BlocklingPathGoal
      * @param blockling the blockling the goal is assigned to.
      * @param tasks the associated tasks.
      */
-    public BlocklingTargetGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingTargetGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
@@ -192,7 +190,7 @@ public abstract class BlocklingTargetGoal<T> extends BlocklingPathGoal
      *
      * @param target the target to mark as bad.
      */
-    public void markBad(@Nonnull T target)
+    public void markBad(T target)
     {
         badTargets.add(target);
     }

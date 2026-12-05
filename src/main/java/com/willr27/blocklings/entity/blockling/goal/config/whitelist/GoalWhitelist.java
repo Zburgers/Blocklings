@@ -1,34 +1,35 @@
 package com.willr27.blocklings.entity.blockling.goal.config.whitelist;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.goal.BlocklingGoal;
 import com.willr27.blocklings.network.messages.WhitelistAllMessage;
 import com.willr27.blocklings.network.messages.WhitelistIsUnlockedMessage;
 import com.willr27.blocklings.network.messages.WhitelistSingleMessage;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.IReadWriteNBT;
 import com.willr27.blocklings.util.PacketBufferUtils;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.TranslatableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 
-import javax.annotation.Nonnull;
 import java.util.Map;
 import java.util.UUID;
 
-public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadWriteNBT
+public class GoalWhitelist extends Whitelist<Identifier> implements IReadWriteNBT
 {
     public final UUID id;
     public final String key;
     public final Whitelist.Type type;
     public final BlocklingGoal goal;
     public final BlocklingEntity blockling;
-    public final TranslatableComponent name;
+    public final MutableComponent name;
 
     private boolean isUnlocked = true;
 
@@ -39,7 +40,7 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
         this.type = type;
         this.blockling = goal.blockling;
         this.goal = goal;
-        this.name = new BlocklingsTranslatableComponent("whitelist." + key);
+        this.name = Blocklings.translate("whitelist." + key);
     }
 
     public GoalWhitelist(String id, String key, Whitelist.Type type, BlocklingGoal goal, Map whitelist)
@@ -50,7 +51,7 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
         putAll(whitelist);
     }
 
-    public void setWhitelist(Whitelist<ResourceLocation> whitelist, boolean sync)
+    public void setWhitelist(Whitelist<Identifier> whitelist, boolean sync)
     {
         clear();
         putAll(whitelist);
@@ -61,12 +62,11 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
         }
     }
 
-    @Nonnull
     public CompoundTag writeToNBT(CompoundTag whitelistTag)
     {
         whitelistTag.putBoolean("is_unlocked", isUnlocked);
 
-        for (Map.Entry<ResourceLocation, Boolean> entry : entrySet())
+        for (Map.Entry<Identifier, Boolean> entry : entrySet())
         {
             whitelistTag.putBoolean(entry.getKey().toString(), entry.getValue());
         }
@@ -74,16 +74,15 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
         return whitelistTag;
     }
 
-    @Nonnull
-    public void readFromNBT(@Nonnull CompoundTag whitelistTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag whitelistTag, Version tagVersion)
     {
-        setIsUnlocked(whitelistTag.getBoolean("is_unlocked"), false);
+        setIsUnlocked(whitelistTag.getBooleanOr("is_unlocked", false), false);
 
-        for (Map.Entry<ResourceLocation, Boolean> entry : entrySet())
+        for (Map.Entry<Identifier, Boolean> entry : entrySet())
         {
             if (whitelistTag.contains(entry.getKey().toString()))
             {
-                put(entry.getKey(), whitelistTag.getBoolean(entry.getKey().toString()));
+                put(entry.getKey(), whitelistTag.getBooleanOr(entry.getKey().toString(), false));
             }
         }
     }
@@ -93,7 +92,7 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
         buf.writeBoolean(isUnlocked);
         buf.writeInt(size());
 
-        for (Map.Entry<ResourceLocation, Boolean> entry : entrySet())
+        for (Map.Entry<Identifier, Boolean> entry : entrySet())
         {
             PacketBufferUtils.writeString(buf, entry.getKey().toString());
             buf.writeBoolean(entry.getValue());
@@ -108,16 +107,16 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
 
         for (int i = 0; i < size; i++)
         {
-            put(new ResourceLocation(PacketBufferUtils.readString(buf)), buf.readBoolean());
+            put(Identifier.parse(PacketBufferUtils.readString(buf)), buf.readBoolean());
         }
     }
 
     public boolean isEntryWhitelisted(Object entry)
     {
         Boolean result = null;
-        if (entry instanceof Block) result = get(((Block)entry).getRegistryName());
-        else if (entry instanceof Item) result = get(((Item)entry).getRegistryName());
-        else if (entry instanceof Entity) result = get(((Entity)entry).getType().getRegistryName());
+        if (entry instanceof Block) result = get(BuiltInRegistries.BLOCK.getKey((Block) entry));
+        else if (entry instanceof Item) result = get(BuiltInRegistries.ITEM.getKey((Item) entry));
+        else if (entry instanceof Entity) result = get(BuiltInRegistries.ENTITY_TYPE.getKey(((Entity) entry).getType()));
         else result = get(entry);
 
         return result != null ? result : false;
@@ -129,12 +128,12 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
     }
 
     @Override
-    public void setEntry(ResourceLocation entry, boolean value)
+    public void setEntry(Identifier entry, boolean value)
     {
         setEntry(entry, value, true);
     }
 
-    public void setEntry(ResourceLocation entry, boolean value, boolean sync)
+    public void setEntry(Identifier entry, boolean value, boolean sync)
     {
         super.setEntry(entry, value);
 
@@ -145,12 +144,12 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
     }
 
     @Override
-    public void toggleEntry(ResourceLocation entry)
+    public void toggleEntry(Identifier entry)
     {
         toggleEntry(entry, true);
     }
 
-    public void toggleEntry(ResourceLocation entry, boolean sync)
+    public void toggleEntry(Identifier entry, boolean sync)
     {
         setEntry(entry, !get(entry), sync);
     }
@@ -163,7 +162,7 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
 
     public void setAll(boolean value, boolean sync)
     {
-        for (ResourceLocation entry : keySet())
+        for (Identifier entry : keySet())
         {
             setEntry(entry, value, false);
         }
@@ -182,7 +181,7 @@ public class GoalWhitelist extends Whitelist<ResourceLocation> implements IReadW
 
     public void toggleAll(boolean sync)
     {
-        for (ResourceLocation entry : keySet())
+        for (Identifier entry : keySet())
         {
             toggleEntry(entry, false);
         }

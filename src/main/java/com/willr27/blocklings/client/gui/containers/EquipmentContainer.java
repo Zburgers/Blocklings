@@ -11,7 +11,6 @@ import net.minecraft.world.inventory.ContainerListener;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
-import javax.annotation.Nonnull;
 
 /**
  * The container for the blockling's equipment.
@@ -31,7 +30,6 @@ public class EquipmentContainer extends AbstractContainerMenu
     /**
      * The blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
@@ -39,15 +37,10 @@ public class EquipmentContainer extends AbstractContainerMenu
      * @param player the player opening the container.
      * @param blockling the blockling.
      */
-    public EquipmentContainer(int windowId, @Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    public EquipmentContainer(int windowId, Player player, BlocklingEntity blockling)
     {
-        super(null, windowId);
+        super(BlocklingMenus.EQUIPMENT, windowId);
         this.blockling = blockling;
-
-        if (!player.level.isClientSide)
-        {
-            ((ServerPlayer) player).initMenu(this);
-        }
 
         EquipmentInventory blocklingInv = blockling.getEquipment();
 
@@ -76,14 +69,13 @@ public class EquipmentContainer extends AbstractContainerMenu
     }
 
     @Override
-    public boolean stillValid(@Nonnull Player player)
+    public boolean stillValid(Player player)
     {
-        return true;
+        return blockling.isAlive() && blockling.isOwnedBy(player) && blockling.distanceToSqr(player) <= 64.0;
     }
 
     @Override
-    @Nonnull
-    public ItemStack quickMoveStack(@Nonnull Player player, int clickedSlotIndex)
+    public ItemStack quickMoveStack(Player player, int clickedSlotIndex)
     {
         Slot clickedSlot = this.slots.get(clickedSlotIndex);
 

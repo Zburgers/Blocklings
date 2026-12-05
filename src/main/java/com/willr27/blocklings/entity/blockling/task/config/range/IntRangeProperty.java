@@ -1,6 +1,6 @@
 package com.willr27.blocklings.entity.blockling.task.config.range;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.controls.config.IntRangeControl;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
@@ -10,12 +10,9 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -33,13 +30,13 @@ public class IntRangeProperty extends RangeProperty<Integer>
      * @param max           the maximum value of the range.
      * @param startingValue the range starting value.
      */
-    public IntRangeProperty(@Nonnull String id, @Nonnull BlocklingGoal goal, @Nonnull Component name, @Nonnull Component desc, int min, int max, int startingValue)
+    public IntRangeProperty(String id, BlocklingGoal goal, Component name, Component desc, int min, int max, int startingValue)
     {
         super(id, goal, name, desc, min, max, startingValue);
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag propertyTag)
+    public CompoundTag writeToNBT(CompoundTag propertyTag)
     {
         propertyTag.putInt("value", value);
 
@@ -47,15 +44,15 @@ public class IntRangeProperty extends RangeProperty<Integer>
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag propertyTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag propertyTag, Version tagVersion)
     {
-        value = propertyTag.getInt("value");
+        value = propertyTag.getIntOr("value", 0);
 
         super.readFromNBT(propertyTag, tagVersion);
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -65,7 +62,7 @@ public class IntRangeProperty extends RangeProperty<Integer>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -74,15 +71,13 @@ public class IntRangeProperty extends RangeProperty<Integer>
         value = buf.readInt();
     }
 
-    @OnlyIn(Dist.CLIENT)
     @Override
-    @Nonnull
     public BaseControl createControl()
     {
         return new IntRangeControl(min, max, value)
         {
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (!grabberControl.isPressed())
                 {
@@ -94,7 +89,7 @@ public class IntRangeProperty extends RangeProperty<Integer>
             }
 
             @Override
-            public void setValue(@Nonnull Integer value, boolean updateGrabberPosition, boolean postEvent)
+            public void setValue(Integer value, boolean updateGrabberPosition, boolean postEvent)
             {
                 super.setValue(value, updateGrabberPosition, postEvent);
 

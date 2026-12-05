@@ -1,6 +1,5 @@
 package com.willr27.blocklings.command;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -13,26 +12,23 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.willr27.blocklings.Blocklings;
+import com.willr27.blocklings.entity.blockling.BlocklingEntity;
+import com.willr27.blocklings.entity.blockling.attribute.attributes.numbers.IntAttribute;
+import net.fabricmc.fabric.api.command.v2.ArgumentTypeRegistry;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import com.willr27.blocklings.entity.blockling.BlocklingType;
 import com.willr27.blocklings.entity.blockling.attribute.BlocklingAttributes.Level;
-import com.willr27.blocklings.network.NetworkHandler;
-import com.willr27.blocklings.network.messages.SetLevelCommandMessage;
-import com.willr27.blocklings.network.messages.SetTypeCommandMessage;
-import com.willr27.blocklings.network.messages.SetXpCommandMessage;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
-import net.minecraft.Util;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.SharedSuggestionProvider;
-import net.minecraft.commands.synchronization.ArgumentSerializer;
-import net.minecraft.commands.synchronization.ArgumentTypes;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -43,13 +39,11 @@ import static net.minecraft.commands.Commands.literal;
 /**
  * Handles the setup of blocklings commands.
  */
-@Mod.EventBusSubscriber(modid = Blocklings.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class BlocklingsCommands
 {
     /**
      * Whether to show blockling spawn debug information for each player.
      */
-    @Nonnull
     public static HashMap<UUID, Boolean> debugSpawns = new HashMap<>();
 
     /**
@@ -57,20 +51,18 @@ public class BlocklingsCommands
      */
     public static void init()
     {
-        ArgumentTypes.register("blocklings:blockling_type", BlocklingTypeArgument.class, new BlocklingTypeArgument.Serializer());
-        ArgumentTypes.register("blocklings:level", BlocklingLevelArgument.class, new BlocklingLevelArgument.Serializer());
+        ArgumentTypeRegistry.registerArgumentType(Blocklings.id("blockling_type"), BlocklingTypeArgument.class, SingletonArgumentInfo.contextFree(BlocklingTypeArgument::new));
+        ArgumentTypeRegistry.registerArgumentType(Blocklings.id("level"), BlocklingLevelArgument.class, SingletonArgumentInfo.contextFree(BlocklingLevelArgument::new));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> onRegisterCommands(dispatcher));
     }
 
     /**
      * Registers the custom blocklings commands.
      */
-    @SubscribeEvent
-    public static void onRegisterCommands(@Nonnull RegisterCommandsEvent event)
+    private static void onRegisterCommands(CommandDispatcher<CommandSourceStack> dispatcher)
     {
-        CommandDispatcher<CommandSourceStack> dispatcher = event.getDispatcher();
-
         dispatcher.register(
-                literal("blocklings").requires(source -> source.hasPermission(2)).then(
+                literal("blocklings").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS)).then(
                         literal("set").then(
                                 literal("type").then(
                                         literal("primary").then(
@@ -98,74 +90,78 @@ public class BlocklingsCommands
      *
      * @param natural whether the type being set is the natural type or not.
      */
-    private static int executeTypeCommand(@Nonnull CommandContext<CommandSourceStack> context, boolean natural)
+    private static int executeTypeCommand(CommandContext<CommandSourceStack> context, boolean natural)
     {
-        CommandSourceStack source = context.getSource();
-        Player player = (Player) source.getEntity();
-
-        if (player == null)
+        BlocklingEntity blockling = findTarget(context.getSource());
+        if (blockling == null)
         {
-            return 1;
+            return 0;
         }
-
-        BlocklingType blocklingType = context.getArgument("type", BlocklingType.class);
-
-        NetworkHandler.sendToClient(player, new SetTypeCommandMessage(blocklingType.key, natural));
-
-        return 0;
+        BlocklingType type = context.getArgument("type", BlocklingType.class);
+        if (natural)
+        {
+            blockling.setNaturalBlocklingType(type);
+        }
+        else
+        {
+            blockling.setBlocklingType(type);
+        }
+        return 1;
     }
 
-    /**
-     * Executes the set blockling level commands.
-     */
-    private static int executeLevelCommand(@Nonnull CommandContext<CommandSourceStack> context)
+    private static int executeLevelCommand(CommandContext<CommandSourceStack> context)
     {
-        CommandSourceStack source = context.getSource();
-        Player player = (Player) source.getEntity();
-
-        if (player == null)
-        {
-            return 1;
-        }
-
-        Level level = context.getArgument("level", Level.class);
-        int value = context.getArgument("value", Integer.class);
-
-        NetworkHandler.sendToClient(player, new SetLevelCommandMessage(level, value));
-
-        return 0;
+        return setProgress(context, false);
     }
 
-    /**
-     * Executes the set blockling xp commands.
-     */
-    private static int executeXpCommand(@Nonnull CommandContext<CommandSourceStack> context)
+    private static int executeXpCommand(CommandContext<CommandSourceStack> context)
     {
-        CommandSourceStack source = context.getSource();
-        Player player = (Player) source.getEntity();
+        return setProgress(context, true);
+    }
 
-        if (player == null)
+    private static int setProgress(CommandContext<CommandSourceStack> context, boolean experience)
+    {
+        BlocklingEntity blockling = findTarget(context.getSource());
+        if (blockling == null)
         {
-            return 1;
+            return 0;
         }
-
-        Level level = context.getArgument("level", Level.class);
+        Level selected = context.getArgument("level", Level.class);
         int value = context.getArgument("value", Integer.class);
+        for (Level level : Level.values())
+        {
+            if (level != Level.TOTAL && (selected == Level.TOTAL || selected == level))
+            {
+                IntAttribute attribute = (IntAttribute) (experience
+                        ? blockling.getStats().getLevelXpAttribute(level) : blockling.getStats().getLevelAttribute(level));
+                attribute.setValue(value);
+            }
+        }
+        return 1;
+    }
 
-        NetworkHandler.sendToClient(player, new SetXpCommandMessage(level, value));
-
-        return 0;
+    private static @Nullable BlocklingEntity findTarget(CommandSourceStack source)
+    {
+        if (!(source.getEntity() instanceof ServerPlayer player))
+        {
+            return null;
+        }
+        Vec3 start = player.getEyePosition();
+        double range = player.entityInteractionRange();
+        Vec3 reach = player.getViewVector(1.0F).scale(range);
+        double occlusion = player.pick(range, 1.0F, false).getLocation().distanceToSqr(start);
+        EntityHitResult hit = ProjectileUtil.getEntityHitResult(player, start, start.add(reach),
+                player.getBoundingBox().expandTowards(reach).inflate(1.0), entity -> entity.isPickable(), occlusion);
+        return hit != null && hit.getEntity() instanceof BlocklingEntity blockling ? blockling : null;
     }
 
     /**
      * Executes the debug spawns command.
      */
-    private static int executeDebugSpawnsCommand(@Nonnull CommandContext<CommandSourceStack> context)
+    private static int executeDebugSpawnsCommand(CommandContext<CommandSourceStack> context)
     {
         CommandSourceStack source = context.getSource();
-        Player player = (Player) source.getEntity();
-
-        if (player == null)
+        if (!(source.getEntity() instanceof ServerPlayer player))
         {
             return 1;
         }
@@ -177,11 +173,11 @@ public class BlocklingsCommands
 
         if (enabled)
         {
-            player.sendMessage(new BlocklingsTranslatableComponent("command.debug.spawns.enabled"), Util.NIL_UUID);
+            player.sendSystemMessage(Blocklings.translate("command.debug.spawns.enabled"));
         }
         else
         {
-            player.sendMessage(new BlocklingsTranslatableComponent("command.debug.spawns.disabled"), Util.NIL_UUID);
+            player.sendSystemMessage(Blocklings.translate("command.debug.spawns.disabled"));
         }
 
         return 0;
@@ -217,24 +213,7 @@ public class BlocklingsCommands
             return EXAMPLES;
         }
 
-        public static class Serializer implements ArgumentSerializer<BlocklingTypeArgument>
-        {
-            @Override
-            public void serializeToNetwork(BlocklingTypeArgument argument, FriendlyByteBuf buffer)
-            {
-            }
 
-            @Override
-            public BlocklingTypeArgument deserializeFromNetwork(FriendlyByteBuf buffer)
-            {
-                return new BlocklingTypeArgument();
-            }
-
-            @Override
-            public void serializeToJson(BlocklingTypeArgument argument, JsonObject json)
-            {
-            }
-        }
     }
 
     /**
@@ -245,7 +224,7 @@ public class BlocklingsCommands
         /**
          * The error to throw if the argument is invalid.
          */
-        public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType((obj) -> new BlocklingsTranslatableComponent("command.argument.level.invalid", obj));
+        public static final DynamicCommandExceptionType ERROR_INVALID_VALUE = new DynamicCommandExceptionType((obj) -> Blocklings.translate("command.argument.level.invalid", obj));
 
         @Override
         public Level parse(StringReader stringReader) throws CommandSyntaxException
@@ -274,29 +253,12 @@ public class BlocklingsCommands
         @Override
         public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder suggestionsBuilder)
         {
-            List<String> levels = Arrays.stream(Level.values()).filter(level -> level != Level.TOTAL).map(level -> level.name().toLowerCase()).collect(Collectors.toList());
+            List<String> levels = Arrays.stream(Level.values()).filter(level -> level != Level.TOTAL).map(level -> level.name().toLowerCase(Locale.ROOT)).collect(Collectors.toCollection(ArrayList::new));
             levels.add("all");
 
             return SharedSuggestionProvider.suggest(levels, suggestionsBuilder);
         }
 
-        public static class Serializer implements ArgumentSerializer<BlocklingLevelArgument>
-        {
-            @Override
-            public void serializeToNetwork(BlocklingLevelArgument argument, FriendlyByteBuf buffer)
-            {
-            }
 
-            @Override
-            public BlocklingLevelArgument deserializeFromNetwork(FriendlyByteBuf buffer)
-            {
-                return new BlocklingLevelArgument();
-            }
-
-            @Override
-            public void serializeToJson(BlocklingLevelArgument argument, JsonObject json)
-            {
-            }
-        }
     }
 }

@@ -1,12 +1,9 @@
 package com.willr27.blocklings.client.gui.properties;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * Represents the types of visibility for a control.
  */
-@OnlyIn(Dist.CLIENT)
 public enum Visibility
 {
     /**

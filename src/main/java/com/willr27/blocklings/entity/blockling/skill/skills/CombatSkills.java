@@ -8,7 +8,6 @@ import com.willr27.blocklings.entity.blockling.skill.SkillGroup;
 import com.willr27.blocklings.entity.blockling.skill.info.*;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 import java.util.function.Function;
 
@@ -24,7 +23,7 @@ public class CombatSkills
             new SkillGuiInfo(0, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xdddddd, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 0, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.MELEE_ATTACK_OWNER_HURT_BY, true);
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.MELEE_ATTACK_OWNER_HURT, true);
@@ -38,13 +37,12 @@ public class CombatSkills
             new SkillGuiInfo(0, 70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xe0f1ff, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 1, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             BlocklingSkills.unlockExistingWhitelists(skill, "540241cd-085a-4c1f-9e90-8aea973568a8");
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_GUARD);
@@ -58,13 +56,12 @@ public class CombatSkills
             new SkillGuiInfo(70, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xffd56d, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 2, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().attackDamageSkillSharpnessModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_GUARD);
@@ -78,26 +75,24 @@ public class CombatSkills
             new SkillGuiInfo(140, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xb72626, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 3, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().attackDamageSkillBerserkerModifier.setIsEnabled(true, false);
         }
 
         @Override
-        public void tick(@Nonnull Skill skill)
+        public void tick(Skill skill)
         {
             skill.blockling.getStats().attackDamageSkillBerserkerModifier.setValue(10.0f * (1.0f - ((Math.max(skill.blockling.getHealth() - 1.0f, 0.0f)) / (skill.blockling.getMaxHealth() - 1.0f))), false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(SHARPNESS);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(MOMENTUM, WRECKLESS, PHOTOPHILE);
@@ -111,20 +106,18 @@ public class CombatSkills
             new SkillGuiInfo(140, 50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xad79b5, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 4, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().attackSpeedSkillMomentumModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(SHARPNESS);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(BERSERKER, WRECKLESS, PHOTOPHILE);
@@ -138,20 +131,18 @@ public class CombatSkills
             new SkillGuiInfo(210, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x4eb2aa, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 5, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().attackDamageSkillWrecklessModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(SHARPNESS);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(BERSERKER, MOMENTUM, PHOTOPHILE);
@@ -165,17 +156,17 @@ public class CombatSkills
             new SkillGuiInfo(210, 50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xd3b630, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 6, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().attackSpeedSkillPhotophileModifier.setIsEnabled(true, false);
         }
 
         @Override
-        public void tick(@Nonnull Skill skill)
+        public void tick(Skill skill)
         {
-            if (!skill.blockling.level.isClientSide)
+            if (!skill.blockling.level().isClientSide())
             {
-                float value = 5.0f * (skill.blockling.level.getMaxLocalRawBrightness(skill.blockling.blockPosition()) / 15.0f);
+                float value = 5.0f * (skill.blockling.level().getMaxLocalRawBrightness(skill.blockling.blockPosition()) / 15.0f);
 
                 if (value != skill.blockling.getStats().attackSpeedSkillPhotophileModifier.getValue())
                 {
@@ -185,14 +176,12 @@ public class CombatSkills
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(SHARPNESS);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(BERSERKER, MOMENTUM, WRECKLESS);
@@ -206,7 +195,6 @@ public class CombatSkills
             new SkillGuiInfo(-140, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xabce61, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 7, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_GUARD);
@@ -220,7 +208,6 @@ public class CombatSkills
             new SkillGuiInfo(-210, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xc4ff47, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 8, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(REGENERATION_1);
@@ -234,7 +221,6 @@ public class CombatSkills
             new SkillGuiInfo(-280, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x75ff35, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 9, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(REGENERATION_2);
@@ -248,13 +234,12 @@ public class CombatSkills
             new SkillGuiInfo(0, -140, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x8e0000, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 0, 1)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.MELEE_ATTACK_HUNT, true);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_GUARD);
@@ -268,14 +253,12 @@ public class CombatSkills
             new SkillGuiInfo(-70, -210, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xdb6da9, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 1, 1)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(HUNTER);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Collections.singletonList(MONSTER_HUNTER);
@@ -289,14 +272,12 @@ public class CombatSkills
             new SkillGuiInfo(70, -210, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x1e681f, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 2, 1)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(HUNTER);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Collections.singletonList(ANIMAL_HUNTER);
@@ -310,14 +291,12 @@ public class CombatSkills
             new SkillGuiInfo(-70, -70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x3a6e18, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 3, 1)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_GUARD);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Collections.singletonList(WITHER_ATTACKS);
@@ -331,14 +310,12 @@ public class CombatSkills
             new SkillGuiInfo(-70, 70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x2d2122, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Combat.ICONS, 4, 1)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_GUARD);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Collections.singletonList(POISON_ATTACKS);

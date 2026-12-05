@@ -2,17 +2,11 @@ package com.willr27.blocklings.network;
 
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
 
 public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Message
 {
@@ -26,13 +20,6 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
      * The blockling's entity id.
      */
     protected int blocklingId;
-
-    /**
-     * The player's id if we are on the client.
-     * Used so we can avoid syncing the same information back to a sending client.
-     */
-    @Nonnull
-    private UUID clientPlayerId = new UUID(0L, 0L);
 
     /**
      * Determines whether messages received on the server should be synced back to all other clients.
@@ -50,10 +37,6 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
         {
             blocklingId = blockling.getId();
 
-            if (blockling.level.isClientSide())
-            {
-                clientPlayerId = getClientPlayerId();
-            }
         }
     }
 
@@ -72,11 +55,9 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
      *
      * @param buf the buffer to encode to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         buf.writeInt(blocklingId);
-        buf.writeUUID(clientPlayerId);
-        buf.writeBoolean(syncBackToClients);
     }
 
     /**
@@ -84,11 +65,10 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
      *
      * @param buf the buffer to decode from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         blocklingId = buf.readInt();
-        clientPlayerId = buf.readUUID();
-        syncBackToClients = buf.readBoolean();
+        syncBackToClients = NetworkHandler.shouldRelay(this);
     }
 
     /**
@@ -96,36 +76,24 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
      *
      * @param ctx the network context.
      */
-    public void handle(@Nonnull Supplier<NetworkEvent.Context> ctx)
+    @Override
+    public final void handle(Player player)
     {
-        NetworkEvent.Context context = ctx.get();
-
-        context.enqueueWork(() ->
+        if (!(player.level().getEntity(blocklingId) instanceof BlocklingEntity found) || found.isRemoved())
         {
-            boolean isClient = context.getDirection() == NetworkDirection.PLAY_TO_CLIENT;
+            return;
+        }
+        if (player instanceof ServerPlayer && (!found.isOwnedBy(player) || found.distanceToSqr(player) > 64.0))
+        {
+            return;
+        }
 
-            Player player = isClient ? getClientPlayer() : context.getSender();
-            Objects.requireNonNull(player, "No player entity found when handling message.");
-
-            blockling = (BlocklingEntity) player.level.getEntity(blocklingId);
-
-            // The client may unload the blockling before the server.
-            if (blockling == null)
-            {
-                return;
-            }
-
-            handle(player, blockling);
-
-            if (!isClient && syncBackToClients)
-            {
-                sendToAllClients(blockling.level.players().stream().filter(serverPlayer -> serverPlayer.getUUID().equals(clientPlayerId)).collect(Collectors.toList()));
-            }
-
-            ctx.get().setPacketHandled(true);
-        });
-
-        context.setPacketHandled(true);
+        blockling = found;
+        handle(player, found);
+        if (player instanceof ServerPlayer && syncBackToClients)
+        {
+            sendToAllClients(List.of(player));
+        }
     }
 
     /**
@@ -134,14 +102,14 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
      * @param player the player.
      * @param blockling the blockling.
      */
-    protected abstract void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling);
+    protected abstract void handle(Player player, BlocklingEntity blockling);
 
     /**
      * Sends the message either to the server or all player's clients.
      */
     public void sync()
     {
-        NetworkHandler.sync(blockling.level, this);
+        NetworkHandler.sync(blockling.level(), this);
     }
 
     /**
@@ -169,6 +137,6 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
      */
     public void sendToAllClients(List<Player> playersToIgnore)
     {
-        NetworkHandler.sendToAllClients(blockling.level, this, playersToIgnore);
+        NetworkHandler.sendToAllClients(blockling.level(), this, playersToIgnore);
     }
 }

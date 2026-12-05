@@ -1,15 +1,14 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.misc;
 
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.goal.BlocklingGoal;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import com.willr27.blocklings.entity.blockling.task.config.range.IntRangeProperty;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.PathType;
 
-import javax.annotation.Nonnull;
 import java.util.EnumSet;
 import java.util.UUID;
 
@@ -26,19 +25,16 @@ public class BlocklingFollowGoal extends BlocklingGoal
     /**
      * The distance to stop following at.
      */
-    @Nonnull
     private final IntRangeProperty stopDistance;
 
     /**
      * The distance to start following at.
      */
-    @Nonnull
     private final IntRangeProperty startDistance;
 
     /**
      * The navigator used for pathing.
      */
-    @Nonnull
     private final PathNavigation navigation;
 
     /**
@@ -61,7 +57,7 @@ public class BlocklingFollowGoal extends BlocklingGoal
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingFollowGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingFollowGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
@@ -71,13 +67,13 @@ public class BlocklingFollowGoal extends BlocklingGoal
 
         properties.add(startDistance = new IntRangeProperty(
                 "590fb919-6ac7-4af7-98ec-6e01919782c1", this,
-                new BlocklingsTranslatableComponent("task.property.follow_start_range.name"),
-                new BlocklingsTranslatableComponent("task.property.follow_start_range.desc"),
+                Blocklings.translate("task.property.follow_start_range.name"),
+                Blocklings.translate("task.property.follow_start_range.desc"),
                 1, 20, 4));
         properties.add(stopDistance = new IntRangeProperty(
                 "99d39a22-3abe-4109-b493-dcb922f0c08a", this,
-                new BlocklingsTranslatableComponent("task.property.follow_stop_range.name"),
-                new BlocklingsTranslatableComponent("task.property.follow_stop_range.desc"),
+                Blocklings.translate("task.property.follow_stop_range.name"),
+                Blocklings.translate("task.property.follow_stop_range.desc"),
                 1, 20, 2));
     }
 
@@ -135,8 +131,8 @@ public class BlocklingFollowGoal extends BlocklingGoal
         super.start();
 
         timeToRecalcPath = 0;
-        oldWaterCost = blockling.getPathfindingMalus(BlockPathTypes.WATER);
-        blockling.setPathfindingMalus(BlockPathTypes.WATER, 0.0f);
+        oldWaterCost = blockling.getPathfindingMalus(PathType.WATER);
+        blockling.setPathfindingMalus(PathType.WATER, 0.0f);
     }
 
     @Override
@@ -146,7 +142,7 @@ public class BlocklingFollowGoal extends BlocklingGoal
 
         owner = null;
         navigation.stop();
-        blockling.setPathfindingMalus(BlockPathTypes.WATER, oldWaterCost);
+        blockling.setPathfindingMalus(PathType.WATER, oldWaterCost);
     }
 
     @Override

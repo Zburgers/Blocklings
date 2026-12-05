@@ -5,7 +5,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class WhitelistIsUnlockedMessage extends BlocklingMessage<WhitelistIsUnlockedMessage>
@@ -39,7 +38,7 @@ public class WhitelistIsUnlockedMessage extends BlocklingMessage<WhitelistIsUnlo
      * @param whitelistId the whitelist id.
      * @param isUnlocked whether the whitelist is unlocked.
      */
-    public WhitelistIsUnlockedMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId, int whitelistId, boolean isUnlocked)
+    public WhitelistIsUnlockedMessage(BlocklingEntity blockling, UUID taskId, int whitelistId, boolean isUnlocked)
     {
         super(blockling);
         this.taskId = taskId;
@@ -48,7 +47,7 @@ public class WhitelistIsUnlockedMessage extends BlocklingMessage<WhitelistIsUnlo
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -58,7 +57,7 @@ public class WhitelistIsUnlockedMessage extends BlocklingMessage<WhitelistIsUnlo
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -68,7 +67,7 @@ public class WhitelistIsUnlockedMessage extends BlocklingMessage<WhitelistIsUnlo
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getTasks().getTask(taskId).getGoal().whitelists.get(whitelistId).setIsUnlocked(isUnlocked, false);
     }

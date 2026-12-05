@@ -1,12 +1,9 @@
 package com.willr27.blocklings.client.gui.util;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
 /**
  * Represents an area to scissor.
  */
-@OnlyIn(Dist.CLIENT)
 public class ScissorBounds
 {
     /**

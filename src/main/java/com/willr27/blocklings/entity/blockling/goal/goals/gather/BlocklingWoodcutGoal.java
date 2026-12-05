@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.gather;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.config.BlocklingsConfig;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.BlocklingHand;
@@ -18,8 +20,7 @@ import net.minecraft.world.level.pathfinder.Path;
 import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 /**
@@ -55,25 +56,21 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
     /**
      * The current target tree.
      */
-    @Nonnull
     private final WorldUtil.Tree tree = new WorldUtil.Tree();
 
     /**
      * The log whitelist.
      */
-    @Nonnull
     public final GoalWhitelist logWhitelist;
 
     /**
      * The set of positions we have attempted to use as path targets so far.
      */
-    @Nonnull
     private final Set<BlockPos> pathTargetPositionsTested = new HashSet<>();
 
     /**
      * The minimum number of leaves blocks for each log block required to classify a tree as a tree.
      */
-    @Nonnull
     private final FloatRangeProperty minLeavesToLogRatio;
 
     /**
@@ -81,20 +78,20 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
      * @param blockling the blockling the goal is assigned to.
      * @param tasks the associated tasks.
      */
-    public BlocklingWoodcutGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingWoodcutGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
         logWhitelist = new GoalWhitelist("fbfbfd44-c1b0-4420-824a-270b34c866f7", "logs", Whitelist.Type.BLOCK, this);
         logWhitelist.setIsUnlocked(blockling.getSkills().getSkill(WoodcuttingSkills.WHITELIST).isBought(), false);
-        BlockUtil.TREES.get().forEach(tree -> logWhitelist.put(tree.log.getRegistryName(), true));
+        BlockUtil.TREES.get().forEach(tree -> logWhitelist.put(BuiltInRegistries.BLOCK.getKey(tree.log), true));
         whitelists.add(logWhitelist);
 
         properties.add(minLeavesToLogRatio = new FloatRangeProperty(
                 "689c67a9-8c02-4eac-afff-bdc4eab861c6", this,
-                new BlocklingsTranslatableComponent("task.property.min_leaves_to_log_ratio.name"),
-                new BlocklingsTranslatableComponent("task.property.min_leaves_to_log_ratio.desc"),
-                MIN_MIN_LEAVES_TO_LOGS_RATIO, MAX_MIN_LEAVES_TO_LOGS_RATIO, BlocklingsConfig.COMMON.defaultMinLeavesToLogRatio.get().floatValue()));
+                Blocklings.translate("task.property.min_leaves_to_log_ratio.name"),
+                Blocklings.translate("task.property.min_leaves_to_log_ratio.desc"),
+                MIN_MIN_LEAVES_TO_LOGS_RATIO, MAX_MIN_LEAVES_TO_LOGS_RATIO, (float) BlocklingsConfig.COMMON.defaultMinLeavesToLogRatio));
 
         setFlags(EnumSet.of(Flag.JUMP, Flag.MOVE));
     }
@@ -331,7 +328,7 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
     }
 
     @Override
-    public void markBad(@Nonnull BlockPos blockPos)
+    public void markBad(BlockPos blockPos)
     {
         super.markBad(blockPos);
 
@@ -340,12 +337,11 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
     }
 
     @Override
-    protected boolean isValidTargetBlock(@Nonnull Block block)
+    protected boolean isValidTargetBlock(Block block)
     {
         return logWhitelist.isEntryWhitelisted(block);
     }
 
-    @Nonnull
     @Override
     protected ToolType getToolType()
     {
@@ -457,8 +453,7 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
      * @param blockPos the starting pos.
      * @return the tree.
      */
-    @Nonnull
-    private WorldUtil.Tree findTreeFrom(@Nonnull BlockPos blockPos)
+    private WorldUtil.Tree findTreeFrom(BlockPos blockPos)
     {
         return WorldUtil.findTreeFromPos(world, blockPos, MAX_TREE_LOGS_SIZE, this::isValidTarget, this::isValidLeavesPos);
     }
@@ -500,7 +495,7 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
      *
      * @param blockPos the block pos to use as the tree's root.
      */
-    public void changeTreeRootTo(@Nonnull BlockPos blockPos)
+    public void changeTreeRootTo(BlockPos blockPos)
     {
         tree.logs.clear();
         tree.leaves.clear();
@@ -515,7 +510,7 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
      * @param blockPos the pos to check.
      * @return true if the block at the pos is leaves and has a persistent property set to false.
      */
-    private boolean isValidLeavesPos(@Nonnull BlockPos blockPos)
+    private boolean isValidLeavesPos(BlockPos blockPos)
     {
         return isValidLeaves(world.getBlockState(blockPos));
     }
@@ -524,7 +519,7 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
      * @param blockState the blockState to check.
      * @return true if the block is a leaves block and has a persistent property set to false.
      */
-    private boolean isValidLeaves(@Nonnull BlockState blockState)
+    private boolean isValidLeaves(BlockState blockState)
     {
         return isValidLeaves(blockState.getBlock()) && (!(blockState.getBlock() instanceof LeavesBlock) || !blockState.getValue(LeavesBlock.PERSISTENT));
     }
@@ -533,7 +528,7 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
      * @param block the block to check.
      * @return true if the block is leaves.
      */
-    private boolean isValidLeaves(@Nonnull Block block)
+    private boolean isValidLeaves(Block block)
     {
         return BlockUtil.isLeaves(block);
     }
@@ -591,7 +586,7 @@ public class BlocklingWoodcutGoal extends BlocklingGatherGoal
     }
 
     @Override
-    protected boolean isValidPathTargetPos(@Nonnull BlockPos blockPos)
+    protected boolean isValidPathTargetPos(BlockPos blockPos)
     {
         return tree.logs.contains(blockPos);
     }

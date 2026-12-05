@@ -4,10 +4,9 @@ import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.network.BlocklingMessage;
 import com.willr27.blocklings.util.PacketBufferUtils;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class WhitelistSingleMessage extends BlocklingMessage<WhitelistSingleMessage>
@@ -25,7 +24,7 @@ public class WhitelistSingleMessage extends BlocklingMessage<WhitelistSingleMess
     /**
      * The entry to set value of.
      */
-    private ResourceLocation entry;
+    private Identifier entry;
 
     /**
      * Whether the entry is whitelisted.
@@ -47,7 +46,7 @@ public class WhitelistSingleMessage extends BlocklingMessage<WhitelistSingleMess
      * @param entry the entry to set the value of.
      * @param value whether the entry is whitelisted.
      */
-    public WhitelistSingleMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId, int whitelistId, @Nonnull ResourceLocation entry, boolean value)
+    public WhitelistSingleMessage(BlocklingEntity blockling, UUID taskId, int whitelistId, Identifier entry, boolean value)
     {
         super(blockling);
         this.taskId = taskId;
@@ -57,7 +56,7 @@ public class WhitelistSingleMessage extends BlocklingMessage<WhitelistSingleMess
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -68,18 +67,18 @@ public class WhitelistSingleMessage extends BlocklingMessage<WhitelistSingleMess
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
         taskId = buf.readUUID();
         whitelistId = buf.readInt();
-        entry = new ResourceLocation(PacketBufferUtils.readString(buf));
+        entry = Identifier.parse(PacketBufferUtils.readString(buf));
         value = buf.readBoolean();
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getTasks().getTask(taskId).getGoal().whitelists.get(whitelistId).setEntry(entry, value, false);
     }

@@ -2,7 +2,6 @@ package com.willr27.blocklings.entity.blockling.skill.info;
 
 import com.willr27.blocklings.entity.blockling.skill.Skill;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,31 +14,26 @@ public class SkillInfo
     /**
      * The skill type's id.
      */
-    @Nonnull
     public final UUID id;
 
     /**
      * The general info.
      */
-    @Nonnull
     public final SkillGeneralInfo general;
 
     /**
      * The defaults info.
      */
-    @Nonnull
     public final SkillDefaultsInfo defaults;
 
     /**
      * The requirements info.
      */
-    @Nonnull
     public final SkillRequirementsInfo requirements;
 
     /**
      * The gui info.
      */
-    @Nonnull
     public final SkillGuiInfo gui;
 
     /**
@@ -49,7 +43,7 @@ public class SkillInfo
      * @param requirements the requirements info.
      * @param guiInfo the gui info.
      */
-    public SkillInfo(@Nonnull String id, @Nonnull SkillGeneralInfo generalInfo, @Nonnull SkillDefaultsInfo defaultsInfo, @Nonnull SkillRequirementsInfo requirements, @Nonnull SkillGuiInfo guiInfo)
+    public SkillInfo(String id, SkillGeneralInfo generalInfo, SkillDefaultsInfo defaultsInfo, SkillRequirementsInfo requirements, SkillGuiInfo guiInfo)
     {
         this.id = UUID.fromString(id);
         this.general = generalInfo;
@@ -61,7 +55,7 @@ public class SkillInfo
     /**
      * Called when the given skill is first initialised.
      */
-    public void init(@Nonnull Skill skill)
+    public void init(Skill skill)
     {
 
     }
@@ -69,7 +63,7 @@ public class SkillInfo
     /**
      * Called when the given skill is bought.
      */
-    public void onBuy(@Nonnull Skill skill)
+    public void onBuy(Skill skill)
     {
 
     }
@@ -77,7 +71,7 @@ public class SkillInfo
     /**
      * Called once every tick for a bought skill.
      */
-    public void tick(@Nonnull Skill skill)
+    public void tick(Skill skill)
     {
 
     }
@@ -85,7 +79,6 @@ public class SkillInfo
     /**
      * Returns an array of all parent skill infos.
      */
-    @Nonnull
     public List<SkillInfo> parents()
     {
         return new ArrayList<>();
@@ -94,7 +87,6 @@ public class SkillInfo
     /**
      * Returns an array of all conflict skill infos.
      */
-    @Nonnull
     public List<SkillInfo> conflicts()
     {
         return new ArrayList<>();

@@ -1,6 +1,5 @@
 package com.willr27.blocklings.entity.blockling.attribute;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -20,25 +19,21 @@ public interface IModifier<T>
     /**
      * @return the attributes associated with the modifier.
      */
-    @Nonnull
     List<IModifiable<T>> getAttributes();
 
     /**
      * @return the operation to perform on the attribute and modifier.
      */
-    @Nonnull
     Operation getOperation();
 
     /**
      * @return the function used to provide the string representation of the value.
      */
-    @Nonnull
     Function<T, String> getDisplayStringValueFunction();
 
     /**
      * @return the supplier used to provide the string representation of display name.
      */
-    @Nonnull
     Supplier<String> getDisplayStringNameSupplier();
 
     /**

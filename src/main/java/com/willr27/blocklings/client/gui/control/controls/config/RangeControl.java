@@ -1,6 +1,6 @@
 package com.willr27.blocklings.client.gui.control.controls.config;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.TextFieldControl;
@@ -12,53 +12,42 @@ import com.willr27.blocklings.client.gui.control.event.events.input.MouseClicked
 import com.willr27.blocklings.client.gui.properties.GridDefinition;
 import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import org.jline.utils.Log;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A control used to display and edit a range.
  */
-@OnlyIn(Dist.CLIENT)
 public abstract class RangeControl<T extends Number> extends Control
 {
     /**
      * The minimum value of the range.
      */
-    @Nonnull
     public final T min;
 
     /**
      * The maximum value of the range.
      */
-    @Nonnull
     public final T max;
 
     /**
      * The current value of the range.
      */
-    @Nonnull
     protected T value;
 
     /**
      * The initial value of the range.
      */
-    @Nonnull
     protected final T startingValue;
 
     /**
      * The control used to display the value.
      */
-    @Nonnull
     public final TextFieldControl valueFieldControl;
 
     /**
      * The control used to grab the slider.
      */
-    @Nonnull
     protected final Control grabberControl;
 
     /**
@@ -66,7 +55,7 @@ public abstract class RangeControl<T extends Number> extends Control
      * @param max the maximum value.
      * @param startingValue the starting value.
      */
-    public RangeControl(@Nonnull T min, @Nonnull T max, @Nonnull T startingValue)
+    public RangeControl(T min, T max, T startingValue)
     {
         super();
         this.min = min;
@@ -90,7 +79,7 @@ public abstract class RangeControl<T extends Number> extends Control
         valueFieldControl.setWidth(24.0);
         valueFieldControl.setHeight(16.0);
         valueFieldControl.setHorizontalContentAlignment(0.5);
-        valueFieldControl.eventBus.subscribe((BaseControl c, FocusChangedEvent e) ->
+        valueFieldControl.eventBus.subscribe(FocusChangedEvent.class, (BaseControl c, FocusChangedEvent e) ->
         {
             try
             {
@@ -119,14 +108,14 @@ public abstract class RangeControl<T extends Number> extends Control
         Control sliderControl = new TexturedControl(Textures.Common.SLIDER_BAR)
         {
             @Override
-            public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 renderTextureAsBackground(poseStack, getBackgroundTexture().width((int) (getWidth() - 1)));
                 renderTextureAsBackground(poseStack, getBackgroundTexture().width(1).dx(255), getWidth() - 1, 0);
             }
 
             @Override
-            protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+            protected void onMouseClicked(MouseClickedEvent e)
             {
                 grabberControl.setIsDragging(true);
                 grabberControl.setPressed(true);
@@ -143,7 +132,7 @@ public abstract class RangeControl<T extends Number> extends Control
         grabberControl = new TexturedControl(Textures.Common.NODE_UNPRESSED, Textures.Common.NODE_PRESSED)
         {
             @Override
-            protected void onRenderUpdate(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRenderUpdate(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (isDragging())
                 {
@@ -156,7 +145,7 @@ public abstract class RangeControl<T extends Number> extends Control
             }
 
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -202,19 +191,16 @@ public abstract class RangeControl<T extends Number> extends Control
     /**
      * @return parses the value from the given text.
      */
-    @Nonnull
-    protected abstract T parseValue(@Nonnull String text);
+    protected abstract T parseValue(String text);
 
     /**
      * @return calculates the current value of the range.
      */
-    @Nonnull
     protected abstract T calculateValue(double percentage);
 
     /**
      * @return the current value of the range.
      */
-    @Nonnull
     public T getValue()
     {
         return value;
@@ -227,7 +213,7 @@ public abstract class RangeControl<T extends Number> extends Control
      * @param updateGrabberPosition whether to update the position of the grabber.
      * @param postEvent whether to post a value changed event.
      */
-    public void setValue(@Nonnull T value, boolean updateGrabberPosition, boolean postEvent)
+    public void setValue(T value, boolean updateGrabberPosition, boolean postEvent)
     {
         if (value.doubleValue() < min.doubleValue())
         {

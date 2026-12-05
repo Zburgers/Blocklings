@@ -1,9 +1,9 @@
 package com.willr27.blocklings.client.gui.control.controls.config;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.Blocklings;
-import com.willr27.blocklings.capabilities.BlockSelectCapability;
+import com.willr27.blocklings.capabilities.BlockSelection;
 import com.willr27.blocklings.client.gui.BlocklingGuiHandler;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
@@ -21,24 +21,19 @@ import com.willr27.blocklings.client.gui.texture.Texture;
 import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.entity.blockling.goal.config.patrol.PatrolPoint;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.event.ValueChangedEvent;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A control for configuring a patrol point.
  */
-@Mod.EventBusSubscriber(modid = Blocklings.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class PatrolPointControl extends Control
 {
     /**
@@ -56,31 +51,27 @@ public class PatrolPointControl extends Control
     /**
      * The patrol point being configured.
      */
-    @Nonnull
     public final PatrolPoint patrolPoint;
 
     /**
      * The x location field.
      */
-    @Nonnull
     private final NullableIntFieldControl xLocation;
 
     /**
      * The y location field.
      */
-    @Nonnull
     private final NullableIntFieldControl yLocation;
 
     /**
      * The z location field.
      */
-    @Nonnull
     private final NullableIntFieldControl zLocation;
 
     /**
      * @param patrolPoint the patrol point to display.
      */
-    public PatrolPointControl(@Nonnull PatrolPoint patrolPoint)
+    public PatrolPointControl(PatrolPoint patrolPoint)
     {
         super();
         this.patrolPoint = patrolPoint;
@@ -111,9 +102,9 @@ public class PatrolPointControl extends Control
         Control crossBackground = new Control()
         {
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
-                renderTooltip(poseStack, mouseX, mouseY, new BlocklingsTranslatableComponent("config.patrol.remove"));
+                renderTooltip(poseStack, mouseX, mouseY, Blocklings.translate("config.patrol.remove"));
             }
 
             @Override
@@ -129,7 +120,7 @@ public class PatrolPointControl extends Control
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed())
                 {
@@ -156,7 +147,7 @@ public class PatrolPointControl extends Control
         GridPanel dropdownGrid = new GridPanel()
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 Texture texture = Textures.Common.BAR_FLAT.dy(1).dHeight(-2).width((int) getWidth());
                 Texture endTexture = Textures.Common.BAR_FLAT.dy(1).dHeight(-2).width(2).x(Textures.Common.BAR_FLAT.width - 2);
@@ -181,18 +172,18 @@ public class PatrolPointControl extends Control
             {
                 super.onTick();
 
-                setText(new BlocklingsTranslatableComponent("config.patrol.point", 1 + PatrolPointControl.this.getParent().getChildren().indexOf(PatrolPointControl.this)));
+                setText(Blocklings.translate("config.patrol.point", 1 + PatrolPointControl.this.getParent().getChildren().indexOf(PatrolPointControl.this)));
             }
         };
 
         TexturedControl nameBackground = new TexturedControl(Textures.Common.BAR_RAISED)
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (isHovered() && getDraggedControl() == null)
                 {
-                    RenderSystem.setShaderColor(0.7f, 0.9f, 1.0f, 1.0f);
+                    setTextureTint(0.7f, 0.9f, 1.0f, 1.0f);
                 }
 
                 Texture texture = getBackgroundTexture();
@@ -202,19 +193,19 @@ public class PatrolPointControl extends Control
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 renderTooltip(poseStack, mouseX, mouseY, name.getText());
             }
 
             @Override
-            public void forwardTryDrag(@Nonnull TryDragEvent e)
+            public void forwardTryDrag(TryDragEvent e)
             {
                 super.forwardTryDrag(e);
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed())
                 {
@@ -238,7 +229,7 @@ public class PatrolPointControl extends Control
         nameGrid.setInteractive(false);
 
         nameGrid.addChild(name, 0, 0);
-        name.setText(new BlocklingsTranslatableComponent("config.patrol.point", 1));
+        name.setText(Blocklings.translate("config.patrol.point", 1));
         name.setWidthPercentage(1.0);
         name.setMarginLeft(4.0);
 
@@ -284,7 +275,7 @@ public class PatrolPointControl extends Control
         TextBlockControl xLabel = new TextBlockControl();
         xGrid.addChild(xLabel, 0, 0);
         xLabel.setFitWidthToContent(true);
-        xLabel.setText(new TextComponent("X"));
+        xLabel.setText(Component.literal("X"));
         xLabel.setMarginLeft(5.0);
         xLabel.setMarginRight(4.0);
         xLabel.setVerticalAlignment(0.5);
@@ -292,11 +283,11 @@ public class PatrolPointControl extends Control
         xLocation = new NullableIntFieldControl();
         xGrid.addChild(xLocation, 0, 1);
         xLocation.setWidthPercentage(1.0);
-        xLocation.setText(new TextComponent("1000"));
+        xLocation.setText(Component.literal("1000"));
         xLocation.setHorizontalContentAlignment(0.5);
         xLocation.setHeight(16.0);
         xLocation.setValue(patrolPoint.getX());
-        xLocation.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+        xLocation.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
         {
             patrolPoint.setX(e.newValue);
         });
@@ -313,7 +304,7 @@ public class PatrolPointControl extends Control
         TextBlockControl yLabel = new TextBlockControl();
         yGrid.addChild(yLabel, 0, 0);
         yLabel.setFitWidthToContent(true);
-        yLabel.setText(new TextComponent("Y"));
+        yLabel.setText(Component.literal("Y"));
         yLabel.setMarginLeft(5.0);
         yLabel.setMarginRight(4.0);
         yLabel.setVerticalAlignment(0.5);
@@ -321,11 +312,11 @@ public class PatrolPointControl extends Control
         yLocation = new NullableIntFieldControl();
         yGrid.addChild(yLocation, 0, 1);
         yLocation.setWidthPercentage(1.0);
-        yLocation.setText(new TextComponent("1000"));
+        yLocation.setText(Component.literal("1000"));
         yLocation.setHorizontalContentAlignment(0.5);
         yLocation.setHeight(16.0);
         yLocation.setValue(patrolPoint.getY());
-        yLocation.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+        yLocation.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
         {
             patrolPoint.setY(e.newValue);
         });
@@ -342,7 +333,7 @@ public class PatrolPointControl extends Control
         TextBlockControl zLabel = new TextBlockControl();
         zGrid.addChild(zLabel, 0, 0);
         zLabel.setFitWidthToContent(true);
-        zLabel.setText(new TextComponent("Z"));
+        zLabel.setText(Component.literal("Z"));
         zLabel.setMarginLeft(5.0);
         zLabel.setMarginRight(4.0);
         zLabel.setVerticalAlignment(0.5);
@@ -350,11 +341,11 @@ public class PatrolPointControl extends Control
         zLocation = new NullableIntFieldControl();
         zGrid.addChild(zLocation, 0, 1);
         zLocation.setWidthPercentage(1.0);
-        zLocation.setText(new TextComponent("1000"));
+        zLocation.setText(Component.literal("1000"));
         zLocation.setHorizontalContentAlignment(0.5);
         zLocation.setHeight(16.0);
         zLocation.setValue(patrolPoint.getZ());
-        zLocation.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+        zLocation.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
         {
             patrolPoint.setZ(e.newValue);
         });
@@ -370,7 +361,7 @@ public class PatrolPointControl extends Control
         TextBlockControl waitTimeLabel = new TextBlockControl();
         waitTimeStackPanel.addChild(waitTimeLabel);
         waitTimeLabel.setFitWidthToContent(true);
-        waitTimeLabel.setText(new BlocklingsTranslatableComponent("config.patrol.wait_time.name"));
+        waitTimeLabel.setText(Blocklings.translate("config.patrol.wait_time.name"));
         waitTimeLabel.setMarginBottom(2.0);
 
         IntFieldControl waitTime = new IntFieldControl();
@@ -380,7 +371,7 @@ public class PatrolPointControl extends Control
         waitTime.setHorizontalContentAlignment(0.5);
         waitTime.setMinVal(0);
         waitTime.setMaxVal(120000);
-        waitTime.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+        waitTime.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
         {
             patrolPoint.setWaitTime(e.newValue);
         });
@@ -391,7 +382,7 @@ public class PatrolPointControl extends Control
      *
      * @param blockPos the block position.
      */
-    public void onPatrolPointSelectFromWorld(@Nonnull BlockPos blockPos)
+    public void onPatrolPointSelectFromWorld(BlockPos blockPos)
     {
         patrolPoint.setX(blockPos.getX());
         patrolPoint.setY(blockPos.getY());
@@ -409,20 +400,17 @@ public class PatrolPointControl extends Control
      * @param blockPos the block position.
      * @return whether the event should be cancelled.
      */
-    private static boolean handlePatrolPointSelect(@Nonnull Player player, boolean isFinal, @Nullable BlockPos blockPos)
+    public static boolean handlePatrolPointSelect(Player player, boolean isFinal, @Nullable BlockPos blockPos)
     {
-        if (!player.level.isClientSide())
+        if (!player.level().isClientSide())
         {
-            BlockSelectCapability cap = player.getCapability(BlockSelectCapability.CAPABILITY).orElse(null);
-
-            if (cap != null)
             {
-                boolean wereConfiguring = cap.isSelecting;
+                boolean wereConfiguring = BlockSelection.finish(player);
 
                 // This can be called for both hands, so we need to make sure we only stop configuring if we are actually done.
                 if (isFinal)
                 {
-                    cap.isSelecting = false;
+
                 }
 
                 if (wereConfiguring)
@@ -455,30 +443,4 @@ public class PatrolPointControl extends Control
         return false;
     }
 
-    /**
-     * Handles a player selecting a block when configuring from the UI.
-     */
-    @SubscribeEvent
-    public static void onPlayerContainerSelect(@Nonnull PlayerInteractEvent.RightClickBlock event)
-    {
-        event.setCanceled(handlePatrolPointSelect(event.getPlayer(), event.getHand() == InteractionHand.OFF_HAND, event.getPos()));
-    }
-
-    /**
-     * Handles a player cancelling block selection when configuring from the UI.
-     */
-    @SubscribeEvent
-    public static void onPlayerBlockSelectCancel(@Nonnull PlayerInteractEvent.LeftClickBlock event)
-    {
-        event.setCanceled(handlePatrolPointSelect(event.getPlayer(), true, null));
-    }
-
-    /**
-     * Handles a player cancelling block selection when configuring from the UI.
-     */
-    @SubscribeEvent
-    public static void onPlayerBlockSelectCancel(@Nonnull PlayerInteractEvent.EntityInteract event)
-    {
-        handlePatrolPointSelect(event.getPlayer(), true, null);
-    }
 }

@@ -6,31 +6,26 @@ import com.willr27.blocklings.client.gui.control.controls.TexturedControl;
 import com.willr27.blocklings.client.gui.control.controls.panels.StackPanel;
 import com.willr27.blocklings.client.gui.properties.Direction;
 import com.willr27.blocklings.client.gui.texture.Texture;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.function.Supplier;
 
 /**
  * Displays a single blockling statistic, e.g. attack damage, mining speed.
  */
-@OnlyIn(Dist.CLIENT)
 public class StatControl extends Control
 {
     /**
      * Supplies the stat's value string to display.
      */
-    @Nonnull
     public final Supplier<String> valueSupplier;
 
     /**
      * Supplies the stat's tooltip to display.
      */
-    @Nonnull
-    public final Supplier<List<TextComponent>> tooltipSupplier;
+    public final Supplier<List<MutableComponent>> tooltipSupplier;
 
     /**
      * Whether to render the value on the left of the icon or the right.
@@ -40,13 +35,11 @@ public class StatControl extends Control
     /**
      * The icon control.
      */
-    @Nonnull
     private final TexturedControl iconControl;
 
     /**
      * The value text control.
      */
-    @Nonnull
     private final TextBlockControl valueControl;
 
     /**
@@ -55,7 +48,7 @@ public class StatControl extends Control
      * @param tooltipSupplier the stat's tooltip supplier.
      * @param renderValueToLeftOfIcon whether to render the value on the left of the icon or the right.
      */
-    public StatControl(@Nonnull Texture iconTexture, @Nonnull Supplier<String> valueSupplier, @Nonnull Supplier<List<TextComponent>> tooltipSupplier, boolean renderValueToLeftOfIcon)
+    public StatControl(Texture iconTexture, Supplier<String> valueSupplier, Supplier<List<MutableComponent>> tooltipSupplier, boolean renderValueToLeftOfIcon)
     {
         super();
         this.valueSupplier = valueSupplier;
@@ -80,7 +73,7 @@ public class StatControl extends Control
         valueControl.setFitHeightToContent(true);
         valueControl.setTextColour(0xffffe100);
         valueControl.setVerticalAlignment(0.5);
-        valueControl.setText(new TextComponent(valueSupplier.get()));
+        valueControl.setText(Component.literal(valueSupplier.get()));
         valueControl.useDescenderlessLineHeight();
 
         if (renderValueToLeftOfIcon)
@@ -98,6 +91,6 @@ public class StatControl extends Control
     @Override
     public void onTick()
     {
-        valueControl.setText(new TextComponent(valueSupplier.get()));
+        valueControl.setText(Component.literal(valueSupplier.get()));
     }
 }

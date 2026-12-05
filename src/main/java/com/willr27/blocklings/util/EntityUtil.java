@@ -1,23 +1,25 @@
 package com.willr27.blocklings.util;
 
-import com.mojang.math.Vector3d;
+import net.minecraft.world.entity.EntitySpawnReason;
 import com.willr27.blocklings.Blocklings;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.FlyingMob;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.common.util.Lazy;
+import com.google.common.base.Suppliers;
+import java.util.function.Supplier;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.Map;
 import java.util.Objects;
 import java.util.TreeMap;
@@ -36,14 +38,12 @@ public class EntityUtil
     /**
      * A map of entities that should be deemed attackable by a blockling in game.
      */
-    @Nonnull
-    public static final Lazy<Map<ResourceLocation, Entity>> VALID_ATTACK_TARGETS = Lazy.of(EntityUtil::createValidAttackTargetsMap);
+    public static final Supplier<Map<Identifier, Entity>> VALID_ATTACK_TARGETS = Suppliers.memoize(EntityUtil::createValidAttackTargetsMap);
 
     /**
      * @return the map of valid attack targets.
      */
-    @Nonnull
-    public static Map<ResourceLocation, Entity> createValidAttackTargetsMap()
+    public static Map<Identifier, Entity> createValidAttackTargetsMap()
     {
         Blocklings.LOGGER.info("Creating valid attack targets map.");
 
@@ -54,11 +54,11 @@ public class EntityUtil
             return new TreeMap<>();
         }
 
-        Map<ResourceLocation, Entity> validAttackTargets = new TreeMap<>();
+        Map<Identifier, Entity> validAttackTargets = new TreeMap<>();
 
-        for (ResourceLocation entry : Registry.ENTITY_TYPE.keySet())
+        for (Identifier entry : BuiltInRegistries.ENTITY_TYPE.keySet())
         {
-            Entity entity = Registry.ENTITY_TYPE.get(entry).create(latestWorld);
+            Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(entry).create(latestWorld, EntitySpawnReason.LOAD);
 
             if (entity != null)
             {
@@ -81,23 +81,22 @@ public class EntityUtil
      * @param world the world to create the entity in.
      * @return an instance of the given entity type.
      */
-    @Nonnull
-    public static Entity create(@Nonnull ResourceLocation type, @Nonnull Level world)
+    public static Entity create(Identifier type, Level world)
     {
-        return Objects.requireNonNull(Registry.ENTITY_TYPE.get(type).create(world));
+        return Objects.requireNonNull(BuiltInRegistries.ENTITY_TYPE.getValue(type).create(world, EntitySpawnReason.LOAD));
     }
 
     /**
      * @param entity the entity to check.
      * @return true if the entity is deemed attackable by a blockling in game.
      */
-    public static boolean isValidAttackTarget(@Nonnull Entity entity)
+    public static boolean isValidAttackTarget(Entity entity)
     {
         if (!(entity instanceof Mob))
         {
            return false;
         }
-        else if (entity instanceof FlyingMob)
+        else if (entity instanceof Mob mob && mob.getNavigation() instanceof FlyingPathNavigation)
         {
             return false;
         }
@@ -112,7 +111,7 @@ public class EntityUtil
     /**
      * @return true if the given entity can see the given block pos.
      */
-    public static boolean canSee(@Nonnull LivingEntity entity, @Nonnull BlockPos blockPos)
+    public static boolean canSee(LivingEntity entity, BlockPos blockPos)
     {
         Vec3 entityPos = new Vec3(entity.getX(), entity.getEyeY(), entity.getZ());
 
@@ -124,7 +123,7 @@ public class EntityUtil
                 for (double z = 0.05; z < 1.0; z += 0.9)
                 {
                     Vec3 targetPos = new Vec3(blockPos.getX() + x, blockPos.getY() + y, blockPos.getZ() + z);
-                    BlockHitResult result = entity.level.clip(new ClipContext(entityPos, targetPos, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, entity));
+                    BlockHitResult result = entity.level().clip(new ClipContext(entityPos, targetPos, ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, entity));
 
                     if (result.getType() != BlockHitResult.Type.MISS)
                     {
@@ -143,7 +142,7 @@ public class EntityUtil
     /**
      * @return true if the given entity is within range of the center of the given block pos.
      */
-    public static boolean isInRange(@Nonnull LivingEntity entity, @Nonnull BlockPos blockPos, float rangeSq)
+    public static boolean isInRange(LivingEntity entity, BlockPos blockPos, float rangeSq)
     {
         return (float) BlockUtil.distanceSq(entity.blockPosition(), blockPos) < rangeSq;
     }

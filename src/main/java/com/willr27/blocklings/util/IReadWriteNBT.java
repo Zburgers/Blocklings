@@ -2,7 +2,6 @@ package com.willr27.blocklings.util;
 
 import net.minecraft.nbt.CompoundTag;
 
-import javax.annotation.Nonnull;
 
 /**
  * Defines an object that should read/write NBT data.
@@ -14,7 +13,6 @@ public interface IReadWriteNBT
      *
      * @return the tag the object data was written to.
      */
-    @Nonnull
     default CompoundTag writeToNBT()
     {
         return writeToNBT(new CompoundTag());
@@ -26,8 +24,7 @@ public interface IReadWriteNBT
      * @param tag the tag to write to (typically the tag to directly write unless otherwise specified).
      * @return the tag the object data was written to (should be the tag that was passed in).
      */
-    @Nonnull
-    CompoundTag writeToNBT(@Nonnull CompoundTag tag);
+    CompoundTag writeToNBT(CompoundTag tag);
 
     /**
      * Reads the object data from the given tag.
@@ -35,5 +32,5 @@ public interface IReadWriteNBT
      * @param tag the tag to read from.
      * @param tagVersion the tagVersion of the tag (used to perform upgrade operations between versions).
      */
-    void readFromNBT(@Nonnull CompoundTag tag, @Nonnull Version tagVersion);
+    void readFromNBT(CompoundTag tag, Version tagVersion);
 }

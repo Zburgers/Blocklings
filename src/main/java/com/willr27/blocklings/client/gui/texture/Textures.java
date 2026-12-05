@@ -1,30 +1,25 @@
 package com.willr27.blocklings.client.gui.texture;
 
-import com.willr27.blocklings.util.BlocklingsResourceLocation;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import com.willr27.blocklings.Blocklings;
+import net.minecraft.resources.Identifier;
 
-import javax.annotation.Nonnull;
 import java.util.Random;
 
-import static net.minecraft.client.gui.components.AbstractWidget.WIDGETS_LOCATION;
 
 /**
  * A collection of all gui textures used.
  */
-@OnlyIn(Dist.CLIENT)
 public class Textures
 {
     public static class Common
     {
-        public static final ResourceLocation COMMON = new BlocklingsResourceLocation("textures/gui/common_widgets.png");
+        public static final Identifier COMMON = Blocklings.id("textures/gui/common_widgets.png");
 
         public static final Texture BAR_RAISED = new Texture(COMMON, 0, 48, 256, 20);
         public static final Texture BAR_FLAT = new Texture(COMMON, 0, 68, 256, 20);
 
-        public static final Texture BUTTON = new Texture(WIDGETS_LOCATION, 0, 66, 200, 20);
-        public static final Texture BUTTON_HOVERED = new Texture(WIDGETS_LOCATION, 0, 86, 200, 20);
+        public static final Texture BUTTON = new Texture(Identifier.withDefaultNamespace("textures/gui/sprites/widget/button.png"), 0, 0, 200, 20);
+        public static final Texture BUTTON_HOVERED = new Texture(Identifier.withDefaultNamespace("textures/gui/sprites/widget/button_highlighted.png"), 0, 0, 200, 20);
 
         public static final Texture NODE_UNPRESSED = new Texture(COMMON, 46, 0, 12, 12);
         public static final Texture NODE_PRESSED = new Texture(COMMON, 58, 0, 12, 12);
@@ -66,7 +61,7 @@ public class Textures
 
     public static class Tabs
     {
-        public static final ResourceLocation TABS = new BlocklingsResourceLocation("textures/gui/tabs.png");
+        public static final Identifier TABS = Blocklings.id("textures/gui/tabs.png");
 
         public static final Texture UNSELECTED_BACKGROUND_TEXTURE_LEFT = new Texture(TABS, 0, 0, 25, 28);
         public static final Texture UNSELECTED_BACKGROUND_TEXTURE_RIGHT = new Texture(TABS, 26, 0, 25, 28);
@@ -85,7 +80,7 @@ public class Textures
 
     public static class Stats
     {
-        public static final ResourceLocation STATS = new BlocklingsResourceLocation("textures/gui/stats.png");
+        public static final Identifier STATS = Blocklings.id("textures/gui/stats.png");
         public static final Texture BACKGROUND = new Texture(STATS, 0, 0, 176, 166);
 
         public static final Texture HEALTH_BAR = new Texture(STATS, 0, 228, 134, 5);
@@ -148,9 +143,9 @@ public class Textures
 
     public static class Tasks
     {
-        public static final ResourceLocation TASKS = new BlocklingsResourceLocation("textures/gui/tasks.png");
-        public static final ResourceLocation TASKS_CONFIG = new BlocklingsResourceLocation("textures/gui/task_configure.png");
-        public static final ResourceLocation WHITELIST = new BlocklingsResourceLocation("textures/gui/whitelist.png");
+        public static final Identifier TASKS = Blocklings.id("textures/gui/tasks.png");
+        public static final Identifier TASKS_CONFIG = Blocklings.id("textures/gui/task_configure.png");
+        public static final Identifier WHITELIST = Blocklings.id("textures/gui/whitelist.png");
 
         public static final Texture BACKGROUND = new Texture(TASKS, 0, 0, 176, 166);
         public static final Texture CONFIG_BACKGROUND = new Texture(TASKS_CONFIG, 0, 0, 176, 166);
@@ -169,13 +164,13 @@ public class Textures
 
     public static class Equipment
     {
-        public static final ResourceLocation EQUIPMENT = new BlocklingsResourceLocation("textures/gui/equipment.png");
+        public static final Identifier EQUIPMENT = Blocklings.id("textures/gui/equipment.png");
         public static final Texture BACKGROUND = new Texture(EQUIPMENT, 0, 0, 176, 166);
     }
 
     public static class Skills
     {
-        public static final ResourceLocation SKILLS = new BlocklingsResourceLocation("textures/gui/skills.png");
+        public static final Identifier SKILLS = Blocklings.id("textures/gui/skills.png");
         public static final Texture BACKGROUND = new Texture(SKILLS, 0, 0, 176, 166);
 
         public static final Texture MAXIMISE_BUTTON = new Texture(SKILLS, 0, 206, 11, 11);
@@ -219,18 +214,20 @@ public class Textures
             public static final Tiles ICONS = new Tiles("textures/gui/skills_icons/farming.png");
         }
 
-        public static class Tiles extends BlocklingsResourceLocation
+        public static class Tiles
         {
             public static final int TILE_SIZE = 16;
 
-            private Tiles(@Nonnull String path)
+            public final Identifier resourceLocation;
+
+            private Tiles(String path)
             {
-                super(path);
+                resourceLocation = Blocklings.id(path);
             }
 
-            public Texture randomTile(@Nonnull Random random)
+            public Texture randomTile(Random random)
             {
-                return new Texture(this, random.nextInt(256 / TILE_SIZE) * TILE_SIZE, random.nextInt(256 / TILE_SIZE) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+                return new Texture(resourceLocation, random.nextInt(256 / TILE_SIZE) * TILE_SIZE, random.nextInt(256 / TILE_SIZE) * TILE_SIZE, TILE_SIZE, TILE_SIZE);
             }
         }
     }

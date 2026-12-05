@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.attribute;
 
+import net.minecraft.core.Holder;
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.client.gui.texture.Texture;
 import com.willr27.blocklings.client.gui.texture.Textures;
 import com.willr27.blocklings.client.gui.util.Colour;
@@ -10,7 +12,6 @@ import com.willr27.blocklings.entity.blockling.attribute.attributes.EnumAttribut
 import com.willr27.blocklings.entity.blockling.attribute.attributes.numbers.*;
 import com.willr27.blocklings.entity.blockling.skill.info.SkillInfo;
 import com.willr27.blocklings.entity.blockling.skill.skills.*;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.IReadWriteNBT;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
@@ -19,10 +20,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -36,14 +34,12 @@ public class BlocklingAttributes implements IReadWriteNBT
      * The list of attributes added via add attribute.
      * Used to save/load nbt data and sync to client/server.
      */
-    @Nonnull
     public final List<Attribute<?>> attributes = new ArrayList<>();
 
     /**
      * The list of attributes added via add modifier.
      * Used to save/load nbt data and sync to client/server.
      */
-    @Nonnull
     public final List<IModifier<?>> modifiers = new ArrayList<>();
 
     
@@ -154,22 +150,20 @@ public class BlocklingAttributes implements IReadWriteNBT
     /**
      * The associated blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * The world the associated blockling is in.
      */
-    @Nonnull
     public final net.minecraft.world.level.Level world;
 
     /**
      * @param blockling the associated blockling.
      */
-    public BlocklingAttributes(@Nonnull BlocklingEntity blockling)
+    public BlocklingAttributes(BlocklingEntity blockling)
     {
         this.blockling = blockling;
-        this.world = blockling.level;
+        this.world = blockling.level();
 
         addAttribute(combatLevel = new IntAttribute("17beee8e-3fca-4601-a766-46f811ad6b69", "combat_level", blockling, blockling.getRandom().nextInt(5) + 1, null, null, true));
         addAttribute(miningLevel = new IntAttribute("a2a62308-0a6e-41bb-9844-4645eeb72fb7", "mining_level", blockling, blockling.getRandom().nextInt(5) + 1, null, null, true));
@@ -314,18 +308,18 @@ public class BlocklingAttributes implements IReadWriteNBT
      * @param vanillaAttribute the vanilla attribute to update.
      * @param modifier the modifier to apply to the vanilla attribute.
      */
-    public void applyVanillaModifier(@Nonnull net.minecraft.world.entity.ai.attributes.Attribute vanillaAttribute, @Nonnull FloatAttributeModifier modifier)
+    public void applyVanillaModifier(Holder<net.minecraft.world.entity.ai.attributes.Attribute> vanillaAttribute, FloatAttributeModifier modifier)
     {
         AttributeInstance attributeInstance = blockling.getAttribute(vanillaAttribute);
 
         // Remove the modifier it exists as you can't just set the value again.
-        attributeInstance.removeModifier(modifier.id);
+        attributeInstance.removeModifier(Blocklings.id(modifier.id.toString()));
 
         // Do not apply the modifier if it is not enabled.
         if (modifier.isEnabled())
         {
             // Add the attribute modifier with the current value.
-            attributeInstance.addTransientModifier(new AttributeModifier(modifier.id, modifier.getDisplayStringNameSupplier().get(), modifier.getValue(), Operation.vanillaOperation(modifier.getOperation())));
+            attributeInstance.addTransientModifier(new AttributeModifier(Blocklings.id(modifier.id.toString()), modifier.getValue(), Operation.vanillaOperation(modifier.getOperation())));
         }
     }
 
@@ -335,13 +329,11 @@ public class BlocklingAttributes implements IReadWriteNBT
      * @param skillInfo the relate skill.
      * @return the display string.
      */
-    @Nonnull
-    private String skillDisplayNameProvider(@Nonnull SkillInfo skillInfo)
+    private String skillDisplayNameProvider(SkillInfo skillInfo)
     {
-        return skillInfo.general.name.getString() + " ("+ new BlocklingsTranslatableComponent("skill.name").getString() +")";
+        return skillInfo.general.name.getString() + " ("+ Blocklings.translate("skill.name").getString() +")";
     }
 
-    @Nonnull
     private String speedSkillDisplayNameProvider()
     {
         if (blockling.getSkills().getSkill(GeneralSkills.SPEED_3).isBought())
@@ -361,7 +353,7 @@ public class BlocklingAttributes implements IReadWriteNBT
      *
      * @param attribute the attribute to add.
      */
-    public void addAttribute(@Nonnull Attribute<?> attribute)
+    public void addAttribute(Attribute<?> attribute)
     {
         attributes.add(attribute);
     }
@@ -371,7 +363,7 @@ public class BlocklingAttributes implements IReadWriteNBT
      *
      * @param modifier the modifier to add.
      */
-    public <V, T extends Attribute<V> & IModifier<V>> void addModifier(@Nonnull T modifier)
+    public <V, T extends Attribute<V> & IModifier<V>> void addModifier(T modifier)
     {
         attributes.add(modifier);
         modifiers.add(modifier);
@@ -426,7 +418,7 @@ public class BlocklingAttributes implements IReadWriteNBT
     /**
      * Updates the health of the blockling and xp for the given level in case it is over the threshold after decreasing.
      */
-    private void updateOnLevelChange(@Nonnull Level level)
+    private void updateOnLevelChange(Level level)
     {
         IntAttribute xpAttribute = (IntAttribute) getLevelXpAttribute(level);
         int currentXp = xpAttribute.getValue();
@@ -437,7 +429,7 @@ public class BlocklingAttributes implements IReadWriteNBT
             xpAttribute.setValue(targetXp - 1, false);
         }
 
-        if (!blockling.level.isClientSide)
+        if (!blockling.level().isClientSide())
         {
             if (blockling.getHealth() > blockling.getMaxHealth())
             {
@@ -447,7 +439,7 @@ public class BlocklingAttributes implements IReadWriteNBT
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag attributesTag)
+    public CompoundTag writeToNBT(CompoundTag attributesTag)
     {
         for (Attribute<?> attribute : attributes)
         {
@@ -462,7 +454,7 @@ public class BlocklingAttributes implements IReadWriteNBT
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag attributesTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag attributesTag, Version tagVersion)
     {
         for (Attribute<?> attribute : attributes)
         {
@@ -482,7 +474,7 @@ public class BlocklingAttributes implements IReadWriteNBT
      *
      * @param buf the buffer to write to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         for (Attribute<?> attribute : attributes)
         {
@@ -495,7 +487,7 @@ public class BlocklingAttributes implements IReadWriteNBT
      *
      * @param buf the buffer to read from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         for (Attribute<?> attribute : attributes)
         {
@@ -703,8 +695,7 @@ public class BlocklingAttributes implements IReadWriteNBT
      * @param level the level to enquire about.
      * @return the corresponding attribute for that level.
      */
-    @Nonnull
-    public Attribute<Integer> getLevelAttribute(@Nonnull Level level)
+    public Attribute<Integer> getLevelAttribute(Level level)
     {
         switch (level)
         {
@@ -720,8 +711,7 @@ public class BlocklingAttributes implements IReadWriteNBT
      * @param level the level to enquire about.
      * @return the corresponding xp attribute for that level.
      */
-    @Nonnull
-    public Attribute<Integer> getLevelXpAttribute(@Nonnull Level level)
+    public Attribute<Integer> getLevelXpAttribute(Level level)
     {
         switch (level)
         {
@@ -753,8 +743,6 @@ public class BlocklingAttributes implements IReadWriteNBT
         /**
          * @return the background texture for the level's xp bar.
          */
-        @Nonnull
-        @OnlyIn(Dist.CLIENT)
         public Texture getXpBarBackgroundTexture()
         {
             switch (this)
@@ -771,8 +759,6 @@ public class BlocklingAttributes implements IReadWriteNBT
         /**
          * @return the foreground texture for the level's xp bar.
          */
-        @Nonnull
-        @OnlyIn(Dist.CLIENT)
         public Texture getXpBarForegroundTexture()
         {
             switch (this)
@@ -789,8 +775,6 @@ public class BlocklingAttributes implements IReadWriteNBT
         /**
          * @return the level icons texture for the level.
          */
-        @Nonnull
-        @OnlyIn(Dist.CLIENT)
         public Texture getLevelIconsTexture()
         {
             switch (this)
@@ -807,7 +791,6 @@ public class BlocklingAttributes implements IReadWriteNBT
         /**
          * @return the level's colour.
          */
-        @Nonnull
         public Colour getLevelColour()
         {
             switch (this)

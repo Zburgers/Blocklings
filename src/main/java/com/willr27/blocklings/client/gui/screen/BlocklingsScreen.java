@@ -1,41 +1,39 @@
 package com.willr27.blocklings.client.gui.screen;
 
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import com.willr27.blocklings.client.gui.control.controls.ScreenControl;
 import com.willr27.blocklings.client.gui.control.event.events.input.*;
 import com.willr27.blocklings.client.gui.util.GuiUtil;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
 
 /**
  * A base screen to provide an adapter for {@link Screen}.
  */
-@OnlyIn(Dist.CLIENT)
 public class BlocklingsScreen extends Screen
 {
     /**
      * The blockling associated with the screen.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * The root control that contains all the sub controls on the screen.
      */
-    @Nonnull
     public final ScreenControl screenControl = new ScreenControl();
 
     /**
      * @param blockling the blockling associated with the screen.
      */
-    protected BlocklingsScreen(@Nonnull BlocklingEntity blockling)
+    protected BlocklingsScreen(BlocklingEntity blockling)
     {
-        super(new TextComponent(""));
+        super(Component.literal(""));
         this.blockling = blockling;
     }
 
@@ -67,22 +65,22 @@ public class BlocklingsScreen extends Screen
     }
 
     @Override
-    public void render(@Nonnull PoseStack poseStack, int mouseX, int mouseY, float partialTicks)
+    public void extractRenderState(GuiGraphicsExtractor poseStack, int mouseX, int mouseY, float partialTicks)
     {
         screenControl.render(poseStack, mouseX, mouseY, partialTicks);
     }
 
     @Override
-    public boolean mouseClicked(double screenMouseX, double screenMouseY, int button)
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick)
     {
         double mouseX = GuiUtil.get().getPixelMouseX();
         double mouseY = GuiUtil.get().getPixelMouseY();
 
-        MouseClickedEvent e = new MouseClickedEvent(mouseX, mouseY, button);
+        MouseClickedEvent e = new MouseClickedEvent(mouseX, mouseY, event.button());
 
         screenControl.forwardMouseClicked(e);
 
-        if (e.isHandled() || super.mouseClicked(screenMouseX, screenMouseY, button))
+        if (e.isHandled() || super.mouseClicked(event, doubleClick))
         {
             return true;
         }
@@ -96,20 +94,20 @@ public class BlocklingsScreen extends Screen
     }
 
     @Override
-    public boolean mouseReleased(double screenMouseX, double screenMouseY, int button)
+    public boolean mouseReleased(MouseButtonEvent event)
     {
         double mouseX = GuiUtil.get().getPixelMouseX();
         double mouseY = GuiUtil.get().getPixelMouseY();
 
-        MouseReleasedEvent e = new MouseReleasedEvent(mouseX, mouseY, button);
+        MouseReleasedEvent e = new MouseReleasedEvent(mouseX, mouseY, event.button());
 
         screenControl.forwardMouseReleased(e);
 
-        return e.isHandled() || super.mouseReleased(screenMouseX, screenMouseY, button);
+        return e.isHandled() || super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseScrolled(double screenMouseX, double screenMouseY, double amount)
+    public boolean mouseScrolled(double screenMouseX, double screenMouseY, double scrollX, double amount)
     {
         double mouseX = GuiUtil.get().getPixelMouseX();
         double mouseY = GuiUtil.get().getPixelMouseY();
@@ -118,22 +116,22 @@ public class BlocklingsScreen extends Screen
 
         screenControl.forwardMouseScrolled(e);
 
-        return e.isHandled() || super.mouseScrolled(screenMouseX, screenMouseY, amount);
+        return e.isHandled() || super.mouseScrolled(screenMouseX, screenMouseY, scrollX, amount);
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers)
+    public boolean keyPressed(KeyEvent event)
     {
-        KeyPressedEvent e = new KeyPressedEvent(keyCode, scanCode, modifiers);
+        KeyPressedEvent e = new KeyPressedEvent(event.key(), event.scancode(), event.modifiers());
 
         screenControl.forwardGlobalKeyPressed(e);
 
-        if (e.isHandled() || super.keyPressed(keyCode, scanCode, modifiers))
+        if (e.isHandled() || super.keyPressed(event))
         {
             return true;
         };
 
-        if (GuiUtil.get().isCloseKey(keyCode))
+        if (GuiUtil.get().isCloseKey(event.key()))
         {
             onClose();
 
@@ -144,22 +142,22 @@ public class BlocklingsScreen extends Screen
     }
 
     @Override
-    public boolean keyReleased(int keyCode, int scanCode, int modifiers)
+    public boolean keyReleased(KeyEvent event)
     {
-        KeyReleasedEvent e = new KeyReleasedEvent(keyCode, scanCode, modifiers);
+        KeyReleasedEvent e = new KeyReleasedEvent(event.key(), event.scancode(), event.modifiers());
 
         screenControl.forwardGlobalKeyReleased(e);
 
-        return e.isHandled() || super.keyReleased(keyCode, scanCode, modifiers);
+        return e.isHandled() || super.keyReleased(event);
     }
 
     @Override
-    public boolean charTyped(char character, int modifiers)
+    public boolean charTyped(CharacterEvent event)
     {
-        CharTypedEvent e = new CharTypedEvent(character, modifiers);
+        CharTypedEvent e = new CharTypedEvent(event.codepoint(), 0);
 
         screenControl.forwardGlobalCharTyped(e);
 
-        return e.isHandled() || super.charTyped(character, modifiers);
+        return e.isHandled() || super.charTyped(event);
     }
 }

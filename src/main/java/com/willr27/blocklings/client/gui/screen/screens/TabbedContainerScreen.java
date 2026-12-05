@@ -8,21 +8,16 @@ import com.willr27.blocklings.client.gui.control.event.events.input.MouseScrolle
 import com.willr27.blocklings.client.gui.screen.BlocklingsContainerScreen;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 
 /**
  * A base screen for all tabbed blockling screens.
  */
-@OnlyIn(Dist.CLIENT)
 public abstract class TabbedContainerScreen<T extends AbstractContainerMenu> extends BlocklingsContainerScreen<T>
 {
     /**
      * The tabbed UI control.
      */
-    @Nonnull
     protected final TabbedUIControl tabbedUIControl;
 
     /**
@@ -30,7 +25,7 @@ public abstract class TabbedContainerScreen<T extends AbstractContainerMenu> ext
      * @param container the container.
      * @param selectedTab the tab to select when the screen is opened.
      */
-    public TabbedContainerScreen(@Nonnull BlocklingEntity blockling, @Nonnull T container, @Nonnull TabbedUIControl.Tab selectedTab)
+    public TabbedContainerScreen(BlocklingEntity blockling, T container, TabbedUIControl.Tab selectedTab)
     {
         super(blockling, container);
 
@@ -45,19 +40,19 @@ public abstract class TabbedContainerScreen<T extends AbstractContainerMenu> ext
         tabbedUIControl = new TabbedUIControl(blockling, selectedTab)
         {
             @Override
-            protected void onMouseClicked(@Nonnull MouseClickedEvent e)
+            protected void onMouseClicked(MouseClickedEvent e)
             {
 
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
 
             }
 
             @Override
-            public void onMouseScrolled(@Nonnull MouseScrolledEvent e)
+            public void onMouseScrolled(MouseScrolledEvent e)
             {
 
             }

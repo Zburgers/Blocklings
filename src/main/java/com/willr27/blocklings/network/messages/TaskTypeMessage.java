@@ -6,7 +6,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class TaskTypeMessage extends BlocklingMessage<TaskTypeMessage>
@@ -34,7 +33,7 @@ public class TaskTypeMessage extends BlocklingMessage<TaskTypeMessage>
      * @param taskId the task id.
      * @param taskTypeId the task type id to set the task's type to.
      */
-    public TaskTypeMessage(@Nonnull BlocklingEntity blockling, @Nonnull UUID taskId, @Nonnull UUID taskTypeId)
+    public TaskTypeMessage(BlocklingEntity blockling, UUID taskId, UUID taskTypeId)
     {
         super(blockling);
         this.taskId = taskId;
@@ -42,7 +41,7 @@ public class TaskTypeMessage extends BlocklingMessage<TaskTypeMessage>
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -51,7 +50,7 @@ public class TaskTypeMessage extends BlocklingMessage<TaskTypeMessage>
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -60,7 +59,7 @@ public class TaskTypeMessage extends BlocklingMessage<TaskTypeMessage>
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getTasks().getTask(taskId).setType(BlocklingTasks.getTaskType(taskTypeId), false);
     }

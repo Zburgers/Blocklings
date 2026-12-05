@@ -1,11 +1,11 @@
 package com.willr27.blocklings.client.gui.control.controls.config;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Quaternion;
-import com.mojang.math.Vector3f;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import org.joml.Quaternionf;
+import com.mojang.math.Axis;
 import com.willr27.blocklings.Blocklings;
-import com.willr27.blocklings.capabilities.BlockSelectCapability;
+import com.willr27.blocklings.capabilities.BlockSelection;
 import com.willr27.blocklings.client.gui.BlocklingGuiHandler;
 import com.willr27.blocklings.client.gui.control.BaseControl;
 import com.willr27.blocklings.client.gui.control.Control;
@@ -21,25 +21,21 @@ import com.willr27.blocklings.client.gui.util.GuiUtil;
 import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.entity.blockling.goal.config.ContainerInfo;
 import com.willr27.blocklings.util.BlockUtil;
-import com.willr27.blocklings.util.BlocklingsTranslatableComponent;
 import com.willr27.blocklings.util.event.ValueChangedEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.TextComponent;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -47,7 +43,6 @@ import java.util.stream.Collectors;
 /**
  * A control used to configure a container.
  */
-@Mod.EventBusSubscriber(modid = Blocklings.MODID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ContainerControl extends GridPanel
 {
     /**
@@ -65,72 +60,61 @@ public class ContainerControl extends GridPanel
     /**
      * The grid used to display the dropdown.
      */
-    @Nonnull
     private final GridPanel dropdownGrid;
 
     /**
      * The dropdown up arrow.
      */
-    @Nonnull
     private final TexturedControl upArrow;
 
     /**
      * The dropdown down arrow.
      */
-    @Nonnull
     private final TexturedControl downArrow;
 
     /**
      * The block icon.
      */
-    @Nonnull
     private final BlockControl blockIcon;
 
     /**
      * The block side priority selector.
      */
-    @Nonnull
     private final BlockSideSelectionControl sidePriority;
 
     /**
      * The block name.
      */
-    @Nonnull
     private final TextBlockControl name;
 
     /**
      * The block search control.
      */
-    @Nonnull
     private final ItemSearchControl itemSearch;
 
     /**
      * The container info.
      */
-    @Nonnull
     public final ContainerInfo containerInfo;
 
     /**
      * The x location.
      */
-    @Nonnull
     private final NullableIntFieldControl xLocation;
 
     /**
      * The y location.
      */
-    @Nonnull
     private final NullableIntFieldControl yLocation;
 
     /**
      * The z location.
      */
-    @Nonnull
     private final NullableIntFieldControl zLocation;
 
     /**
      */
-    public ContainerControl(@Nonnull ContainerInfo containerInfo)
+    public ContainerControl(ContainerInfo containerInfo)
     {
         super();
         this.containerInfo = containerInfo;
@@ -153,9 +137,9 @@ public class ContainerControl extends GridPanel
         TexturedControl iconBackground = new TexturedControl(Textures.Tasks.TASK_ICON_BACKGROUND_RAISED, Textures.Tasks.TASK_ICON_BACKGROUND_PRESSED)
         {
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
-                renderTooltip(poseStack, mouseX, mouseY, new BlocklingsTranslatableComponent("config.container.remove", new ItemStack(containerInfo.getBlock()).getHoverName().getString()));
+                renderTooltip(poseStack, mouseX, mouseY, Blocklings.translate("config.container.remove", new ItemStack(containerInfo.getBlock()).getHoverName().getString()));
             }
 
             @Override
@@ -171,7 +155,7 @@ public class ContainerControl extends GridPanel
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed())
                 {
@@ -206,11 +190,11 @@ public class ContainerControl extends GridPanel
         TexturedControl nameBackground = new TexturedControl(Textures.Common.BAR_RAISED)
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 if (isHovered() && getDraggedControl() == null)
                 {
-                    RenderSystem.setShaderColor(0.7f, 0.9f, 1.0f, 1.0f);
+                    setTextureTint(0.7f, 0.9f, 1.0f, 1.0f);
                 }
 
                 Texture texture = getBackgroundTexture();
@@ -220,19 +204,19 @@ public class ContainerControl extends GridPanel
             }
 
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 renderTooltip(poseStack, mouseX, mouseY, name.getText());
             }
 
             @Override
-            public void forwardTryDrag(@Nonnull TryDragEvent e)
+            public void forwardTryDrag(TryDragEvent e)
             {
                 super.forwardTryDrag(e);
             }
 
             @Override
-            protected void onMouseReleased(@Nonnull MouseReleasedEvent e)
+            protected void onMouseReleased(MouseReleasedEvent e)
             {
                 if (isPressed())
                 {
@@ -255,7 +239,7 @@ public class ContainerControl extends GridPanel
 
         name = new TextBlockControl();
         nameGrid.addChild(name, 0, 0);
-        name.setText(new BlocklingsTranslatableComponent("config.container.blank"));
+        name.setText(Blocklings.translate("config.container.blank"));
         name.setWidthPercentage(1.0);
         name.setMarginLeft(4.0);
 
@@ -272,7 +256,7 @@ public class ContainerControl extends GridPanel
         dropdownGrid = new GridPanel()
         {
             @Override
-            protected void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            protected void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
                 Texture texture = Textures.Common.BAR_FLAT.dy(1).dHeight(-2).width((int) getWidth());
                 Texture endTexture = Textures.Common.BAR_FLAT.dy(1).dHeight(-2).width(2).x(Textures.Common.BAR_FLAT.width - 2);
@@ -319,7 +303,7 @@ public class ContainerControl extends GridPanel
         TextBlockControl xLabel = new TextBlockControl();
         xGrid.addChild(xLabel, 0, 0);
         xLabel.setFitWidthToContent(true);
-        xLabel.setText(new TextComponent("X"));
+        xLabel.setText(Component.literal("X"));
         xLabel.setMarginLeft(5.0);
         xLabel.setMarginRight(4.0);
         xLabel.setVerticalAlignment(0.5);
@@ -327,11 +311,11 @@ public class ContainerControl extends GridPanel
         xLocation = new IntFieldControl();
         xGrid.addChild(xLocation, 0, 1);
         xLocation.setWidthPercentage(1.0);
-        xLocation.setText(new TextComponent("1000"));
+        xLocation.setText(Component.literal("1000"));
         xLocation.setHorizontalContentAlignment(0.5);
         xLocation.setHeight(16.0);
         xLocation.setValue(containerInfo.getX());
-        xLocation.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+        xLocation.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
         {
             ContainerInfo oldContainerInfo = new ContainerInfo(containerInfo);
             containerInfo.setX(e.newValue);
@@ -350,7 +334,7 @@ public class ContainerControl extends GridPanel
         TextBlockControl yLabel = new TextBlockControl();
         yGrid.addChild(yLabel, 0, 0);
         yLabel.setFitWidthToContent(true);
-        yLabel.setText(new TextComponent("Y"));
+        yLabel.setText(Component.literal("Y"));
         yLabel.setMarginLeft(5.0);
         yLabel.setMarginRight(4.0);
         yLabel.setVerticalAlignment(0.5);
@@ -358,11 +342,11 @@ public class ContainerControl extends GridPanel
         yLocation = new IntFieldControl();
         yGrid.addChild(yLocation, 0, 1);
         yLocation.setWidthPercentage(1.0);
-        yLocation.setText(new TextComponent("1000"));
+        yLocation.setText(Component.literal("1000"));
         yLocation.setHorizontalContentAlignment(0.5);
         yLocation.setHeight(16.0);
         yLocation.setValue(containerInfo.getY());
-        yLocation.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+        yLocation.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
         {
             ContainerInfo oldContainerInfo = new ContainerInfo(containerInfo);
             containerInfo.setY(e.newValue);
@@ -381,7 +365,7 @@ public class ContainerControl extends GridPanel
         TextBlockControl zLabel = new TextBlockControl();
         zGrid.addChild(zLabel, 0, 0);
         zLabel.setFitWidthToContent(true);
-        zLabel.setText(new TextComponent("Z"));
+        zLabel.setText(Component.literal("Z"));
         zLabel.setMarginLeft(5.0);
         zLabel.setMarginRight(4.0);
         zLabel.setVerticalAlignment(0.5);
@@ -389,11 +373,11 @@ public class ContainerControl extends GridPanel
         zLocation = new IntFieldControl();
         zGrid.addChild(zLocation, 0, 1);
         zLocation.setWidthPercentage(1.0);
-        zLocation.setText(new TextComponent("1000"));
+        zLocation.setText(Component.literal("1000"));
         zLocation.setHorizontalContentAlignment(0.5);
         zLocation.setHeight(16.0);
         zLocation.setValue(containerInfo.getZ());
-        zLocation.eventBus.subscribe((BaseControl c, ValueChangedEvent<Integer> e) ->
+        zLocation.eventBus.subscribe(ValueChangedEvent.class, (BaseControl c, ValueChangedEvent<Integer> e) ->
         {
             ContainerInfo oldContainerInfo = new ContainerInfo(containerInfo);
             containerInfo.setZ(e.newValue);
@@ -403,39 +387,39 @@ public class ContainerControl extends GridPanel
         sidePriority = new BlockSideSelectionControl()
         {
             @Override
-            public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+            public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
             {
                 Direction mouseOverDirection = getDirectionMouseIsOver();
-                BlocklingsTranslatableComponent name = new BlocklingsTranslatableComponent("config.container.side_priority.name");
+                MutableComponent name = Blocklings.translate("config.container.side_priority.name");
 
                 if (mouseOverDirection != null)
                 {
                     switch (mouseOverDirection)
                     {
                         case NORTH:
-                            name.append(new BlocklingsTranslatableComponent("config.container.side_priority.side", new BlocklingsTranslatableComponent("direction.front")));
+                            name.append(Blocklings.translate("config.container.side_priority.side", Blocklings.translate("direction.front")));
                             break;
                         case SOUTH:
-                            name.append(new BlocklingsTranslatableComponent("config.container.side_priority.side", new BlocklingsTranslatableComponent("direction.back")));
+                            name.append(Blocklings.translate("config.container.side_priority.side", Blocklings.translate("direction.back")));
                             break;
                         case WEST:
-                            name.append(new BlocklingsTranslatableComponent("config.container.side_priority.side", new BlocklingsTranslatableComponent("direction.left")));
+                            name.append(Blocklings.translate("config.container.side_priority.side", Blocklings.translate("direction.left")));
                             break;
                         case EAST:
-                            name.append(new BlocklingsTranslatableComponent("config.container.side_priority.side", new BlocklingsTranslatableComponent("direction.right")));
+                            name.append(Blocklings.translate("config.container.side_priority.side", Blocklings.translate("direction.right")));
                             break;
                         case UP:
-                            name.append(new BlocklingsTranslatableComponent("config.container.side_priority.side", new BlocklingsTranslatableComponent("direction.top")));
+                            name.append(Blocklings.translate("config.container.side_priority.side", Blocklings.translate("direction.top")));
                             break;
                         case DOWN:
-                            name.append(new BlocklingsTranslatableComponent("config.container.side_priority.side", new BlocklingsTranslatableComponent("direction.bottom")));
+                            name.append(Blocklings.translate("config.container.side_priority.side", Blocklings.translate("direction.bottom")));
                             break;
                     }
                 }
 
                 List<FormattedCharSequence> tooltip = new ArrayList<>();
                 tooltip.add(name.withStyle(ChatFormatting.WHITE).getVisualOrderText());
-                tooltip.addAll(GuiUtil.get().split(new BlocklingsTranslatableComponent("config.container.side_priority.desc").withStyle(ChatFormatting.GRAY), 200));
+                tooltip.addAll(GuiUtil.get().split(Blocklings.translate("config.container.side_priority.desc").withStyle(ChatFormatting.GRAY), 200));
 
                 renderTooltip(poseStack, mouseX, mouseY, tooltip);
             }
@@ -450,11 +434,11 @@ public class ContainerControl extends GridPanel
         sidePriority.setCanMouseRotate(true);
         sidePriority.setBlock(containerInfo.getBlock());
         sidePriority.setSelectedDirections(containerInfo.getSides());
-        Quaternion rotationQuat = Quaternion.ONE.copy();
-        rotationQuat.mul(Vector3f.XP.rotationDegrees( 30.0f));
-        rotationQuat.mul(Vector3f.YP.rotationDegrees(-45.0f));
+        Quaternionf rotationQuat = new Quaternionf();
+        rotationQuat.mul(Axis.XP.rotationDegrees( 30.0f));
+        rotationQuat.mul(Axis.YP.rotationDegrees(-45.0f));
         sidePriority.setRotationQuat(rotationQuat);
-        sidePriority.eventBus.subscribe((BaseControl c, BlockSideSelectionControl.DirectionListChangedEvent e) ->
+        sidePriority.eventBus.subscribe(BlockSideSelectionControl.DirectionListChangedEvent.class, (BaseControl c, BlockSideSelectionControl.DirectionListChangedEvent e) ->
         {
             ContainerInfo oldContainerInfo = new ContainerInfo(containerInfo);
             containerInfo.setSides(e.newDirections);
@@ -468,7 +452,7 @@ public class ContainerControl extends GridPanel
         itemSearch.setRenderZ(0.1);
         itemSearch.setVisibility(Visibility.COLLAPSED);
         itemSearch.setSearchableItems(BlockUtil.CONTAINERS.get().stream().map(Block::asItem).collect(Collectors.toList()));
-        itemSearch.eventBus.subscribe((BaseControl c, ItemAddedEvent e) ->
+        itemSearch.eventBus.subscribe(ItemAddedEvent.class, (BaseControl c, ItemAddedEvent e) ->
         {
             setBlock(Block.byItem(e.item));
         });
@@ -502,7 +486,7 @@ public class ContainerControl extends GridPanel
         itemSearch.setVisibility(Visibility.VISIBLE);
         itemSearch.setFocused(true);
 
-        screenEventBus.subscribe((BaseControl c2, FocusChangedEvent e2) ->
+        screenEventBus.subscribe(FocusChangedEvent.class, (BaseControl c2, FocusChangedEvent e2) ->
         {
             if (itemSearch.isThisOrDescendant(c2) && !e2.newFocus && !isThisOrDescendant(getFocusedControl()))
             {
@@ -517,7 +501,7 @@ public class ContainerControl extends GridPanel
      * @param block the block.
      * @param blockPos the block position.
      */
-    public void onContainerSelectFromWorld(@Nonnull Block block, BlockPos blockPos)
+    public void onContainerSelectFromWorld(Block block, BlockPos blockPos)
     {
         xLocation.setValue(blockPos.getX());
         yLocation.setValue(blockPos.getY());
@@ -557,7 +541,7 @@ public class ContainerControl extends GridPanel
      *
      * @param block the block.
      */
-    public void setBlock(@Nonnull Block block)
+    public void setBlock(Block block)
     {
         if (block == Blocks.AIR)
         {
@@ -582,20 +566,17 @@ public class ContainerControl extends GridPanel
      * @param blockPos the block position.
      * @return whether the event should be cancelled.
      */
-    private static boolean handleContainerSelect(@Nonnull Player player, boolean isFinal, @Nullable BlockPos blockPos)
+    public static boolean handleContainerSelect(Player player, boolean isFinal, @Nullable BlockPos blockPos)
     {
-        if (!player.level.isClientSide())
+        if (!player.level().isClientSide())
         {
-            BlockSelectCapability cap = player.getCapability(BlockSelectCapability.CAPABILITY).orElse(null);
-
-            if (cap != null)
             {
-                boolean wereConfiguring = cap.isSelecting;
+                boolean wereConfiguring = BlockSelection.finish(player);
 
                 // This can be called for both hands, so we need to make sure we only stop configuring if we are actually done.
                 if (isFinal)
                 {
-                    cap.isSelecting = false;
+
                 }
 
                 if (wereConfiguring)
@@ -610,7 +591,7 @@ public class ContainerControl extends GridPanel
         {
             if (blockPos != null)
             {
-                Block block = player.level.getBlockState(blockPos).getBlock();
+                Block block = player.level().getBlockState(blockPos).getBlock();
 
                 if (BlockUtil.isContainer(block))
                 {
@@ -636,30 +617,4 @@ public class ContainerControl extends GridPanel
         return false;
     }
 
-    /**
-     * Handles a player selecting a container when configuring from the UI.
-     */
-    @SubscribeEvent
-    public static void onPlayerContainerSelect(@Nonnull PlayerInteractEvent.RightClickBlock event)
-    {
-        event.setCanceled(handleContainerSelect(event.getPlayer(), event.getHand() == InteractionHand.OFF_HAND, event.getPos()));
-    }
-
-    /**
-     * Handles a player cancelling container selection when configuring from the UI.
-     */
-    @SubscribeEvent
-    public static void onPlayerContainerSelectCancel(@Nonnull PlayerInteractEvent.LeftClickBlock event)
-    {
-        event.setCanceled(handleContainerSelect(event.getPlayer(), true, null));
-    }
-
-    /**
-     * Handles a player cancelling container selection when configuring from the UI.
-     */
-    @SubscribeEvent
-    public static void onPlayerContainerSelectCancel(@Nonnull PlayerInteractEvent.EntityInteract event)
-    {
-        handleContainerSelect(event.getPlayer(), true, null);
-    }
 }

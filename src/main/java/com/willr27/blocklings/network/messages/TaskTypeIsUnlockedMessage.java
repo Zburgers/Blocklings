@@ -7,7 +7,6 @@ import com.willr27.blocklings.network.BlocklingMessage;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.UUID;
 
 public class TaskTypeIsUnlockedMessage extends BlocklingMessage<TaskTypeIsUnlockedMessage>
@@ -35,7 +34,7 @@ public class TaskTypeIsUnlockedMessage extends BlocklingMessage<TaskTypeIsUnlock
      * @param taskInfo the task info.
      * @param isUnlocked whether the task type is unlocked.
      */
-    public TaskTypeIsUnlockedMessage(@Nonnull BlocklingEntity blockling, @Nonnull TaskType taskInfo, boolean isUnlocked)
+    public TaskTypeIsUnlockedMessage(BlocklingEntity blockling, TaskType taskInfo, boolean isUnlocked)
     {
         super(blockling);
         this.taskInfoId = taskInfo.id;
@@ -43,7 +42,7 @@ public class TaskTypeIsUnlockedMessage extends BlocklingMessage<TaskTypeIsUnlock
     }
 
     @Override
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         super.encode(buf);
 
@@ -52,7 +51,7 @@ public class TaskTypeIsUnlockedMessage extends BlocklingMessage<TaskTypeIsUnlock
     }
 
     @Override
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         super.decode(buf);
 
@@ -61,7 +60,7 @@ public class TaskTypeIsUnlockedMessage extends BlocklingMessage<TaskTypeIsUnlock
     }
 
     @Override
-    protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling)
+    protected void handle(Player player, BlocklingEntity blockling)
     {
         blockling.getTasks().setIsUnlocked(BlocklingTasks.getTaskType(taskInfoId), isUnlocked, false);
     }

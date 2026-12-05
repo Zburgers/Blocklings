@@ -8,7 +8,6 @@ import com.willr27.blocklings.entity.blockling.skill.SkillGroup;
 import com.willr27.blocklings.entity.blockling.skill.info.*;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 import java.util.function.Function;
 
@@ -24,7 +23,7 @@ public class WoodcuttingSkills
             new SkillGuiInfo(0, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xdddddd, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 0, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.WOODCUT, true, false);
         }
@@ -37,13 +36,12 @@ public class WoodcuttingSkills
             new SkillGuiInfo(0, 70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xe0f1ff, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 1, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             BlocklingSkills.unlockExistingWhitelists(skill, "fbfbfd44-c1b0-4420-824a-270b34c866f7");
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_LUMBERJACK);
@@ -57,13 +55,12 @@ public class WoodcuttingSkills
             new SkillGuiInfo(70, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xffd56d, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 2, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().woodcuttingSpeedSkillEfficiencyModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_LUMBERJACK);
@@ -77,26 +74,24 @@ public class WoodcuttingSkills
             new SkillGuiInfo(140, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xb72626, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 3, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().woodcuttingSpeedSkillAdrenalineModifier.setIsEnabled(true, false);
         }
 
         @Override
-        public void tick(@Nonnull Skill skill)
+        public void tick(Skill skill)
         {
             skill.blockling.getStats().woodcuttingSpeedSkillAdrenalineModifier.setValue(10.0f * (1.0f - ((Math.max(skill.blockling.getHealth() - 1.0f, 0.0f)) / (skill.blockling.getMaxHealth() - 1.0f))), false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(MOMENTUM, HASTY, NIGHT_OWL);
@@ -110,20 +105,18 @@ public class WoodcuttingSkills
             new SkillGuiInfo(140, 50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x9f6a16, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 4, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().woodcuttingSpeedSkillMomentumModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(ADRENALINE, HASTY, NIGHT_OWL);
@@ -137,20 +130,18 @@ public class WoodcuttingSkills
             new SkillGuiInfo(210, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x4eb2aa, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 5, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().woodcuttingSpeedSkillHastyModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(ADRENALINE, MOMENTUM, NIGHT_OWL);
@@ -164,17 +155,17 @@ public class WoodcuttingSkills
             new SkillGuiInfo(210, 50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x2b2a3d, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 6, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().woodcuttingSpeedSkillNightOwlModifier.setIsEnabled(true, false);
         }
 
         @Override
-        public void tick(@Nonnull Skill skill)
+        public void tick(Skill skill)
         {
-            if (!skill.blockling.level.isClientSide)
+            if (!skill.blockling.level().isClientSide())
             {
-                float value = 15.0f * (1.0f - (skill.blockling.level.getMaxLocalRawBrightness(skill.blockling.blockPosition())) / 15.0f);
+                float value = 15.0f * (1.0f - (skill.blockling.level().getMaxLocalRawBrightness(skill.blockling.blockPosition())) / 15.0f);
 
                 if (value != skill.blockling.getStats().woodcuttingSpeedSkillNightOwlModifier.getValue())
                 {
@@ -184,14 +175,12 @@ public class WoodcuttingSkills
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(ADRENALINE, MOMENTUM, HASTY);
@@ -205,7 +194,6 @@ public class WoodcuttingSkills
             new SkillGuiInfo(-70, -70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x227010, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 7, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_LUMBERJACK);
@@ -219,7 +207,6 @@ public class WoodcuttingSkills
             new SkillGuiInfo(-70, -140, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x5f6d18, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 8, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(LEAF_BLOWER);
@@ -233,7 +220,6 @@ public class WoodcuttingSkills
             new SkillGuiInfo(-70, 70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xaec600, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 9, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_LUMBERJACK);
@@ -247,7 +233,6 @@ public class WoodcuttingSkills
             new SkillGuiInfo(0, -70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x6b4e49, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Woodcutting.ICONS, 0, 1)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_LUMBERJACK);

@@ -1,5 +1,6 @@
 package com.willr27.blocklings.inventory;
 
+import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.BlocklingHand;
 import com.willr27.blocklings.entity.blockling.attribute.BlocklingAttributes;
@@ -12,9 +13,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import org.apache.commons.lang3.tuple.MutablePair;
 import org.apache.commons.lang3.tuple.Pair;
-import org.jline.utils.Log;
 
-import javax.annotation.Nonnull;
 
 /**
  * The blockling's equipment inventory.
@@ -34,7 +33,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @param blockling the blockling the inventory is attached to.
      */
-    public EquipmentInventory(@Nonnull BlocklingEntity blockling)
+    public EquipmentInventory(BlocklingEntity blockling)
     {
         super(blockling, 26);
     }
@@ -42,8 +41,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return which hand(s) the blockling currently has a tool in.
      */
-    @Nonnull
-    public BlocklingHand findHandToolEquipped(@Nonnull ToolType toolType)
+    public BlocklingHand findHandToolEquipped(ToolType toolType)
     {
         boolean hasInMain = hasToolEquipped(InteractionHand.MAIN_HAND);
         boolean hasInOff = hasToolEquipped(InteractionHand.OFF_HAND);
@@ -69,7 +67,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the blockling has a tool equipped in the given hand.
      */
-    public boolean hasToolEquipped(@Nonnull InteractionHand hand)
+    public boolean hasToolEquipped(InteractionHand hand)
     {
         return ToolUtil.isTool(getHandStack(hand));
     }
@@ -77,7 +75,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the blockling has at least one tool equipped of the given type.
      */
-    public boolean hasToolEquipped(@Nonnull ToolType toolType)
+    public boolean hasToolEquipped(ToolType toolType)
     {
         return hasToolEquipped(InteractionHand.MAIN_HAND, toolType) || hasToolEquipped(InteractionHand.OFF_HAND, toolType);
     }
@@ -85,7 +83,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the blockling has a tool equipped of the given type in the given hand.
      */
-    public boolean hasToolEquipped(@Nonnull InteractionHand hand, @Nonnull ToolType toolType)
+    public boolean hasToolEquipped(InteractionHand hand, ToolType toolType)
     {
         return toolType.is(getHandStack(hand));
     }
@@ -93,8 +91,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return the stack in the given hand.
      */
-    @Nonnull
-    public ItemStack getHandStack(@Nonnull InteractionHand hand)
+    public ItemStack getHandStack(InteractionHand hand)
     {
         return hand == InteractionHand.MAIN_HAND ? getItem(TOOL_MAIN_HAND) : getItem(TOOL_OFF_HAND);
     }
@@ -102,7 +99,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * Sets the stack in the given hand.
      */
-    public void setHandStack(@Nonnull InteractionHand hand, @Nonnull ItemStack stack)
+    public void setHandStack(InteractionHand hand, ItemStack stack)
     {
         if (hand == InteractionHand.MAIN_HAND)
         {
@@ -117,7 +114,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the blockling is attacking with the given hand.
      */
-    public boolean isAttackingWith(@Nonnull BlocklingHand hand)
+    public boolean isAttackingWith(BlocklingHand hand)
     {
         BlocklingHand attackingHand = findAttackingHand();
 
@@ -144,7 +141,6 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return the hand the blockling is attacking with.
      */
-    @Nonnull
     public BlocklingHand findAttackingHand()
     {
         if (hasUseableWeapon(InteractionHand.MAIN_HAND) && hasUseableWeapon(InteractionHand.OFF_HAND))
@@ -174,7 +170,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the given hand has a weapon equipped that can currently be used.
      */
-    public boolean hasUseableWeapon(@Nonnull InteractionHand hand)
+    public boolean hasUseableWeapon(InteractionHand hand)
     {
         return hasToolEquipped(hand, ToolType.WEAPON) && ToolUtil.isUseableTool(getHandStack(hand));
     }
@@ -182,7 +178,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the given hand has a tool equipped that can currently be used.
      */
-    public boolean hasUseableTool(@Nonnull InteractionHand hand)
+    public boolean hasUseableTool(InteractionHand hand)
     {
         return ToolUtil.isUseableTool(getHandStack(hand));
     }
@@ -190,7 +186,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the blockling can harvest the given block with their current tools.
      */
-    public boolean canHarvestBlockWithEquippedTools(@Nonnull BlockState blockState)
+    public boolean canHarvestBlockWithEquippedTools(BlockState blockState)
     {
         return canHarvestBlockWithEquippedTool(InteractionHand.MAIN_HAND, blockState) || canHarvestBlockWithEquippedTool(InteractionHand.OFF_HAND, blockState);
     }
@@ -198,7 +194,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if the blockling can harvest the given block with the current tool in the given hand.
      */
-    public boolean canHarvestBlockWithEquippedTool(@Nonnull InteractionHand hand, @Nonnull BlockState blockState)
+    public boolean canHarvestBlockWithEquippedTool(InteractionHand hand, BlockState blockState)
     {
         return ToolUtil.canToolHarvest(getHandStack(hand), blockState);
     }
@@ -206,7 +202,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return true if any slots were switched.
      */
-    public boolean trySwitchToBestTool(@Nonnull BlocklingHand hand, @Nonnull ToolContext context)
+    public boolean trySwitchToBestTool(BlocklingHand hand, ToolContext context)
     {
         Pair<SwitchedTools, SwitchedTools> bestToolSlots = findBestToolSlotsToSwitchTo(hand, context);
 
@@ -237,8 +233,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return the best tools for the given hand slots.
      */
-    @Nonnull
-    public Pair<ItemStack, ItemStack> findBestToolsToSwitchTo(@Nonnull BlocklingHand hand, @Nonnull ToolContext context)
+    public Pair<ItemStack, ItemStack> findBestToolsToSwitchTo(BlocklingHand hand, ToolContext context)
     {
         Pair<SwitchedTools, SwitchedTools> bestTools = findBestToolSlotsToSwitchTo(hand, context);
 
@@ -248,8 +243,7 @@ public class EquipmentInventory extends AbstractInventory
     /**
      * @return the current hand slots and the best hand slots to switch to.
      */
-    @Nonnull
-    public Pair<SwitchedTools, SwitchedTools> findBestToolSlotsToSwitchTo(@Nonnull BlocklingHand hand, @Nonnull ToolContext context)
+    public Pair<SwitchedTools, SwitchedTools> findBestToolSlotsToSwitchTo(BlocklingHand hand, ToolContext context)
     {
         if (hand == BlocklingHand.MAIN)
         {
@@ -286,12 +280,11 @@ public class EquipmentInventory extends AbstractInventory
      * @param context the context to use when finding the best tool.
      * @return a pair containing the slots to swap with the best items, hand slot first then the other slot to swap with.
      */
-    @Nonnull
-    public SwitchedTools findBestToolSlotToSwitchTo(@Nonnull BlocklingHand hand, @Nonnull ToolContext context)
+    public SwitchedTools findBestToolSlotToSwitchTo(BlocklingHand hand, ToolContext context)
     {
         if (!(hand == BlocklingHand.MAIN || hand == BlocklingHand.OFF))
         {
-            Log.warn("Tried to find the best tool to switch to with a hand that wasn't MAIN or OFF!");
+            Blocklings.LOGGER.warn("Tried to find the best tool to switch to with a hand that wasn't MAIN or OFF!");
 
             return new SwitchedTools(TOOL_OFF_HAND, TOOL_OFF_HAND);
         }
@@ -341,9 +334,8 @@ public class EquipmentInventory extends AbstractInventory
         return new SwitchedTools(handSlot, bestSlot);
     }
 
-    @Nonnull
     @Override
-    public ItemStack addItem(@Nonnull ItemStack stackToAdd, int slot, boolean simulate)
+    public ItemStack addItem(ItemStack stackToAdd, int slot, boolean simulate)
     {
         // Only allow tools to be added to the tool slots.
         if (isToolSlot(slot) && !ToolUtil.isTool(stackToAdd))
@@ -355,7 +347,7 @@ public class EquipmentInventory extends AbstractInventory
     }
 
     @Override
-    public void setItem(int slot, @Nonnull ItemStack stack)
+    public void setItem(int slot, ItemStack stack)
     {
         super.setItem(slot, stack);
 
@@ -428,14 +420,14 @@ public class EquipmentInventory extends AbstractInventory
      */
     public void detectAndSendChanges()
     {
-        if (!world.isClientSide)
+        if (!world.isClientSide())
         {
             for (int i = 0; i < invSize; i++)
             {
                 ItemStack oldStack = stacksCopy[i];
                 ItemStack newStack = stacks[i];
 
-                if (!ItemStack.isSame(oldStack, newStack))
+                if (!ItemStack.isSameItem(oldStack, newStack))
                 {
                     if (newStack.isEmpty() && oldStack.isEmpty())
                     {

@@ -1,5 +1,6 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.gather;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import com.mojang.datafixers.util.Pair;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.BlocklingHand;
@@ -15,8 +16,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.*;
 
 /**
@@ -42,19 +42,16 @@ public class BlocklingMineGoal extends BlocklingGatherGoal
     /**
      * The list of block positions in the current vein.
      */
-    @Nonnull
     public final List<BlockPos> veinBlockPositions = new ArrayList<>();
 
     /**
      * The ore whitelist.
      */
-    @Nonnull
     public final GoalWhitelist oreWhitelist;
 
     /**
      * The set of positions we have attempted to use as path targets so far.
      */
-    @Nonnull
     private final Set<BlockPos> pathTargetPositionsTested = new HashSet<>();
 
     /**
@@ -62,13 +59,13 @@ public class BlocklingMineGoal extends BlocklingGatherGoal
      * @param blockling the blockling the goal is assigned to.
      * @param tasks the associated tasks.
      */
-    public BlocklingMineGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingMineGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
         oreWhitelist = new GoalWhitelist("24d7135e-607b-413b-a2a7-00d19119b9de", "ores", Whitelist.Type.BLOCK, this);
         oreWhitelist.setIsUnlocked(blockling.getSkills().getSkill(MiningSkills.WHITELIST).isBought(), false);
-        BlockUtil.ORES.get().forEach(ore -> oreWhitelist.put(ore.getRegistryName(), true));
+        BlockUtil.ORES.get().forEach(ore -> oreWhitelist.put(BuiltInRegistries.BLOCK.getKey(ore), true));
         whitelists.add(oreWhitelist);
 
         setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE));
@@ -238,7 +235,7 @@ public class BlocklingMineGoal extends BlocklingGatherGoal
     }
 
     @Override
-    public void markBad(@Nonnull BlockPos blockPos)
+    public void markBad(BlockPos blockPos)
     {
         super.markBad(blockPos);
 
@@ -246,12 +243,11 @@ public class BlocklingMineGoal extends BlocklingGatherGoal
     }
 
     @Override
-    protected boolean isValidTargetBlock(@Nonnull Block block)
+    protected boolean isValidTargetBlock(Block block)
     {
         return oreWhitelist.isEntryWhitelisted(block);
     }
 
-    @Nonnull
     @Override
     protected ToolType getToolType()
     {
@@ -343,8 +339,7 @@ public class BlocklingMineGoal extends BlocklingGatherGoal
      * @param startingBlockPos the starting block pos.
      * @return the list of block positions in the vein.
      */
-    @Nonnull
-    private List<BlockPos> findVeinFrom(@Nonnull BlockPos startingBlockPos)
+    private List<BlockPos> findVeinFrom(BlockPos startingBlockPos)
     {
         List<BlockPos> veinBlockPositionsToTest = new ArrayList<>();
         List<BlockPos> veinBlockPositions = new ArrayList<>();
@@ -421,7 +416,7 @@ public class BlocklingMineGoal extends BlocklingGatherGoal
      *
      * @param blockPos the block pos to use as the vein root.
      */
-    public void changeVeinRootTo(@Nonnull BlockPos blockPos)
+    public void changeVeinRootTo(BlockPos blockPos)
     {
         veinBlockPositions.clear();
         veinBlockPositions.addAll(findVeinFrom(blockPos));
@@ -480,7 +475,7 @@ public class BlocklingMineGoal extends BlocklingGatherGoal
     }
 
     @Override
-    protected boolean isValidPathTargetPos(@Nonnull BlockPos blockPos)
+    protected boolean isValidPathTargetPos(BlockPos blockPos)
     {
         return veinBlockPositions.contains(blockPos);
     }

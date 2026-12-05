@@ -9,7 +9,6 @@ import com.willr27.blocklings.network.messages.SkillTryBuyMessage;
 import com.willr27.blocklings.util.event.EventHandler;
 import com.willr27.blocklings.util.event.IEvent;
 
-import javax.annotation.Nonnull;
 import java.awt.*;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -22,19 +21,16 @@ public class Skill
     /**
      * The blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * The skill's info.
      */
-    @Nonnull
     public final SkillInfo info;
 
     /**
      * The skill's skill group.
      */
-    @Nonnull
     public final SkillGroup group;
 
     /**
@@ -45,14 +41,13 @@ public class Skill
     /**
      * Invoked when the skill's state changes.
      */
-    @Nonnull
     public final EventHandler<StateChangedEvent> onStateChanged = new EventHandler<>();
 
     /**
      * @param info the skill's info.
      * @param group the skill's skill group.
      */
-    public Skill(@Nonnull SkillInfo info, @Nonnull SkillGroup group)
+    public Skill(SkillInfo info, SkillGroup group)
     {
         this.blockling = group.blockling;
         this.info = info;
@@ -144,7 +139,6 @@ public class Skill
     /**
      * @return the current state of the skill.
      */
-    @Nonnull
     public State getState()
     {
         return this.state;
@@ -156,7 +150,7 @@ public class Skill
      *
      * @param state the new state.
      */
-    public void setState(@Nonnull State state)
+    public void setState(State state)
     {
         setState(state, true);
     }
@@ -168,7 +162,7 @@ public class Skill
      * @param state the new state.
      * @param sync whether to sync to the client/server.
      */
-    public void setState(@Nonnull State state, boolean sync)
+    public void setState(State state, boolean sync)
     {
         this.state = state;
 
@@ -199,7 +193,6 @@ public class Skill
     /**
      * @return a list containing all the child skills.
      */
-    @Nonnull
     public List<Skill> children()
     {
         return group.getSkills().stream().filter(skill -> skill.info.parents().contains(info)).collect(Collectors.toList());
@@ -208,7 +201,6 @@ public class Skill
     /**
      * @return a list containing all the parent skills.
      */
-    @Nonnull
     public List<Skill> parents()
     {
         return group.getSkills().stream().filter(skill -> info.parents().contains(skill.info)).collect(Collectors.toList());
@@ -225,7 +217,6 @@ public class Skill
     /**
      * @return a list of all the conflicting skills.
      */
-    @Nonnull
     public List<Skill> conflicts()
     {
         return group.getSkills().stream().filter(skill -> info.conflicts().contains(skill.info)).collect(Collectors.toList());
@@ -252,7 +243,6 @@ public class Skill
         /**
          * The background texture for the skill type.
          */
-        @Nonnull
         public final Texture texture;
 
         /**
@@ -276,7 +266,6 @@ public class Skill
         /**
          * The colour to use in the gui.
          */
-        @Nonnull
         public final Color colour;
 
         /**

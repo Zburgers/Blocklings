@@ -2,7 +2,6 @@ package com.willr27.blocklings.client.gui.util;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import javax.annotation.Nonnull;
 import java.awt.*;
 
 /**
@@ -33,7 +32,7 @@ public class Colour
     /**
      * @param colour the colour.
      */
-    public Colour(@Nonnull Color colour)
+    public Colour(Color colour)
     {
         setColour(colour);
     }
@@ -110,17 +109,14 @@ public class Colour
     /**
      * Applies the colour to the render system.
      */
-    public void apply()
-    {
-        RenderSystem.setShaderColor(r, g, b, a);
-    }
+
 
     /**
      * Sets the colour.
      *
      * @param colour the colour.
      */
-    public void setColour(@Nonnull Color colour)
+    public void setColour(Color colour)
     {
         r = colour.getRed() / 255.0f;
         g = colour.getGreen() / 255.0f;

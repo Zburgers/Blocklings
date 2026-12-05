@@ -2,41 +2,22 @@ package com.willr27.blocklings.entity;
 
 import com.willr27.blocklings.Blocklings;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.world.entity.MobCategory;
 
-import javax.annotation.Nonnull;
-
-/**
- * Handles all the added entity types.
- */
-public class BlocklingsEntityTypes
+public final class BlocklingsEntityTypes
 {
-    /**
-     * The deferred register to register the entity type.
-     */
-    public static DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(ForgeRegistries.ENTITIES, Blocklings.MODID);
+    private static final ResourceKey<EntityType<?>> BLOCKLING_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Blocklings.id("blockling"));
+    public static final EntityType<BlocklingEntity> BLOCKLING = Registry.register(BuiltInRegistries.ENTITY_TYPE, BLOCKLING_KEY,
+            EntityType.Builder.of(BlocklingEntity::new, MobCategory.CREATURE).sized(1.0f, 1.0f).build(BLOCKLING_KEY));
 
-    /**
-     * The blockling entity type.
-     */
-    public static final RegistryObject<EntityType<BlocklingEntity>> BLOCKLING = ENTITY_TYPES.register("blockling",
-        () -> EntityType.Builder.of(BlocklingEntity::new, EntityGeneration.BLOCKLING)
-                                .sized(1.0f, 1.0f)
-                                .build(new ResourceLocation(Blocklings.MODID, "blockling").toString()));
-
-    /**
-     * Registers the entity types.
-     *
-     * @param modEventBus the mod event bus.
-     */
-    public static void register(@Nonnull IEventBus modEventBus)
+    public static void register()
     {
-        ENTITY_TYPES.register(modEventBus);
+        FabricDefaultAttributeRegistry.register(BLOCKLING, BlocklingEntity.createAttributes());
     }
 }

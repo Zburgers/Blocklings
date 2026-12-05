@@ -9,7 +9,6 @@ import com.willr27.blocklings.entity.blockling.skill.info.*;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 import com.willr27.blocklings.entity.blockling.task.Task;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -40,7 +39,6 @@ public class GeneralSkills
             new SkillGuiInfo(50, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xa8924f, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 2, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(PACKLING);
@@ -54,7 +52,7 @@ public class GeneralSkills
             new SkillGuiInfo(-100, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x662522, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 3, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().moveSpeedSkillSpeedModifier.setValue(1.05f, false);
         }
@@ -67,13 +65,12 @@ public class GeneralSkills
             new SkillGuiInfo(0, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xb06d1f, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 4, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().moveSpeedSkillSpeedModifier.setValue(1.1f, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(SPEED_1);
@@ -87,13 +84,12 @@ public class GeneralSkills
             new SkillGuiInfo(100, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x03595e, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 5, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().moveSpeedSkillSpeedModifier.setValue(1.2f, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(SPEED_2);
@@ -113,7 +109,7 @@ public class GeneralSkills
             new SkillGuiInfo(50, -100, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xaaaaff, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 7, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.FIND_BLOCKLINGS, true);
         }
@@ -126,7 +122,7 @@ public class GeneralSkills
             new SkillGuiInfo(0, -150, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x77ffda, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 1, 1)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.PATROL, true);
         }
@@ -139,7 +135,7 @@ public class GeneralSkills
             new SkillGuiInfo(0, 100, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xffc72d, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 8, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.DEPOSIT_ITEMS, true);
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.TAKE_ITEMS, true);
@@ -153,7 +149,7 @@ public class GeneralSkills
             new SkillGuiInfo(-50, 150, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x00ed83, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 9, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             for (Task task : skill.blockling.getTasks().getPrioritisedTasks())
             {
@@ -166,7 +162,6 @@ public class GeneralSkills
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(COURIER);
@@ -180,7 +175,7 @@ public class GeneralSkills
             new SkillGuiInfo(50, 150, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x81bd63, new SkillGuiInfo.SkillIconTexture(Textures.Skills.General.ICONS, 0, 1)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             for (Task task : skill.blockling.getTasks().getPrioritisedTasks())
             {
@@ -193,7 +188,6 @@ public class GeneralSkills
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(COURIER);

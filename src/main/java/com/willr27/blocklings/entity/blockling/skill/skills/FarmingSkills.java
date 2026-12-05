@@ -8,7 +8,6 @@ import com.willr27.blocklings.entity.blockling.skill.SkillGroup;
 import com.willr27.blocklings.entity.blockling.skill.info.*;
 import com.willr27.blocklings.entity.blockling.task.BlocklingTasks;
 
-import javax.annotation.Nonnull;
 import java.util.*;
 import java.util.function.Function;
 
@@ -24,7 +23,7 @@ public class FarmingSkills
             new SkillGuiInfo(0, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xdddddd, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 0, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getTasks().setIsUnlocked(BlocklingTasks.FARM, true, false);
         }
@@ -37,13 +36,12 @@ public class FarmingSkills
             new SkillGuiInfo(0, 70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xe0f1ff, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 1, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             BlocklingSkills.unlockExistingWhitelists(skill, "25140edf-f60e-459e-b1f0-9ff82108ec0b");
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_FARMER);
@@ -57,13 +55,12 @@ public class FarmingSkills
             new SkillGuiInfo(70, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xffd56d, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 2, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().farmingSpeedSkillEfficiencyModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_FARMER);
@@ -77,7 +74,6 @@ public class FarmingSkills
             new SkillGuiInfo(-70, 0, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x64de10, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 3, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_FARMER);
@@ -91,14 +87,13 @@ public class FarmingSkills
             new SkillGuiInfo(-70, 70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xe0f1ff, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 1, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(REPLANTER);
         }
 
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             BlocklingSkills.unlockExistingWhitelists(skill, "d77bf1c1-7718-4733-b763-298b03340eea");
         }
@@ -111,26 +106,24 @@ public class FarmingSkills
             new SkillGuiInfo(140, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0xb72626, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 4, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().farmingSpeedSkillAdrenalineModifier.setIsEnabled(true, false);
         }
 
         @Override
-        public void tick(@Nonnull Skill skill)
+        public void tick(Skill skill)
         {
             skill.blockling.getStats().farmingSpeedSkillAdrenalineModifier.setValue(10.0f * (1.0f - ((Math.max(skill.blockling.getHealth() - 1.0f, 0.0f)) / (skill.blockling.getMaxHealth() - 1.0f))), false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(MOMENTUM, HASTY, NIGHT_OWL);
@@ -144,20 +137,18 @@ public class FarmingSkills
             new SkillGuiInfo(140, 50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x39bb39, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 5, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().farmingSpeedSkillMomentumModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(ADRENALINE, HASTY, NIGHT_OWL);
@@ -171,20 +162,18 @@ public class FarmingSkills
             new SkillGuiInfo(210, -50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x4eb2aa, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 6, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().farmingSpeedSkillHastyModifier.setIsEnabled(true, false);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(ADRENALINE, MOMENTUM, NIGHT_OWL);
@@ -198,17 +187,17 @@ public class FarmingSkills
             new SkillGuiInfo(210, 50, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x2b2a3d, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 7, 0)))
     {
         @Override
-        public void onBuy(@Nonnull Skill skill)
+        public void onBuy(Skill skill)
         {
             skill.blockling.getStats().farmingSpeedSkillNightOwlModifier.setIsEnabled(true, false);
         }
 
         @Override
-        public void tick(@Nonnull Skill skill)
+        public void tick(Skill skill)
         {
-            if (!skill.blockling.level.isClientSide)
+            if (!skill.blockling.level().isClientSide())
             {
-                float value = 15.0f * (1.0f - (skill.blockling.level.getMaxLocalRawBrightness(skill.blockling.blockPosition())) / 15.0f);
+                float value = 15.0f * (1.0f - (skill.blockling.level().getMaxLocalRawBrightness(skill.blockling.blockPosition())) / 15.0f);
 
                 if (value != skill.blockling.getStats().farmingSpeedSkillNightOwlModifier.getValue())
                 {
@@ -218,14 +207,12 @@ public class FarmingSkills
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(EFFICIENCY);
         }
 
         @Override
-        @Nonnull
         public List<SkillInfo> conflicts()
         {
             return Arrays.asList(ADRENALINE, MOMENTUM, HASTY);
@@ -239,7 +226,6 @@ public class FarmingSkills
             new SkillGuiInfo(0, -70, SkillGuiInfo.ConnectionType.SINGLE_LONGEST_FIRST, 0x6b4e49, new SkillGuiInfo.SkillIconTexture(Textures.Skills.Farming.ICONS, 8, 0)))
     {
         @Override
-        @Nonnull
         public List<SkillInfo> parents()
         {
             return Collections.singletonList(NOVICE_FARMER);

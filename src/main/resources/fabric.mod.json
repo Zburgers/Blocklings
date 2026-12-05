@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "blocklings",
+  "version": "${version}",
+  "name": "Blocklings",
+  "description": "Tame little block-like companions, train them and assign tasks such as mining, woodcutting, farming and combat.",
+  "authors": ["WillR27"],
+  "contact": {
+    "homepage": "https://www.curseforge.com/minecraft/mc-mods/blocklings",
+    "sources": "https://github.com/Zburgers/Blocklings"
+  },
+  "license": "GPL-3.0-only",
+  "icon": "blocklings.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.willr27.blocklings.Blocklings"],
+    "client": ["com.willr27.blocklings.client.BlocklingsClient"]
+  },
+  "mixins": ["blocklings.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.3",
+    "minecraft": "~26.2",
+    "java": ">=25",
+    "fabric-api": ">=0.156.0+26.2"
+  }
+}

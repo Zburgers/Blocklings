@@ -1,7 +1,7 @@
 package com.willr27.blocklings.client.gui.control.controls.config;
 
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.EntityControl;
 import com.willr27.blocklings.client.gui.control.controls.ItemControl;
@@ -11,16 +11,14 @@ import com.willr27.blocklings.entity.blockling.goal.config.whitelist.GoalWhiteli
 import com.willr27.blocklings.entity.blockling.goal.config.whitelist.Whitelist;
 import com.willr27.blocklings.util.EntityUtil;
 import net.minecraft.core.Registry;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
 
-import javax.annotation.Nonnull;
 import java.util.Map;
 
 import static com.willr27.blocklings.client.gui.texture.Textures.Tasks.ENTRY_SELECTED;
@@ -29,26 +27,23 @@ import static com.willr27.blocklings.client.gui.texture.Textures.Tasks.ENTRY_UNS
 /**
  * A control used to display an individual entry in a whitelist.
  */
-@OnlyIn(Dist.CLIENT)
 public class EntryControl extends Control
 {
     /**
      * The whitelist the entry belongs to.
      */
-    @Nonnull
     private final GoalWhitelist whitelist;
 
     /**
      * The entry to display.
      */
-    @Nonnull
-    private final Map.Entry<ResourceLocation, Boolean> entry;
+    private final Map.Entry<Identifier, Boolean> entry;
 
     /**
      * @param whitelist the whitelist the entry belongs to.
      * @param entry the entry to display.
      */
-    public EntryControl(@Nonnull GoalWhitelist whitelist, @Nonnull Map.Entry<ResourceLocation, Boolean> entry)
+    public EntryControl(GoalWhitelist whitelist, Map.Entry<Identifier, Boolean> entry)
     {
         super();
         this.whitelist = whitelist;
@@ -63,7 +58,7 @@ public class EntryControl extends Control
             EntityControl entityControl = new EntityControl()
             {
                 @Override
-                protected void onRenderUpdate(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+                protected void onRenderUpdate(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
                 {
                     super.onRenderUpdate(poseStack, scissorStack, mouseX, mouseY, partialTicks);
 
@@ -88,12 +83,12 @@ public class EntryControl extends Control
 
             if (whitelist.type == Whitelist.Type.BLOCK)
             {
-                Block block = Registry.BLOCK.get(entry.getKey());
+                Block block = BuiltInRegistries.BLOCK.getValue(entry.getKey());
                 stack = block.asItem().getDefaultInstance();
             }
             else if (whitelist.type == Whitelist.Type.ITEM)
             {
-                Item item = Registry.ITEM.get(entry.getKey());
+                Item item = BuiltInRegistries.ITEM.getValue(entry.getKey());
                 stack = item.getDefaultInstance();
             }
 
@@ -110,51 +105,51 @@ public class EntryControl extends Control
     }
 
     @Override
-    public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+    public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
     {
         if (entry.getValue())
         {
-            RenderSystem.setShaderColor(0.4f, 0.8f, 0.4f, 1.0f);
+            setTextureTint(0.4f, 0.8f, 0.4f, 1.0f);
             renderTextureAsBackground(poseStack, ENTRY_SELECTED);
         }
         else
         {
-            RenderSystem.setShaderColor(0.8f, 0.3f, 0.3f, 1.0f);
+            setTextureTint(0.8f, 0.3f, 0.3f, 1.0f);
             renderTextureAsBackground(poseStack, ENTRY_UNSELECTED);
         }
 
         if (entry.getValue())
         {
-            RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+            setTextureTint(1.0f, 1.0f, 1.0f, 1.0f);
         }
         else
         {
-            RenderSystem.setShaderColor(0.5f, 0.5f, 0.5f, 1.0f);
+            setTextureTint(0.5f, 0.5f, 0.5f, 1.0f);
         }
     }
 
     @Override
-    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
     {
         if (whitelist.type == Whitelist.Type.BLOCK)
         {
-            Block block = Registry.BLOCK.get(entry.getKey());
+            Block block = BuiltInRegistries.BLOCK.getValue(entry.getKey());
             renderTooltip(poseStack, mouseX, mouseY, block.getName());
         }
         else if (whitelist.type == Whitelist.Type.ITEM)
         {
-            Item item = Registry.ITEM.get(entry.getKey());
+            Item item = BuiltInRegistries.ITEM.getValue(entry.getKey());
             renderTooltip(poseStack, mouseX, mouseY, item.getName(item.getDefaultInstance()));
         }
         else if (whitelist.type == Whitelist.Type.ENTITY)
         {
-            Entity ent = EntityUtil.create(entry.getKey(), whitelist.blockling.level);
+            Entity ent = EntityUtil.create(entry.getKey(), whitelist.blockling.level());
             renderTooltip(poseStack, mouseX, mouseY, ent.getName());
         }
     }
 
     @Override
-    public void onMouseReleased(@Nonnull MouseReleasedEvent e)
+    public void onMouseReleased(MouseReleasedEvent e)
     {
         if (isPressed())
         {

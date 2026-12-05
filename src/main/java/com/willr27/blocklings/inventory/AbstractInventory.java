@@ -5,14 +5,16 @@ import com.willr27.blocklings.util.IReadWriteNBT;
 import com.willr27.blocklings.util.Version;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
+import net.minecraft.SharedConstants;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import javax.annotation.Nonnull;
 
 public abstract class AbstractInventory implements Container, IReadWriteNBT
 {
@@ -29,7 +31,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
     public AbstractInventory(BlocklingEntity blockling, int invSize)
     {
         this.blockling = blockling;
-        this.world = blockling.level;
+        this.world = blockling.level();
         this.invSize = invSize;
 
         stacks = new ItemStack[invSize];
@@ -44,7 +46,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
     }
 
     @Override
-    public CompoundTag writeToNBT(@Nonnull CompoundTag equipmentInvTag)
+    public CompoundTag writeToNBT(CompoundTag equipmentInvTag)
     {
         ListTag list = new ListTag();
 
@@ -60,7 +62,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
             CompoundTag stackTag = new CompoundTag();
 
             stackTag.putInt("slot", i);
-            stack.save(stackTag);
+            stackTag.store("stack", ItemStack.CODEC, world.registryAccess().createSerializationContext(NbtOps.INSTANCE), stack);
 
             list.add(stackTag);
         }
@@ -71,40 +73,29 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
     }
 
     @Override
-    public void readFromNBT(@Nonnull CompoundTag invTag, @Nonnull Version tagVersion)
+    public void readFromNBT(CompoundTag invTag, Version tagVersion)
     {
-        ListTag list = (ListTag) invTag.get("slots");
+        clearContent();
+        ListTag list = invTag.getListOrEmpty("slots");
 
         if (list != null)
         {
             for (int i = 0; i < list.size(); i++)
             {
-                CompoundTag stackTag = list.getCompound(i);
+                CompoundTag stackTag = list.getCompoundOrEmpty(i);
 
-                int slot = stackTag.getInt("slot");
-                ItemStack stack = ItemStack.of(stackTag);
+                int slot = stackTag.getIntOr("slot", 0);
+                var ops = world.registryAccess().createSerializationContext(NbtOps.INSTANCE);
+                ItemStack stack = stackTag.read("stack", ItemStack.CODEC, ops).orElseGet(() ->
+                        ItemStack.CODEC.parse(ops, DataFixers.getDataFixer().update(References.ITEM_STACK,
+                                new com.mojang.serialization.Dynamic<>(ops, stackTag), 2975,
+                                SharedConstants.getCurrentVersion().dataVersion().version()).getValue()).result().orElse(ItemStack.EMPTY));
 
-                if (slot < stacks.length)
+                if (slot >= 0 && slot < stacks.length)
                 {
                     setItem(slot, stack);
                 }
             }
-        }
-    }
-
-    public void encode(FriendlyByteBuf buf)
-    {
-        for (int i = 0; i < getContainerSize(); i++)
-        {
-            buf.writeItemStack(stacks[i], false);
-        }
-    }
-
-    public void decode(FriendlyByteBuf buf)
-    {
-        for (int i = 0; i < getContainerSize(); i++)
-        {
-            setItem(i, buf.readItem());
         }
     }
 
@@ -214,7 +205,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
         {
             ItemStack slotStack = getItem(i);
 
-            if (ItemStack.isSame(slotStack, stack))
+            if (ItemStack.isSameItem(slotStack, stack))
             {
                 count += slotStack.getCount();
 
@@ -248,7 +239,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
         {
             ItemStack slotStack = getItem(i);
 
-            if (ItemStack.isSame(slotStack, stack))
+            if (ItemStack.isSameItem(slotStack, stack))
             {
                 int slotCount = slotStack.getCount();
 
@@ -277,12 +268,11 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param simulate whether to simulate the take.
      * @return the item stack that was taken.
      */
-    @Nonnull
-    public ItemStack takeItem(@Nonnull ItemStack stack, int slot, boolean simulate)
+    public ItemStack takeItem(ItemStack stack, int slot, boolean simulate)
     {
         ItemStack slotStack = getItem(slot);
 
-        if (ItemStack.isSame(slotStack, stack))
+        if (ItemStack.isSameItem(slotStack, stack))
         {
             int count = Math.min(stack.getCount(), slotStack.getCount());
 
@@ -307,8 +297,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param simulate whether to simulate the take.
      * @return the item stack that was taken.
      */
-    @Nonnull
-    public ItemStack takeItem(@Nonnull ItemStack stack, boolean simulate)
+    public ItemStack takeItem(ItemStack stack, boolean simulate)
     {
         ItemStack stackCopy = stack.copy();
 
@@ -328,7 +317,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param stack      the item stack to count.
      * @return           the number of items in the inventory of the given item stack.
      */
-    public int count(@Nonnull ItemStack stack)
+    public int count(ItemStack stack)
     {
         return count(stack, 0, getContainerSize() - 1);
     }
@@ -341,7 +330,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param endIndex   the exclusive slot index to end looking at.
      * @return           the number of items in the inventory of the given item stack.
      */
-    public int count(@Nonnull ItemStack stack, int startIndex, int endIndex)
+    public int count(ItemStack stack, int startIndex, int endIndex)
     {
         int count = 0;
 
@@ -349,7 +338,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
         {
             ItemStack slotStack = getItem(i);
 
-            if (ItemStack.isSame(slotStack, stack))
+            if (ItemStack.isSameItem(slotStack, stack))
             {
                 count += slotStack.getCount();
             }
@@ -363,7 +352,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
         boolean couldAdd = true;
 
         ItemStack slotStack = getItem(slot);
-        if (ItemStack.isSame(stack, slotStack))
+        if (ItemStack.isSameItem(stack, slotStack))
         {
             couldAdd = slotStack.getCount() + stack.getCount() <= slotStack.getMaxStackSize();
         }
@@ -378,8 +367,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param slot the slot to add the item stack to.
      * @return the remainder of the item stack that could not be added.
      */
-    @Nonnull
-    public ItemStack addItem(@Nonnull ItemStack stackToAdd, int slot)
+    public ItemStack addItem(ItemStack stackToAdd, int slot)
     {
         return addItem(stackToAdd, slot, false);
     }
@@ -392,13 +380,12 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param simulate whether to simulate the addition.
      * @return the remainder of the item stack that could not be added.
      */
-    @Nonnull
-    public ItemStack addItem(@Nonnull ItemStack stackToAdd, int slot, boolean simulate)
+    public ItemStack addItem(ItemStack stackToAdd, int slot, boolean simulate)
     {
         ItemStack slotStack = getItem(slot);
         ItemStack stackToAddCopy = stackToAdd.copy();
 
-        if (ItemStack.isSame(stackToAddCopy, slotStack))
+        if (ItemStack.isSameItem(stackToAddCopy, slotStack))
         {
             int amountToAdd = stackToAddCopy.getCount();
             amountToAdd = Math.min(amountToAdd, slotStack.getMaxStackSize() - slotStack.getCount());
@@ -429,8 +416,7 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param stackToAdd the item stack to add.
      * @return the remainder of the item stack that could not be added.
      */
-    @Nonnull
-    public ItemStack addItem(@Nonnull ItemStack stackToAdd)
+    public ItemStack addItem(ItemStack stackToAdd)
     {
         return addItem(stackToAdd, false);
     }
@@ -442,14 +428,13 @@ public abstract class AbstractInventory implements Container, IReadWriteNBT
      * @param simulate whether to simulate the addition.
      * @return the remainder of the item stack that could not be added.
      */
-    @Nonnull
-    public ItemStack addItem(@Nonnull ItemStack stackToAdd, boolean simulate)
+    public ItemStack addItem(ItemStack stackToAdd, boolean simulate)
     {
         ItemStack stackToAddCopy = stackToAdd.copy();
 
         for (int i = 0; i < invSize && !stackToAddCopy.isEmpty(); i++)
         {
-            if (ItemStack.isSame(stackToAddCopy, getItem(i)))
+            if (ItemStack.isSameItem(stackToAddCopy, getItem(i)))
             {
                 stackToAddCopy = addItem(stackToAddCopy, i, simulate);
             }

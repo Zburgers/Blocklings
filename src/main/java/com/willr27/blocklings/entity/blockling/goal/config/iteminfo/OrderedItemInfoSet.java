@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 
-import javax.annotation.Nonnull;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -25,24 +24,21 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
     /**
      * The event bus for this item set.
      */
-    @Nonnull
     public final EventBus<OrderedItemInfoSet> eventBus = new EventBus<>();
 
     /**
      * The items in the set.
      */
-    @Nonnull
     private List<ItemInfo> itemInfos = new ArrayList<>();
 
     /**
      * The associated item set provider.
      */
-    @Nonnull
     private IOrderedItemInfoSetProvider itemSetProvider;
 
     /**
      */
-    public OrderedItemInfoSet(@Nonnull IOrderedItemInfoSetProvider itemSetProvider)
+    public OrderedItemInfoSet(IOrderedItemInfoSetProvider itemSetProvider)
     {
         this.itemSetProvider = itemSetProvider;
     }
@@ -72,16 +68,16 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param itemSetTag an item set tag.
      * @param version the version of the tag.
      */
-    public void readFromNBT(@Nonnull CompoundTag itemSetTag, @Nonnull Version version)
+    public void readFromNBT(CompoundTag itemSetTag, Version version)
     {
         itemInfos.clear();
 
-        int size = itemSetTag.getInt("size");
+        int size = itemSetTag.getIntOr("size", 0);
 
         for (int i = 0; i < size; i++)
         {
             ItemInfo itemInfo = new ItemInfo();
-            itemInfo.readFromNBT(itemSetTag.getCompound("item_info" + i), version);
+            itemInfo.readFromNBT(itemSetTag.getCompound("item_info" + i).orElse(null), version);
             itemInfos.add(itemInfo);
         }
     }
@@ -91,7 +87,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      *
      * @param buf the buffer to write to.
      */
-    public void encode(@Nonnull FriendlyByteBuf buf)
+    public void encode(FriendlyByteBuf buf)
     {
         buf.writeInt(itemInfos.size());
 
@@ -106,7 +102,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      *
      * @param buf the buffer to read from.
      */
-    public void decode(@Nonnull FriendlyByteBuf buf)
+    public void decode(FriendlyByteBuf buf)
     {
         itemInfos.clear();
 
@@ -126,7 +122,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param itemInfo the item info to add.
      * @param addFirst whether to add the item info to the beginning of the list.
      */
-    public void add(@Nonnull ItemInfo itemInfo, boolean addFirst)
+    public void add(ItemInfo itemInfo, boolean addFirst)
     {
         add(itemInfo, addFirst, true);
     }
@@ -138,7 +134,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param addFirst whether to add the item info to the beginning of the list.
      * @param sync whether to sync the item info to the client/server.
      */
-    public void add(@Nonnull ItemInfo itemInfo, boolean addFirst, boolean sync)
+    public void add(ItemInfo itemInfo, boolean addFirst, boolean sync)
     {
         if (itemInfos.contains(itemInfo))
         {
@@ -160,7 +156,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      *
      * @param itemInfo the item info to remove.
      */
-    public void remove(@Nonnull ItemInfo itemInfo)
+    public void remove(ItemInfo itemInfo)
     {
         remove(itemInfo, true);
     }
@@ -171,7 +167,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param itemInfo the item info to remove.
      * @param sync whether to sync the item to the client/server.
      */
-    public void remove(@Nonnull ItemInfo itemInfo, boolean sync)
+    public void remove(ItemInfo itemInfo, boolean sync)
     {
         itemInfos.remove(itemInfo);
 
@@ -189,7 +185,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param itemInfo the item info to move.
      * @param before the item info to move the item info before.
      */
-    public void moveBefore(@Nonnull ItemInfo itemInfo, @Nonnull ItemInfo before)
+    public void moveBefore(ItemInfo itemInfo, ItemInfo before)
     {
         moveBefore(itemInfo, before, true);
     }
@@ -201,7 +197,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param before the item info to move the item info before.
      * @param sync whether to sync the item info set to the client/server.
      */
-    public void moveBefore(@Nonnull ItemInfo itemInfo, @Nonnull ItemInfo before, boolean sync)
+    public void moveBefore(ItemInfo itemInfo, ItemInfo before, boolean sync)
     {
         int itemIndex = itemInfos.indexOf(itemInfo);
         int beforeIndex = itemInfos.indexOf(before);
@@ -226,7 +222,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param itemInfo the item info to move.
      * @param after the item info to move the item info after.
      */
-    public void moveAfter(@Nonnull ItemInfo itemInfo, @Nonnull ItemInfo after)
+    public void moveAfter(ItemInfo itemInfo, ItemInfo after)
     {
         moveAfter(itemInfo, after, true);
     }
@@ -238,7 +234,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param after the item info to move the item info after.
      * @param sync whether to sync the item info set to the client/server.
      */
-    public void moveAfter(@Nonnull ItemInfo itemInfo, @Nonnull ItemInfo after, boolean sync)
+    public void moveAfter(ItemInfo itemInfo, ItemInfo after, boolean sync)
     {
         int itemIndex = itemInfos.indexOf(itemInfo);
         int afterIndex = itemInfos.indexOf(after);
@@ -263,7 +259,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param index the index to set the item info at.
      * @param itemInfo the item info to set.
      */
-    public void set(int index, @Nonnull ItemInfo itemInfo)
+    public void set(int index, ItemInfo itemInfo)
     {
         set(index, itemInfo, true);
     }
@@ -275,7 +271,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
      * @param itemInfo the item info to set.
      * @param sync whether to sync the item info set to the client/server.
      */
-    public void set(int index, @Nonnull ItemInfo itemInfo, boolean sync)
+    public void set(int index, ItemInfo itemInfo, boolean sync)
     {
         if (!itemInfos.contains(itemInfo))
         {
@@ -297,7 +293,6 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
     /**
      * @return a copy of the item info set as a list.
      */
-    @Nonnull
     public List<ItemInfo> getItemInfos()
     {
         return new ArrayList<>(itemInfos);
@@ -317,13 +312,11 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         /**
          * @return the associated task.
          */
-        @Nonnull
         Task getTask();
 
         /**
          * @return the item info set.
          */
-        @Nonnull
         OrderedItemInfoSet getItemSet();
     }
 
@@ -350,14 +343,14 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
          * @param itemSetProvider the item set provider.
          * @param itemInfo the item info.
          */
-        public ItemInfoMessage(@Nonnull BlocklingEntity blockling, @Nonnull IOrderedItemInfoSetProvider itemSetProvider, @Nonnull ItemInfo itemInfo)
+        public ItemInfoMessage(BlocklingEntity blockling, IOrderedItemInfoSetProvider itemSetProvider, ItemInfo itemInfo)
         {
             super(blockling, itemSetProvider.getTask().id);
             this.itemInfo = itemInfo;
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -365,7 +358,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -374,7 +367,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull IOrderedItemInfoSetProvider goal)
+        protected void handle(Player player, BlocklingEntity blockling, IOrderedItemInfoSetProvider goal)
         {
             handle(player, blockling, ((IOrderedItemInfoSetProvider) goal).getItemSet());
         }
@@ -386,7 +379,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
          * @param blockling the blockling.
          * @param itemInfoSet the item info set.
          */
-        protected abstract void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull OrderedItemInfoSet itemInfoSet);
+        protected abstract void handle(Player player, BlocklingEntity blockling, OrderedItemInfoSet itemInfoSet);
     }
 
     /**
@@ -412,14 +405,14 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
          * @param itemInfo the item info to add.
          * @param addFirst whether to add the item info to the front of the set.
          */
-        public AddItemInfoInfoMessage(@Nonnull IOrderedItemInfoSetProvider itemInfoSetProvider, @Nonnull ItemInfo itemInfo, boolean addFirst)
+        public AddItemInfoInfoMessage(IOrderedItemInfoSetProvider itemInfoSetProvider, ItemInfo itemInfo, boolean addFirst)
         {
             super(itemInfoSetProvider.getTask().blockling, itemInfoSetProvider, itemInfo);
             this.addFirst = addFirst;
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -427,7 +420,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -435,7 +428,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull OrderedItemInfoSet itemInfoSet)
+        protected void handle(Player player, BlocklingEntity blockling, OrderedItemInfoSet itemInfoSet)
         {
             itemInfoSet.add(itemInfo, addFirst, false);
         }
@@ -458,13 +451,13 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
          * @param itemInfoSetProvider the item info set provider.
          * @param itemInfo the item info to remove.
          */
-        public RemoveItemInfoInfoMessage(@Nonnull IOrderedItemInfoSetProvider itemInfoSetProvider, @Nonnull ItemInfo itemInfo)
+        public RemoveItemInfoInfoMessage(IOrderedItemInfoSetProvider itemInfoSetProvider, ItemInfo itemInfo)
         {
             super(itemInfoSetProvider.getTask().blockling, itemInfoSetProvider, itemInfo);
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull OrderedItemInfoSet itemInfoSet)
+        protected void handle(Player player, BlocklingEntity blockling, OrderedItemInfoSet itemInfoSet)
         {
             itemInfoSet.remove(itemInfo, false);
         }
@@ -499,7 +492,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
          * @param closestItemInfo the item info to move the item info before/after.
          * @param before whether to move the item info before or after the closest item info.
          */
-        public MoveItemInfoInfoMessage(@Nonnull IOrderedItemInfoSetProvider itemInfoSetProvider, @Nonnull ItemInfo itemInfo, @Nonnull ItemInfo closestItemInfo, boolean before)
+        public MoveItemInfoInfoMessage(IOrderedItemInfoSetProvider itemInfoSetProvider, ItemInfo itemInfo, ItemInfo closestItemInfo, boolean before)
         {
             super(itemInfoSetProvider.getTask().blockling, itemInfoSetProvider, itemInfo);
             this.closestItemInfo = closestItemInfo;
@@ -507,7 +500,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -516,7 +509,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -526,7 +519,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull OrderedItemInfoSet itemInfoSet)
+        protected void handle(Player player, BlocklingEntity blockling, OrderedItemInfoSet itemInfoSet)
         {
             if (before)
             {
@@ -561,14 +554,14 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
          * @param itemInfo the item info to move.
          * @param index the index of the item info to set.
          */
-        public SetItemInfoInfoMessage(@Nonnull IOrderedItemInfoSetProvider itemInfoSetProvider, @Nonnull ItemInfo itemInfo, int index)
+        public SetItemInfoInfoMessage(IOrderedItemInfoSetProvider itemInfoSetProvider, ItemInfo itemInfo, int index)
         {
             super(itemInfoSetProvider.getTask().blockling, itemInfoSetProvider, itemInfo);
             this.index = index;
         }
 
         @Override
-        public void encode(@Nonnull FriendlyByteBuf buf)
+        public void encode(FriendlyByteBuf buf)
         {
             super.encode(buf);
 
@@ -576,7 +569,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        public void decode(@Nonnull FriendlyByteBuf buf)
+        public void decode(FriendlyByteBuf buf)
         {
             super.decode(buf);
 
@@ -584,7 +577,7 @@ public class OrderedItemInfoSet implements Iterable<ItemInfo>
         }
 
         @Override
-        protected void handle(@Nonnull Player player, @Nonnull BlocklingEntity blockling, @Nonnull OrderedItemInfoSet itemInfoSet)
+        protected void handle(Player player, BlocklingEntity blockling, OrderedItemInfoSet itemInfoSet)
         {
             itemInfoSet.set(index, itemInfo, false);
         }

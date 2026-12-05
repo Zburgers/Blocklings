@@ -1,7 +1,8 @@
 package com.willr27.blocklings.client.gui.control.controls.stats;
 
+import com.willr27.blocklings.Blocklings;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import com.willr27.blocklings.client.gui.control.Control;
 import com.willr27.blocklings.client.gui.control.controls.TextBlockControl;
 import com.willr27.blocklings.client.gui.control.controls.TexturedControl;
@@ -12,30 +13,26 @@ import com.willr27.blocklings.client.gui.util.ScissorStack;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.attribute.Attribute;
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.TextComponent;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Component;
 
-import javax.annotation.Nonnull;
 import java.util.List;
 import java.util.stream.Collectors;
 
 /**
  * Displays a blockling's health bar.
  */
-@OnlyIn(Dist.CLIENT)
 public class HealthBarControl extends Control
 {
     /**
      * The blockling.
      */
-    @Nonnull
     private final BlocklingEntity blockling;
 
     /**
      * @param blockling the blockling.
      */
-    public HealthBarControl(@Nonnull BlocklingEntity blockling)
+    public HealthBarControl(BlocklingEntity blockling)
     {
         super();
         this.blockling = blockling;
@@ -46,11 +43,11 @@ public class HealthBarControl extends Control
         TexturedControl backgroundHealthBarControl = new TexturedControl(Textures.Stats.HEALTH_BAR)
         {
             @Override
-            public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
-                RenderSystem.setShaderColor(0.5f, 0.5f, 0.5f, 1.0f);
+                setTextureTint(0.5f, 0.5f, 0.5f, 1.0f);
                 super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
-                RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+                setTextureTint(1.0f, 1.0f, 1.0f, 1.0f);
             }
         };
         backgroundHealthBarControl.setParent(this);
@@ -66,11 +63,11 @@ public class HealthBarControl extends Control
             }
 
             @Override
-            public void onRender(@Nonnull PoseStack poseStack, @Nonnull ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
+            public void onRender(GuiGraphicsExtractor poseStack, ScissorStack scissorStack, double mouseX, double mouseY, float partialTicks)
             {
-                RenderSystem.setShaderColor((float) (1.3f - (Math.ceil(blockling.getHealth()) / blockling.getMaxHealth())), 0.3f + (float) (Math.ceil(blockling.getHealth()) / blockling.getMaxHealth()), 0.1f, 1.0f);
+                setTextureTint((float) (1.3f - (Math.ceil(blockling.getHealth()) / blockling.getMaxHealth())), 0.3f + (float) (Math.ceil(blockling.getHealth()) / blockling.getMaxHealth()), 0.1f, 1.0f);
                 super.onRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
-                RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
+                setTextureTint(1.0f, 1.0f, 1.0f, 1.0f);
             }
         };
         colouredHealthBarControl.setParent(this);
@@ -104,12 +101,12 @@ public class HealthBarControl extends Control
     }
 
     @Override
-    public void onRenderTooltip(@Nonnull PoseStack poseStack, double mouseX, double mouseY, float partialTicks)
+    public void onRenderTooltip(GuiGraphicsExtractor poseStack, double mouseX, double mouseY, float partialTicks)
     {
-        List<TextComponent> tooltip = StatsScreen.createModifiableFloatAttributeTooltip(blockling.getStats().maxHealth, ChatFormatting.DARK_GREEN);
-        tooltip.add(0, new TextComponent(ChatFormatting.GOLD + new Attribute.AttributeTranslatableComponent("health.name").getString()));
+        List<MutableComponent> tooltip = StatsScreen.createModifiableFloatAttributeTooltip(blockling.getStats().maxHealth, ChatFormatting.DARK_GREEN);
+        tooltip.add(0, Component.literal(ChatFormatting.GOLD + Blocklings.translate("attribute.health.name").getString()));
 
-        renderTooltip(poseStack, mouseX, mouseY, tooltip.stream().map(TextComponent::getVisualOrderText).collect(Collectors.toList()));
+        renderTooltip(poseStack, mouseX, mouseY, tooltip.stream().map(MutableComponent::getVisualOrderText).collect(Collectors.toList()));
     }
 
 }

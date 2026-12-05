@@ -9,8 +9,7 @@ import com.willr27.blocklings.network.messages.TaskTypeMessage;
 import com.willr27.blocklings.util.event.EventHandler;
 import com.willr27.blocklings.util.event.HandleableEvent;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 public class Task
@@ -18,37 +17,31 @@ public class Task
     /**
      * Invoked when the task's type changes.
      */
-    @Nonnull
     public final EventHandler<TypeChangedEvent> onTypeChanged = new EventHandler<>();
 
     /**
      * The task's id.
      */
-    @Nonnull
     public final UUID id;
 
     /**
      * The associated blockling.
      */
-    @Nonnull
     public final BlocklingEntity blockling;
 
     /**
      * The associated blockling tasks.
      */
-    @Nonnull
     public final BlocklingTasks tasks;
 
     /**
      * The task's type.
      */
-    @Nonnull
     private TaskType type;
 
     /**
      * The task's custom name.
      */
-    @Nonnull
     private String customName = "";
 
     /**
@@ -63,7 +56,7 @@ public class Task
      * @param blockling the associated blockling.
      * @param tasks the associated blockling tasks.
      */
-    public Task(@Nonnull UUID id, @Nonnull TaskType type, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public Task(UUID id, TaskType type, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         this.id = id != null ? id : UUID.randomUUID();
         this.blockling = blockling;
@@ -83,7 +76,6 @@ public class Task
     /**
      * @return whether the task is active.
      */
-    @Nonnull
     public TaskType getType()
     {
         return type;
@@ -94,7 +86,7 @@ public class Task
      *
      * @param type the new type.
      */
-    public void setType(@Nonnull TaskType type)
+    public void setType(TaskType type)
     {
         setType(type, true);
     }
@@ -105,7 +97,7 @@ public class Task
      * @param type the new type.
      * @param sync whether to sync the change with the client/server.
      */
-    public void setType(@Nonnull TaskType type, boolean sync)
+    public void setType(TaskType type, boolean sync)
     {
         if (this.type == type)
         {
@@ -131,7 +123,6 @@ public class Task
     /**
      * @return the task's underlying custom name text, not necessarily what is displayed.
      */
-    @Nonnull
     public String getActualCustomName()
     {
         return customName;
@@ -140,7 +131,6 @@ public class Task
     /**
      * @return the task's custom name, or the task's type name if no custom name is set.
      */
-    @Nonnull
     public String getCustomName()
     {
         return !customName.equals("") ? customName : type.name.getString();
@@ -151,7 +141,7 @@ public class Task
      *
      * @param customName the new custom name.
      */
-    public void setCustomName(@Nonnull String customName)
+    public void setCustomName(String customName)
     {
         setCustomName(customName, true);
     }
@@ -162,7 +152,7 @@ public class Task
      * @param customName the new custom name.
      * @param sync whether to sync the change with the client/server.
      */
-    public void setCustomName(@Nonnull String customName, boolean sync)
+    public void setCustomName(String customName, boolean sync)
     {
         this.customName = customName;
 
@@ -194,7 +184,7 @@ public class Task
      *
      * @param task the task to swap with.
      */
-    public void swapPriority(@Nonnull Task task)
+    public void swapPriority(Task task)
     {
         swapPriority(task, true);
     }
@@ -205,7 +195,7 @@ public class Task
      * @param task the task to swap with.
      * @param sync whether to sync the change with the client/server.
      */
-    public void swapPriority(@Nonnull Task task, boolean sync)
+    public void swapPriority(Task task, boolean sync)
     {
         tasks.swapTaskPriorities(this, task);
 
@@ -249,20 +239,18 @@ public class Task
         /**
          * The associated task.
          */
-        @Nonnull
         public final Task task;
 
         /**
          * The previous task type.
          */
-        @Nonnull
         public final TaskType prevType;
 
         /**
          * @param task the associated task.
          * @param prevType the previous task type.
          */
-        public TypeChangedEvent(@Nonnull Task task, @Nonnull TaskType prevType)
+        public TypeChangedEvent(Task task, TaskType prevType)
         {
             this.task = task;
             this.prevType = prevType;

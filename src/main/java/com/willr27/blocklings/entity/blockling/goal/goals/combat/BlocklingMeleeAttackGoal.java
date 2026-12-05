@@ -1,5 +1,7 @@
 package com.willr27.blocklings.entity.blockling.goal.goals.combat;
 
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import com.willr27.blocklings.entity.BlocklingsEntityTypes;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.BlocklingHand;
@@ -17,8 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.pathfinder.Path;
 
-import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.UUID;
 
 /**
@@ -31,14 +32,14 @@ public abstract class BlocklingMeleeAttackGoal extends BlocklingTargetGoal<Livin
      * @param blockling the blockling.
      * @param tasks the blockling tasks.
      */
-    public BlocklingMeleeAttackGoal(@Nonnull UUID id, @Nonnull BlocklingEntity blockling, @Nonnull BlocklingTasks tasks)
+    public BlocklingMeleeAttackGoal(UUID id, BlocklingEntity blockling, BlocklingTasks tasks)
     {
         super(id, blockling, tasks);
 
         GoalWhitelist whitelist = new GoalWhitelist("540241cd-085a-4c1f-9e90-8aea973568a8", "targets", Whitelist.Type.ENTITY, this);
         whitelist.setIsUnlocked(blockling.getSkills().getSkill(CombatSkills.WHITELIST).isBought(), false);
         EntityUtil.VALID_ATTACK_TARGETS.get().keySet().forEach(type -> whitelist.put(type, true));
-        whitelist.put(BlocklingsEntityTypes.BLOCKLING.getId(), false);
+        whitelist.put(BuiltInRegistries.ENTITY_TYPE.getKey(BlocklingsEntityTypes.BLOCKLING), false);
         whitelists.add(whitelist);
     }
 
@@ -137,9 +138,9 @@ public abstract class BlocklingMeleeAttackGoal extends BlocklingTargetGoal<Livin
      * @param target the attack target.
      * @param attackingHand the attacking hand.
      */
-    protected void attack(@Nonnull LivingEntity target, @Nonnull BlocklingHand attackingHand)
+    protected void attack(LivingEntity target, BlocklingHand attackingHand)
     {
-        blockling.doHurtTarget(target);
+        blockling.doHurtTarget((ServerLevel) blockling.level(), target);
 
         recalcPathTargetPosAndPath(true);
 
@@ -165,7 +166,7 @@ public abstract class BlocklingMeleeAttackGoal extends BlocklingTargetGoal<Livin
     }
 
     @Override
-    protected boolean isValidPathTargetPos(@Nonnull BlockPos blockPos)
+    protected boolean isValidPathTargetPos(BlockPos blockPos)
     {
         return true;
     }
@@ -230,7 +231,7 @@ public abstract class BlocklingMeleeAttackGoal extends BlocklingTargetGoal<Livin
      * @param target the target entity.
      * @return true if the blockling is in range of the target entity.
      */
-    private boolean isInRange(@Nonnull LivingEntity target)
+    private boolean isInRange(LivingEntity target)
     {
         return blockling.distanceToSqr(target.getX(), target.getY() + target.getBbHeight() / 2.0f, target.getZ()) < getPathTargetRangeSq();
     }
