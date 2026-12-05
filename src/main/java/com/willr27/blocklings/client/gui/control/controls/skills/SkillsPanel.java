@@ -289,7 +289,9 @@ public class SkillsPanel extends CanvasPanel
                 child.forwardRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
             }
 
-            for (BaseControl child : getChildrenCopy().stream().filter(c -> !(c instanceof PathControl)).collect(Collectors.toList()))
+            for (BaseControl child : getChildrenCopy().stream()
+                    .filter(control -> !(control instanceof PathControl))
+                    .sorted(java.util.Comparator.comparingDouble(BaseControl::getRenderZ)).toList())
             {
                 child.forwardRender(poseStack, scissorStack, mouseX, mouseY, partialTicks);
             }

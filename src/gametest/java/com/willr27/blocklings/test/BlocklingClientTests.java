@@ -74,7 +74,7 @@ public final class BlocklingClientTests implements FabricClientGameTest
                 blockling.getEquipment().setItem(EquipmentInventory.TOOL_MAIN_HAND, new ItemStack(Items.IRON_SWORD));
                 blockling.getTasks().createTask(BlocklingTasks.FOLLOW, UUID.randomUUID(), true);
             });
-            server.runCommand("save-all flush");
+            server.runOnServer(instance -> instance.saveEverything(false, true, true));
         }
 
         try (var world = save.open())
@@ -91,7 +91,9 @@ public final class BlocklingClientTests implements FabricClientGameTest
                 require(entity.getTasks().getPrioritisedTasks().stream().anyMatch(task -> task.getType() == BlocklingTasks.FOLLOW),
                         "Task selection must persist");
             });
+            context.waitFor(client -> client.level != null && client.level.getEntity(id) instanceof BlocklingEntity, 120);
             context.getInput().lookAt(SPAWN_FLOOR.above());
+            context.waitTicks(6);
             context.takeScreenshot("blockling-reloaded");
             exercisePacking(context, world.getServer(), id);
         }
@@ -145,6 +147,7 @@ public final class BlocklingClientTests implements FabricClientGameTest
         interact(context, id);
         context.waitForScreen(StatsScreen.class);
         context.getInput().setCursorPos(24, 24);
+        context.runOnClient(client -> client.gui.toastManager().clear());
         context.takeScreenshot("blockling-stats");
 
         for (TabbedUIControl.Tab tab : new TabbedUIControl.Tab[]{TabbedUIControl.Tab.TASKS, TabbedUIControl.Tab.EQUIPMENT,
@@ -170,7 +173,17 @@ public final class BlocklingClientTests implements FabricClientGameTest
                 server.waitFor(instance -> find(instance, id).getEquipment().getItem(EquipmentInventory.TOOL_MAIN_HAND)
                         .is(Items.IRON_PICKAXE), 120);
             }
+            context.getInput().setCursorPos(24, 24);
+            context.runOnClient(client -> client.gui.toastManager().clear());
             context.takeScreenshot("blockling-" + tab.name().toLowerCase(java.util.Locale.ROOT));
+            if (tab == TabbedUIControl.Tab.MINING)
+            {
+                var center = context.computeOnClient(client -> new org.joml.Vector2i(client.getWindow().getWidth() / 2,
+                        client.getWindow().getHeight() / 2 + 10));
+                context.getInput().setCursorPos(center.x(), center.y());
+                context.waitTicks(2);
+                context.takeScreenshot("blockling-mining-skill-detail");
+            }
         }
         context.runOnClient(client ->
         {
@@ -251,6 +264,7 @@ public final class BlocklingClientTests implements FabricClientGameTest
     {
         context.waitFor(client -> client.level.getBlockState(RESOURCE).isAir(), 120);
         context.getInput().lookAt(RESOURCE);
+        context.waitTicks(8);
         context.takeScreenshot(name);
     }
 
@@ -372,6 +386,7 @@ public final class BlocklingClientTests implements FabricClientGameTest
         server.waitFor(instance -> instance.overworld().getEntities(BlocklingsEntityTypes.BLOCKLING,
                 entity -> entity.getName().getString().equals("Port test") && entity.isTame()
                         && entity.getEquipment().getItem(EquipmentInventory.TOOL_MAIN_HAND).is(Items.IRON_SWORD)).size() == 1, 120);
+        context.waitTicks(6);
         context.takeScreenshot("blockling-unpacked");
     }
 

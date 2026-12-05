@@ -29,6 +29,7 @@ public class SkillsScreen extends TabbedScreen
         tabbedUIControl.backgroundControl.setParent(null, true);
         tabbedUIControl.addChild(tabbedUIControl.backgroundControl, 1, 0);
         tabbedUIControl.backgroundControl.setRenderZ(0.3);
+        tabbedUIControl.contentControl.setRenderZ(0.4);
         tabbedUIControl.contentControl.setPadding(1.0);
 
         SkillsPanel skillsPanel = new SkillsPanel(blockling, skillGroupInfo, tabbedUIControl);

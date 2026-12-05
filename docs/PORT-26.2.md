@@ -28,7 +28,7 @@ The behavior baseline is WillR27's Forge 1.18.2 branch at `67e1399` (Blocklings 
 - Woodcutting (11) — Novice Lumberjack, Whitelist, Efficiency, Adrenaline, Momentum, Hasty, Night Owl, Leaf Blower, Tree Surgeon, Replanter, Lumber Axe.
 - Farming (10) — Novice Farmer, Crop Whitelist, Efficiency, Replanter, Seed Whitelist, Adrenaline, Momentum, Hasty, Night Owl, Scythe.
 
-## Scope and verification status
+## Changes from Forge
 
 Tinkers' Construct and Mantle integration is excluded from the 26.2 Fabric port. The original integration supported TConstruct tool classification and tool-specific hit, damage, durability and harvesting hooks. The original also supports ordinary Minecraft tools independently of that integration.
 
@@ -50,20 +50,22 @@ Install the Blocklings jar and Fabric API `0.156.0+26.2` with Minecraft `26.2`, 
 
 Use `JAVA_HOME=/home/naki/.local/opt/android-studio/jbr` in the 26.2 port workspace.
 
-| Check | Command |
+| Check | Command and evidence |
 | --- | --- |
 | Compile and package | `flock /tmp/mcmods-game.lock ./gradlew clean build --offline --console plain` |
 | Jar contents | `unzip -l build/libs/blocklings-7.0.0.5+26.2.jar` |
-| Dedicated server | `flock /tmp/mcmods-game.lock timeout 300 ./gradlew runServer --offline --console plain`. Console commands summon a Blockling in a loaded chunk, read `blockling.type`, then stop the server. |
+| Dedicated server | `flock /tmp/mcmods-game.lock timeout 300 ./gradlew runServer --offline --console plain`. The development server reached `Done`. Console commands summoned a Blockling in a loaded chunk, read its `blockling.type`, and stopped the server. The server log had zero Blocklings warnings or errors. |
 | Client GameTest | `ALSOFT_DRIVERS=null flock /tmp/mcmods-game.lock timeout 600 xvfb-run -a ./gradlew runClientGameTest --offline --console plain` |
 
 The client GameTest is `BlocklingClientTests`. Its stages check the following.
 
 - `spawnAndTame` uses the spawn egg and feeds the Blockling its food to tame it. Screenshot `blockling-tamed` shows the world model.
-- `exerciseMenus` opens Stats, Tasks, Equipment, and all five skill tabs. It shift-clicks an iron pickaxe into the equipment menu. The tab names identify their screenshots.
+- `exerciseMenus` opens Stats, Tasks, Equipment, and all five skill tabs. It shift-clicks an iron pickaxe into the equipment menu. The tab names identify their screenshots. The Mining skill detail screenshot also checks the hover panel.
 - `exerciseTasks` sets up an ore, a valid oak tree, and a mature wheat plant. The corresponding tasks are selected via the client payload. Assertions check block removal and drops in the Blockling inventory. Mining XP advances the Blockling to level five and enables purchasing the Whitelist skill. Screenshots show the mining configuration and results for the three tasks.
 - `exerciseCombat` triggers retaliation and checks that the zombie takes damage and combat progression advances.
 - `exerciseWhistle` assembles the original recipe, binds the whistle to the Blockling, calls it to the player, and checks durability in survival mode.
 - Save and reopen checks owner, name, equipment, level, purchased skill and task. `exercisePacking` then stores the companion as an item and checks that release restores its name, tame state, and equipment.
 
-Patrol and courier routing, the full whitelist editor and skill effects, natural spawn distribution, legacy Forge world import, and third-party mod or dedicated multiplayer compatibility have no end-to-end playtest coverage.
+The client test runs in a local world under Xvfb. It uses client network actions for task and skill changes, vanilla menu packets for equipment, and controlled server fixtures for the targets and starting XP. Screenshots are written to `build/run/clientGameTest/screenshots/`.
+
+Patrol and courier routing, the full whitelist editor and skill effects, type-specific passive and mixed-texture coverage, natural spawn distribution, legacy Forge world import, and third-party mod or dedicated multiplayer compatibility have no end-to-end playtest coverage. The actual Prism instance was outside this verification.
