@@ -201,8 +201,12 @@ public class BlocklingEntity extends TamableAnimal implements IReadWriteNBT
     {
         super.onRemoval(removalReason);
 
-        // Make sure any light sources are removed when the blockling is removed.
-        updateLightPos(true);
+        // Remove the light source only when the blockling is killed or discarded, as the original did. 26.2 also calls
+        // onRemoval when the entity is unloaded with its chunk, where touching blocks could force-load neighbours.
+        if (removalReason.shouldDestroy())
+        {
+            updateLightPos(true);
+        }
     }
 
     /**
@@ -589,7 +593,8 @@ public class BlocklingEntity extends TamableAnimal implements IReadWriteNBT
     {
         if (!level().isClientSide())
         {
-            if (currentLightPos != null)
+            if (currentLightPos != null && level().isLoaded(currentLightPos)
+                    && level().getBlockState(currentLightPos).is(BlocklingsBlocks.LIGHT))
             {
                 level().removeBlock(currentLightPos, false);
             }
@@ -1272,7 +1277,9 @@ public class BlocklingEntity extends TamableAnimal implements IReadWriteNBT
     @Override
     public boolean isFood(ItemStack stack)
     {
-        return blocklingType.isFoodForType(stack);
+        // The original (1.18) did not override Animal#isFood, so wheat was the only vanilla "breeding" food. Type
+        // foods are handled in mobInteract and must not fall through to love mode for non-owners.
+        return stack.is(Items.WHEAT);
     }
 
     @Override

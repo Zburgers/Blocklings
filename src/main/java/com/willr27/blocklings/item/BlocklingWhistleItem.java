@@ -101,7 +101,8 @@ public class BlocklingWhistleItem extends Item
             }
             return InteractionResult.FAIL;
         }
-        return InteractionResult.SUCCESS;
+        // Only swing on the client when the whistle is bound; the server decides whether the recall happens.
+        return data(stack).read(BLOCKLING_UUID_KEY, UUIDUtil.CODEC).isPresent() ? InteractionResult.SUCCESS : InteractionResult.FAIL;
     }
 
     @Override

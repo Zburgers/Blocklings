@@ -30,5 +30,7 @@ public final class BlocklingsItems
     {
         CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.SPAWN_EGGS)
                 .register(output -> output.accept(BLOCKLING_SPAWN_EGG));
+        CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+                .register(output -> output.accept(BLOCKLING_WHISTLE));
     }
 }

@@ -83,7 +83,7 @@ public abstract class BlocklingMessage<T extends BlocklingMessage<T>> extends Me
         {
             return;
         }
-        if (player instanceof ServerPlayer && (!found.isOwnedBy(player) || found.distanceToSqr(player) > 64.0))
+        if (player instanceof ServerPlayer && !found.isOwnedBy(player))
         {
             return;
         }

@@ -16,8 +16,17 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 public final class BlocklingMenus
 {
     public static final ExtendedMenuType<EquipmentContainer, Integer> EQUIPMENT = new ExtendedMenuType<>(
-            (id, inventory, entityId) -> new EquipmentContainer(id, inventory.player,
-                    (BlocklingEntity) inventory.player.level().getEntity(entityId)), ByteBufCodecs.VAR_INT);
+            (id, inventory, entityId) -> new EquipmentContainer(id, inventory.player, blockling(inventory.player, entityId)),
+            ByteBufCodecs.VAR_INT);
+
+    private static BlocklingEntity blockling(Player player, int entityId)
+    {
+        if (player.level().getEntity(entityId) instanceof BlocklingEntity blockling)
+        {
+            return blockling;
+        }
+        throw new IllegalStateException("Blockling equipment menu opened for unknown entity id " + entityId);
+    }
 
     public static void register()
     {
