@@ -5,6 +5,7 @@ import com.willr27.blocklings.command.BlocklingsCommands;
 import com.willr27.blocklings.config.BlocklingsConfig;
 import com.willr27.blocklings.entity.BlocklingsEntityTypes;
 import com.willr27.blocklings.entity.EntityGeneration;
+import com.willr27.blocklings.entity.blockling.BlocklingType;
 import com.willr27.blocklings.item.BlocklingsItems;
 import com.willr27.blocklings.network.NetworkHandler;
 import com.willr27.blocklings.sound.BlocklingsSounds;
@@ -45,7 +46,7 @@ public final class Blocklings implements ModInitializer
         com.willr27.blocklings.client.gui.containers.BlocklingMenus.register();
         NetworkHandler.init();
         BlocklingsCommands.init();
-        com.willr27.blocklings.event.BlocklingEvents.register();
+        BlocklingType.init();
         EntityGeneration.init();
     }
 }

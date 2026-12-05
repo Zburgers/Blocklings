@@ -9,7 +9,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.Holder;
 import com.willr27.blocklings.entity.blockling.BlocklingEntity;
 import com.willr27.blocklings.entity.blockling.BlocklingType;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -23,61 +22,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 import org.jspecify.annotations.Nullable;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * A utility class for working with tools.
  */
 public class ToolUtil
 {
-    /**
-     * The list of tools that are classed as weapons.
-     */
-    private static final List<Item> WEAPONS = new ArrayList<>();
-
-    /**
-     * The list of tools that are classed as pickaxes.
-     */
-    private static final List<Item> PICKAXES = new ArrayList<>();
-
-    /**
-     * The list of tools that are classed as axes.
-     */
-    private static final List<Item> AXES = new ArrayList<>();
-
-    /**
-     * The list of tools that are classed as hoes.
-     */
-    private static final List<Item> HOES = new ArrayList<>();
-
-    /**
-     * The list of all items that are classed as tools.
-     */
-    private static final List<Item> TOOLS = new ArrayList<>();
-
-    /**
-     * Initialises the lists of tools.
-     */
-    public static void init()
-    {
-        WEAPONS.clear();
-        PICKAXES.clear();
-        AXES.clear();
-        HOES.clear();
-
-        TOOLS.clear();
-        WEAPONS.addAll(BuiltInRegistries.ITEM.stream().filter(item -> item.getDefaultInstance().is(ItemTags.SWORDS)).toList());
-        PICKAXES.addAll(BuiltInRegistries.ITEM.stream().filter(item -> item.getDefaultInstance().is(ItemTags.PICKAXES) || item.isCorrectToolForDrops(item.getDefaultInstance(), Blocks.COAL_ORE.defaultBlockState())).toList());
-        AXES.addAll(BuiltInRegistries.ITEM.stream().filter(item -> item.getDefaultInstance().is(ItemTags.AXES) || item.isCorrectToolForDrops(item.getDefaultInstance(), Blocks.OAK_LOG.defaultBlockState())).toList());
-        HOES.addAll(BuiltInRegistries.ITEM.stream().filter(item -> item.getDefaultInstance().is(ItemTags.HOES) || item.isCorrectToolForDrops(item.getDefaultInstance(), Blocks.HAY_BLOCK.defaultBlockState())).toList());
-
-        TOOLS.addAll(WEAPONS);
-        TOOLS.addAll(PICKAXES);
-        TOOLS.addAll(AXES);
-        TOOLS.addAll(HOES);
-    }
-
     /**
      * @return true if the given item is a weapon.
      */
@@ -91,7 +41,7 @@ public class ToolUtil
      */
     public static boolean isWeapon(Item item)
     {
-        return WEAPONS.contains(item);
+        return item.builtInRegistryHolder().is(ItemTags.SWORDS);
     }
 
     /**
@@ -107,7 +57,8 @@ public class ToolUtil
      */
     public static boolean isPickaxe(Item item)
     {
-        return PICKAXES.contains(item);
+        return item.builtInRegistryHolder().is(ItemTags.PICKAXES)
+                || item.isCorrectToolForDrops(item.getDefaultInstance(), Blocks.COAL_ORE.defaultBlockState());
     }
 
     /**
@@ -123,7 +74,8 @@ public class ToolUtil
      */
     public static boolean isAxe(Item item)
     {
-        return AXES.contains(item);
+        return item.builtInRegistryHolder().is(ItemTags.AXES)
+                || item.isCorrectToolForDrops(item.getDefaultInstance(), Blocks.OAK_LOG.defaultBlockState());
     }
 
     /**
@@ -139,7 +91,8 @@ public class ToolUtil
      */
     public static boolean isHoe(Item item)
     {
-        return HOES.contains(item);
+        return item.builtInRegistryHolder().is(ItemTags.HOES)
+                || item.isCorrectToolForDrops(item.getDefaultInstance(), Blocks.HAY_BLOCK.defaultBlockState());
     }
 
     /**
@@ -155,7 +108,7 @@ public class ToolUtil
      */
     public static boolean isTool(Item item)
     {
-        return TOOLS.contains(item);
+        return isWeapon(item) || isPickaxe(item) || isAxe(item) || isHoe(item);
     }
 
     /** @return true when the stack is an available tool. */
